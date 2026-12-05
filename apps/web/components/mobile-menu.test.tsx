@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MobileMenu, trapTab } from "./mobile-menu";
 import { MENU_NAV } from "./nav-items";
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key, useLocale: () => "en" }));
 vi.mock("./nav-link", () => ({
   NavLink: ({ href, children, onClick }: { href: string; children: ReactNode; onClick?: () => void }) => (
     <a href={href} onClick={onClick}>

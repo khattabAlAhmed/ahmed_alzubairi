@@ -7,6 +7,7 @@ import { MAIN_NAV, MENU_NAV } from "./nav-items";
 vi.mock("next-intl", async (original) => ({
   ...(await original<typeof import("next-intl")>()),
   useTranslations: () => (key: string) => key,
+  useLocale: () => "en",
 }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
@@ -73,7 +74,7 @@ describe("SiteHeader", () => {
 
   it("keeps the site name on one line", () => {
     render(<SiteHeader />);
-    // SiteLogo's first span is the name; the fields line under it may wrap.
-    expect(classes(within(screen.getByRole("banner")).getByTestId("logo"))).toContain("sm:[&>span:first-child]:whitespace-nowrap");
+    // The name is the first span in SiteLogo's text column; the fields line under it may wrap.
+    expect(classes(within(screen.getByRole("banner")).getByTestId("logo"))).toContain("sm:[&>span>span:first-child]:whitespace-nowrap");
   });
 });

@@ -1,4 +1,4 @@
-import { SITE_NAME, type Locale } from "@repo/shared";
+import { SITE_NAME, siteName, type Locale } from "@repo/shared";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -61,7 +61,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <main id={MAIN_CONTENT_ID} className="flex-1">
-      {!hero && <h1 className="sr-only">{SITE_NAME}</h1>}
+      {!hero && <h1 className="sr-only">{siteName(locale)}</h1>}
       {blocks.map((block) => {
         switch (block.key) {
           case "hero":

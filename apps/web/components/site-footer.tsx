@@ -1,5 +1,5 @@
-import { SITE_NAME } from "@repo/shared";
-import { useTranslations } from "next-intl";
+import { siteName } from "@repo/shared";
+import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@repo/shared";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
@@ -94,7 +94,7 @@ async function thisYear(): Promise<number> {
 /** "© 2026 Ahmed Alzubairi", with the year in the reader's digits. */
 async function Copyright() {
   const [t, locale, year] = await Promise.all([getTranslations("Footer"), getLocale(), thisYear()]);
-  return <p>{t("copyright", { year: formatNumber(year, locale as Locale, { useGrouping: false }), name: SITE_NAME })}</p>;
+  return <p>{t("copyright", { year: formatNumber(year, locale as Locale, { useGrouping: false }), name: siteName(locale as Locale) })}</p>;
 }
 
 /**
@@ -104,6 +104,7 @@ async function Copyright() {
  */
 export function SiteFooter() {
   const t = useTranslations("Footer");
+  const locale = useLocale();
   const tNav = useTranslations("Nav");
 
   return (
@@ -111,7 +112,7 @@ export function SiteFooter() {
       <div className={CONTAINER}>
         <div className="grid gap-8 border-t-2 border-rule pt-7 pb-5 md:grid-cols-12 md:gap-gutter">
           <div className="flex flex-col gap-2 md:col-span-12 lg:col-span-4">
-            <p className="type-h3">{SITE_NAME}</p>
+            <p className="type-h3">{siteName(locale as Locale)}</p>
             <p className="type-small max-w-[28em] text-pretty text-ink-2">{t("line")}</p>
           </div>
           {FOOTER_GROUPS.map((group) => (

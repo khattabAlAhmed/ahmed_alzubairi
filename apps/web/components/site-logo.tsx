@@ -1,5 +1,5 @@
-import { SITE_NAME } from "@repo/shared";
-import { useTranslations } from "next-intl";
+import { siteName, type Locale } from "@repo/shared";
+import { useLocale, useTranslations } from "next-intl";
 import { cx, FOCUS_RING } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 
@@ -32,6 +32,7 @@ export function LogoMark({ className }: { className?: string }) {
  */
 export function SiteLogo({ fields = false, className }: { fields?: boolean; className?: string }) {
   const t = useTranslations("Header");
+  const locale = useLocale() as Locale;
 
   return (
     <Link
@@ -40,7 +41,7 @@ export function SiteLogo({ fields = false, className }: { fields?: boolean; clas
     >
       <LogoMark className="h-[22px] w-[37px] md:h-[26px] md:w-[44px]" />
       <span className="flex min-w-0 flex-col justify-center">
-        <span className="text-[17px] leading-[1.4] font-semibold md:text-[19px]">{SITE_NAME}</span>
+        <span className="text-[17px] leading-[1.4] font-semibold md:text-[19px]">{siteName(locale)}</span>
         {fields && <span className="hidden text-xs leading-[1.4] text-ink-2 lg:block">{t("fields")}</span>}
       </span>
     </Link>

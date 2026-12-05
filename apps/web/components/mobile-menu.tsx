@@ -1,7 +1,7 @@
 "use client";
 
-import { SITE_NAME } from "@repo/shared";
-import { useTranslations } from "next-intl";
+import { siteName, type Locale } from "@repo/shared";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cx, FOCUS_RING } from "./ui/cx";
 import { ConsultationButton } from "./consultation-button";
@@ -148,10 +148,11 @@ export function MenuPanel({
 }) {
   const t = useTranslations("Header");
   const tNav = useTranslations("Nav");
+  const locale = useLocale() as Locale;
   return (
     <>
       <div className="flex shrink-0 items-center justify-between border-t-2 border-b border-t-rule border-b-line ps-4 pe-2 py-1">
-        <span className="text-[17px] font-semibold">{SITE_NAME}</span>
+        <span className="text-[17px] font-semibold">{siteName(locale)}</span>
         <button
           ref={closeRef}
           type="button"

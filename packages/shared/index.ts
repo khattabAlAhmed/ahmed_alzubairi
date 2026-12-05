@@ -1,4 +1,14 @@
+import type { Locale } from "./enums";
+
 export const SITE_NAME = "Ahmed Alzubairi";
+
+/** The name in Arabic, shown on the Arabic site (product owner, Dec 2026). */
+export const SITE_NAME_AR = "أحمد الزبيري";
+
+/** The site name a reader sees in this language. */
+export function siteName(locale: Locale): string {
+  return locale === "ar" ? SITE_NAME_AR : SITE_NAME;
+}
 
 export * from "./enums";
 export * from "./errors";
