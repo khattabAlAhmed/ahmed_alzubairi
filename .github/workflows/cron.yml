@@ -1,0 +1,35 @@
+name: Hourly jobs
+
+# Calls POST /api/cron/hourly on the live site (project.md §8). Vercel's free
+# plan only runs daily cron jobs, so GitHub's scheduler calls the route
+# instead. The route is safe to run twice, so a late or repeated run is fine.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: hourly-jobs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call the hourly route
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://ahmedalzubairi.me' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "::warning::CRON_SECRET is not set in the repository's Actions secrets; skipping."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error --max-time 90 \
+            --retry 2 --retry-delay 30 --retry-all-errors \
+            -X POST "$SITE_URL/api/cron/hourly" \
+            -H "Authorization: Bearer $CRON_SECRET"

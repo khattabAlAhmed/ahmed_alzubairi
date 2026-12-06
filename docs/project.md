@@ -67,7 +67,7 @@ The whole product in one flow. When this works end to end, the product is done.
 | Watermarks | `pdf-lib`, `sharp`, `@napi-rs/canvas` | See §6.18 |
 | Document viewer | `pdfjs-dist` | Renders PDFs inside the site |
 | Calendar file | `ics` | The meeting invitation attachment |
-| Scheduled jobs | Vercel Schedules | Hourly call to `POST /api/cron/hourly` (§8) |
+| Scheduled jobs | GitHub Actions schedule (`.github/workflows/cron.yml`) | Hourly call to `POST /api/cron/hourly` (§8), with `CRON_SECRET` from the repository's Actions secrets. Vercel's free plan only runs daily cron jobs. |
 | Backups | GitHub Actions + Cloudflare R2 | See §6.26 |
 
 **Not used from the base template:** OpenAI, pgvector, Clerk Billing and the embeddable widget. This product has no AI feature, no online payment and no widget.
