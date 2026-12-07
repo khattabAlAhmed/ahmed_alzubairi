@@ -219,6 +219,11 @@
       },
       "newsletter": {
         "export": "Exported the newsletter subscribers"
+      },
+      "library": {
+        "upload": "Added a photo to the library",
+        "move": "Moved a photo to an album",
+        "use": "Used a library photo"
       }
     },
     "entities": {
@@ -232,7 +237,8 @@
       "document_requests": "Document requests",
       "courses": "Courses",
       "newsletter_subscribers": "Newsletter subscribers",
-      "custom_training_requests": "Custom training requests"
+      "custom_training_requests": "Custom training requests",
+      "library_photos": "Photo library"
     }
   }
 }

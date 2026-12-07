@@ -65,6 +65,7 @@ export const ADMIN_DELETE_TYPES = [
   "documents",
   "courses",
   "consultations",
+  "library_photos",
 ] as const;
 
 export const adminDeleteTypeSchema = z.enum(ADMIN_DELETE_TYPES);

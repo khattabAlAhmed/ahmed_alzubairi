@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react";
 import { Button, TextField } from "@/components/ui";
 import { useFieldText, type FieldRendererProps } from "./field-text";
 import type { ImageValue } from "./form-values";
+import { LibraryPicker } from "../library/library-picker";
 import { acceptFor, mediaUrl, uploadFile, UploadError } from "./upload";
 
 /** A button that opens a file picker, uploads the file and returns its key. */
@@ -123,6 +124,8 @@ export function UploadInput({ field, name, ctx }: FieldRendererProps) {
           onUploaded={(key) => ctx.setValue(name, key)}
           onError={setUploadError}
         />
+        {/* Public images only: the picker copies to public-media (§6.27). */}
+        {isImage && field.target === "media" && <LibraryPicker onPicked={(key) => ctx.setValue(name, key)} />}
         {removable && (
           <Button variant="quiet" size="sm" onClick={() => ctx.setValue(name, "")}>
             {text.t("upload.remove")}
@@ -196,7 +199,7 @@ export function ImagesInput({
           ))}
         </ul>
       )}
-      <div className="mt-3">
+      <div className="mt-3 flex flex-wrap gap-2">
         <UploadButton
           target={field.target}
           image
@@ -204,6 +207,9 @@ export function ImagesInput({
           onUploaded={(key) => ctx.setValue(name, [...images, { key, altAr: "", altEn: "" }])}
           onError={setUploadError}
         />
+        {field.target === "media" && (
+          <LibraryPicker onPicked={(key) => ctx.setValue(name, [...images, { key, altAr: "", altEn: "" }])} />
+        )}
       </div>
       {error && (
         <p role="alert" className="mt-1 text-sm font-semibold text-danger">

@@ -31,8 +31,9 @@ export default async function ContentPage({
   const type = parseContentType((await searchParams).type);
   if (type) return <TypeList type={type} locale={access.locale} />;
 
-  const [t, lists] = await Promise.all([
+  const [t, tl, lists] = await Promise.all([
     getTranslations("DashboardContent"),
+    getTranslations("DashboardLibrary"),
     Promise.all(LISTED_TYPES.map((type) => loadRows(type))),
   ]);
 
@@ -59,6 +60,14 @@ export default async function ContentPage({
             </Card>
           );
         })}
+        <Card as="li" compact className="relative">
+          <h2 className="text-lg">
+            <Link href="/dashboard/content/library" className="after:absolute after:inset-0 hover:underline">
+              {tl("title")}
+            </Link>
+          </h2>
+          <p className="mt-1 text-sm text-ink-2">{tl("cardText")}</p>
+        </Card>
       </ul>
     </div>
   );

@@ -245,7 +245,9 @@ describe("deleteRecord", () => {
       const w = world();
       add(w, type, ID);
       expect((await remove(w, type)).status, type).toBe(200);
-      const expected = type === "consultations" ? [] : [type === "documents" ? "content:documents" : `content:${type}`];
+      // Library photos are never on a public page, so they have no cache to refresh.
+      const uncached = type === "consultations" || type === "library_photos";
+      const expected = uncached ? [] : [type === "documents" ? "content:documents" : `content:${type}`];
       expect(w.tags, type).toEqual(expected);
     }
   });

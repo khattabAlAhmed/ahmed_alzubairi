@@ -42,6 +42,12 @@ import {
   newsletterSubscribeRequestSchema,
   resourceDownloadRequestSchema,
 } from "./routes-public";
+import {
+  adminLibraryListResponseSchema,
+  createLibraryPhotoSchema,
+  updateLibraryPhotoSchema,
+  useLibraryPhotoResponseSchema,
+} from "./library";
 import { clientListParamsSchema, teamListParamsSchema } from "./lists";
 import {
   clerkUserUpdatedEventSchema,
@@ -249,6 +255,19 @@ export const ROUTES = {
   "POST /api/admin/uploads/finalize": {
     body: adminUploadFinalizeRequestSchema,
     response: okResponseSchema,
+  },
+  "GET /api/admin/library": { response: adminLibraryListResponseSchema },
+  "POST /api/admin/library": {
+    body: createLibraryPhotoSchema,
+    response: idResponseSchema,
+  },
+  "PATCH /api/admin/library": {
+    body: updateLibraryPhotoSchema,
+    response: okResponseSchema,
+  },
+  "POST /api/admin/library/:id/use": {
+    params: idParamsSchema,
+    response: useLibraryPhotoResponseSchema,
   },
   "GET /api/admin/courses": { response: adminCourseListResponseSchema },
   "POST /api/admin/courses": {

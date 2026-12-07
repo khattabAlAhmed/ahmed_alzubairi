@@ -40,12 +40,11 @@ const request = (path: string, body: unknown, locale = "en") =>
     body: JSON.stringify(body),
   });
 
-const uploadBody = (target: string) => ({
-  target,
-  fileName: "file.pdf",
-  mime: "application/pdf",
-  sizeBytes: 100,
-});
+/** A PDF, except for the library, which takes only photos. */
+const uploadBody = (target: string) =>
+  target === "library"
+    ? { target, fileName: "file.jpg", mime: "image/jpeg", sizeBytes: 100 }
+    : { target, fileName: "file.pdf", mime: "application/pdf", sizeBytes: 100 };
 
 const needed = (target: string): Permission =>
   target === "document"
@@ -107,7 +106,8 @@ describe("upload routes", () => {
       );
       expect(response.status).toBe(200);
       const body = await response.json();
-      expect(body.key).toMatch(/^pending\/[0-9a-f-]{36}\.pdf$/);
+      const ext = target === "library" ? "jpg" : "pdf";
+      expect(body.key).toMatch(new RegExp(`^pending/[0-9a-f-]{36}\\.${ext}$`));
     });
   });
 

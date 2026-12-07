@@ -155,13 +155,13 @@ describe("the delete :type list", () => {
     expect(params.safeParse({ type: table, id: ID }).success).toBe(false);
   });
 
-  it("is 11 content types plus documents, courses and consultations", () => {
+  it("is 11 content types plus documents, courses, consultations and library photos", () => {
     const contentTypes = CONTENT_TYPES.filter(
       (type) => !(UNDELETABLE_CONTENT_TYPES as readonly string[]).includes(type),
     );
     expect(contentTypes).toHaveLength(11);
     expect([...ADMIN_DELETE_TYPES].toSorted()).toEqual(
-      [...contentTypes, "documents", "courses", "consultations"].toSorted(),
+      [...contentTypes, "documents", "courses", "consultations", "library_photos"].toSorted(),
     );
   });
 });
@@ -224,6 +224,7 @@ describe("upload targets", () => {
       resource: "resources",
       media: "public-media",
       letter: "internal",
+      library: "library",
     });
   });
 

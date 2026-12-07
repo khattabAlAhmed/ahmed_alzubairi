@@ -23,6 +23,8 @@ export type DialogProps = {
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
   /** While true, Escape does nothing, so a running action isn't left behind. */
   busy?: boolean;
+  /** `wide` for a dialog that holds a grid to choose from, such as the photo library. */
+  size?: "default" | "wide";
   className?: string;
 };
 
@@ -41,7 +43,18 @@ export function Dialog(props: DialogProps) {
   return <OpenDialog {...props} />;
 }
 
-function OpenDialog({ onClose, title, children, footer, tone = "default", step, onSubmit, busy = false, className }: DialogProps) {
+function OpenDialog({
+  onClose,
+  title,
+  children,
+  footer,
+  tone = "default",
+  step,
+  onSubmit,
+  busy = false,
+  size = "default",
+  className,
+}: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   // Read on the first render, before anything inside takes focus, so focus
@@ -90,7 +103,8 @@ function OpenDialog({ onClose, title, children, footer, tone = "default", step, 
         if (!busy) onClose();
       }}
       className={cx(
-        "m-auto w-[min(32rem,calc(100%-2rem))] border-0 border-t-2 bg-bg p-0 text-ink shadow-overlay backdrop:bg-scrim",
+        "m-auto border-0 border-t-2 bg-bg p-0 text-ink shadow-overlay backdrop:bg-scrim",
+        size === "wide" ? "w-[min(64rem,calc(100%-2rem))]" : "w-[min(32rem,calc(100%-2rem))]",
         tone === "danger" ? "border-danger" : "border-rule",
         className,
       )}

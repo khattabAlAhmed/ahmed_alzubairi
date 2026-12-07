@@ -30,3 +30,4 @@ export * from "./routes-public";
 export * from "./routes-system";
 export * from "./routes-team";
 export * from "./uploads";
+export * from "./library";

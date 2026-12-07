@@ -87,6 +87,7 @@ export const UPLOAD_TARGETS = [
   "resource",
   "media",
   "letter",
+  "library",
 ] as const;
 
 export const uploadTargetSchema = z.enum(UPLOAD_TARGETS);
@@ -118,6 +119,12 @@ export const UPLOAD_TARGET_RULES: Record<
     mimes: [PDF, JPEG, PNG],
     maxBytes: MAX_ATTACHMENT_BYTES,
   },
+  /** The photo library (§6.27): private until a photo is used. */
+  library: {
+    bucket: "library",
+    mimes: [JPEG, PNG],
+    maxBytes: MAX_ATTACHMENT_BYTES,
+  },
 };
 
 const uploadRequestFor = <Target extends UploadTarget>(target: Target) =>
@@ -140,6 +147,7 @@ export const adminUploadUrlRequestSchema = z.union([
   uploadRequestFor("resource"),
   uploadRequestFor("media"),
   uploadRequestFor("letter"),
+  uploadRequestFor("library"),
 ]);
 
 export type AdminUploadUrlRequest = z.infer<typeof adminUploadUrlRequestSchema>;

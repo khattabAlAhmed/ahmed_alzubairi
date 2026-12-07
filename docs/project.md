@@ -401,7 +401,7 @@ Covers course and qualification certificates, thank-you and recommendation lette
 | Consultations | View, filter, search, reply with attachments, change status, assign, add a meeting, close |
 | Document requests | Recommendations, grant, contact first, expiry, withdraw, access log |
 | Documents | Upload, categorize, edit |
-| Content | Home, about, expertise, services, projects, articles, resources, media and events, FAQ |
+| Content | Home, about, expertise, services, projects, articles, resources, media and events, FAQ, the photo library (§6.27) |
 | Clients and testimonials | Logos and testimonials, with letter link and consent |
 | Training | Courses, registrations, custom training requests |
 | Messages | Contact form messages |
@@ -507,6 +507,19 @@ Titles and descriptions per page and per language, `hreflang` only for languages
 
 Supabase's free plan has no downloadable backups, so this job doesn't depend on the Supabase plan.
 
+### 6.27 Photo library (مكتبة الصور) 🟡
+
+The team uploads photos once and picks them for pages and items later. Ahmed's decision, 2026-12-07: his archive has photos of beneficiaries (refugees, women and girls in protection projects), so nothing in the library is public until someone chooses it.
+
+| Item | Detail |
+| --- | --- |
+| Where | Dashboard → Content → «مكتبة الصور». Needs `content.manage`. |
+| Upload | Many photos at once, JPEG or PNG, up to 10 MB each, into an optional album (e.g. «قمة نيروبي 2023»). They go to the private `library` bucket through `upload-url` and `finalize` (target `library`), then `POST /api/admin/library` records each one and makes a small thumbnail. |
+| Browse | A grid by album, newest first, with an album filter. The grid shows thumbnails; the preview shows the photo. Both are signed URLs that last 10 minutes. |
+| Organize | Move a photo to another album or out of every album. Delete through `DELETE /api/admin/library_photos/:id` (`data.delete`, asked twice). Deleting removes the photo and its thumbnail; copies already used stay where they are. |
+| Use | Every image field in the dashboard has «اختر من المكتبة» beside «اختر ملفاً». Picking a photo copies it to `public-media` as a new file, without its metadata (location, camera), and fills the field. Saving the item publishes it as usual. |
+| Done when | A photo uploaded to the library has no public URL. A photo picked for an item shows on the public page once the item is published, with no EXIF data. A client and the public role read nothing from the library. |
+
 ---
 
 ## 7. Data model
@@ -574,6 +587,13 @@ All content tables also have `id`, `created_at`, `updated_at`. `*_ar` / `*_en` m
 | `documents` | Private | Original protected documents |
 | `document-views` | Private | Short-lived watermarked copies |
 | `internal` | Private | Thank-you letters behind testimonials |
+| `library` | Private | The photo library (§6.27) and its thumbnails. A photo is copied to `public-media` when it's used. |
+
+**Photo library** (§6.27; no status)
+
+| Table | Columns | Notes |
+| --- | --- | --- |
+| `library_photos` | `id`, `storage_key`, `mime`, `size_bytes`, `file_name`, `album` (nullable), `uploaded_by`, `created_at` | `storage_key` is `<uuid>.jpg` or `.png` in `library`; the thumbnail is `thumbs/<uuid>.jpg`. `authenticated` reads every column but `storage_key` and `uploaded_by`, and only with `content.manage`. |
 
 **Access control:** Postgres RLS. The Data API is public, so RLS and grants are the boundary.
 
@@ -633,8 +653,10 @@ Rules that must hold under concurrency run in Postgres functions only `service_r
 | `POST /api/admin/document-requests/:id/recommend` | `document_requests.recommend` |
 | `POST /api/admin/document-requests/:id/decide` | `document_requests.decide` |
 | `GET/POST/PATCH /api/admin/documents` | `documents.manage` |
-| `POST /api/admin/uploads/upload-url` | `documents.manage` for target `document`, `content.manage` for the others. Body: `target`, `fileName`, `mime`, `sizeBytes`. Returns the one-time URL and a key. Targets map to buckets: `document` → `documents`, `resource` → `resources`, `media` → `public-media`, `letter` → `internal`. |
+| `POST /api/admin/uploads/upload-url` | `documents.manage` for target `document`, `content.manage` for the others. Body: `target`, `fileName`, `mime`, `sizeBytes`. Returns the one-time URL and a key. Targets map to buckets: `document` → `documents`, `resource` → `resources`, `media` → `public-media`, `letter` → `internal`, `library` → `library`. |
 | `POST /api/admin/uploads/finalize` | Same as `upload-url`. Body: `target`, `key`. Checks the real size and file bytes (§9). Later content and document bodies carry the key. |
+| `GET/POST/PATCH /api/admin/library` | `content.manage`. `GET` lists the photos with signed URLs (10 minutes). `POST` records a finalized `library` upload: `key`, `fileName`, `album?`; it checks the file exists and isn't recorded yet, and makes the thumbnail. `PATCH` moves a photo: `id`, `album` (null for none). |
+| `POST /api/admin/library/:id/use` | `content.manage`. Copies the photo to `public-media` as a new key, re-encoded without metadata, and returns `{ key }` for an image field. Writes `audit_log`. |
 | `GET/POST/PATCH /api/admin/courses` | `training.manage` |
 | `GET /api/admin/clients` | `clients.view_all`, or the scoped rule in §5 |
 | `PATCH /api/admin/clients` | `clients.view_all` only. Scoped access lets a team member see a client, never disable one. |
@@ -642,7 +664,7 @@ Rules that must hold under concurrency run in Postgres functions only `service_r
 | `PATCH /api/admin/settings`, `/api/admin/email-templates` | `team.manage` |
 | `PATCH /api/admin/messages` | `messages.view`. Body `{ id, read: boolean }`: marks a contact message read or unread. |
 | `GET /api/admin/newsletter/export` | `content.manage` |
-| `DELETE /api/admin/:type/:id` | `data.delete`. Body `{ confirm: <row id> }`, checked against `:id`. The dashboard asks twice, and the second step needs a typed word. There is no token route. `:type` is a shared list: the content types except `home_sections` and `pages`, plus `documents`, `courses`, `consultations`. Never a log table, `profiles`, `email_outbox` or `roles`. Writes `audit_log`. |
+| `DELETE /api/admin/:type/:id` | `data.delete`. Body `{ confirm: <row id> }`, checked against `:id`. The dashboard asks twice, and the second step needs a typed word. There is no token route. `:type` is a shared list: the content types except `home_sections` and `pages`, plus `documents`, `courses`, `consultations`, `library_photos`. Never a log table, `profiles`, `email_outbox` or `roles`. Writes `audit_log`. |
 
 ### System
 
@@ -665,6 +687,7 @@ Every PR must follow these.
 | --- | --- |
 | Permission bypass | Permissions are read on the server in every gated action. Never from the client. |
 | Client data leak | User reads use the user client, so RLS scopes them. Never the service client with a manual user filter. Service-client writes happen only after the route checks identity and permission. |
+| Photo library | The `library` bucket is private, and a photo reaches `public-media` only when someone picks it for an item, as a copy without metadata (§6.27). |
 | Public content leak | Public reads go only through `lib/content`, with explicit columns. `letter_path`, `org_name_*` of a hidden project, and unapproved testimonials and logos must never reach the browser. |
 | Database API | The Data API is public. Every table has RLS on, with policies and grants in its migration; `anon` gets nothing; TRUNCATE is revoked from API roles. Functions: SECURITY INVOKER (DEFINER only for the RLS helpers), `search_path = ''`, EXECUTE revoked from `PUBLIC`/`anon`/`authenticated` unless a role needs it. Never turn on PostgREST aggregates project-wide. |
 | Protected documents | Never a public URL. Originals are never sent to clients. Every open goes through the grant check, the log and the watermark. Signed URLs last 60 seconds. |

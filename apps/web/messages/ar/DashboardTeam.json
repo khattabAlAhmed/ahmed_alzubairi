@@ -219,6 +219,11 @@
       },
       "newsletter": {
         "export": "تصدير مشتركي النشرة البريدية"
+      },
+      "library": {
+        "upload": "إضافة صورة إلى المكتبة",
+        "move": "نقل صورة إلى ألبوم",
+        "use": "استخدام صورة من المكتبة"
       }
     },
     "entities": {
@@ -232,7 +237,8 @@
       "document_requests": "طلبات الوثائق",
       "courses": "الدورات",
       "newsletter_subscribers": "مشتركو النشرة البريدية",
-      "custom_training_requests": "طلبات التدريب المخصص"
+      "custom_training_requests": "طلبات التدريب المخصص",
+      "library_photos": "مكتبة الصور"
     }
   }
 }

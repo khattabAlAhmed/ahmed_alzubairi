@@ -403,6 +403,40 @@ const CASES: Record<
     },
     response: OK_RESPONSE,
   },
+  "GET /api/admin/library": {
+    response: {
+      ok: {
+        photos: [
+          {
+            id: ID,
+            fileName: "a.jpg",
+            album: null,
+            mime: "image/jpeg",
+            sizeBytes: 1000,
+            createdAt: NOW,
+            url: "https://example.supabase.co/storage/v1/object/sign/library/a.jpg?token=t",
+            thumbUrl: "https://example.supabase.co/storage/v1/object/sign/library/thumbs/a.jpg?token=t",
+          },
+        ],
+      },
+      bad: { photos: [{ id: ID, fileName: "a.jpg", album: null, mime: "image/gif" }] },
+    },
+  },
+  "POST /api/admin/library": {
+    body: {
+      ok: { key: `${ID}.jpg`, fileName: "a.jpg", album: "Nairobi" },
+      bad: { key: "documents/secret.jpg", fileName: "a.jpg" },
+    },
+    response: ID_RESPONSE,
+  },
+  "PATCH /api/admin/library": {
+    body: { ok: { id: ID, album: null }, bad: { id: ID, album: "" } },
+    response: OK_RESPONSE,
+  },
+  "POST /api/admin/library/:id/use": {
+    params: { ok: { id: ID }, bad: { id: "x" } },
+    response: { ok: { key: `${ID}.jpg` }, bad: { key: "" } },
+  },
   "GET /api/admin/courses": {
     response: {
       ok: { courses: [course] },
