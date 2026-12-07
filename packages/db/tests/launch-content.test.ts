@@ -65,12 +65,31 @@ describe("launch content seed", () => {
     }
   });
 
-  it("keeps the approved letter text and drops its placeholder tag", async () => {
-    const { rows } = await db.owner.query<{ content_ar: { isPlaceholder: boolean; paragraphs: string[] } }>(
-      "select content_ar from public.home_sections where key = 'letter'",
-    );
+  it("sets the values-led letter in his voice, with no placeholder tag (Ahmed's review, 2026-12-06)", async () => {
+    const { rows } = await db.owner.query<{
+      content_ar: { isPlaceholder: boolean; paragraphs: string[] };
+      content_en: { isPlaceholder: boolean; paragraphs: string[] };
+    }>("select content_ar, content_en from public.home_sections where key = 'letter'");
     expect(rows[0]?.content_ar.isPlaceholder).toBe(false);
-    expect(rows[0]?.content_ar.paragraphs[2]).toBe("إن كان عندك ما يقلقك، فاكتب لي. سأقرأ رسالتك بنفسي.");
+    expect(rows[0]?.content_en.isPlaceholder).toBe(false);
+    expect(rows[0]?.content_ar.paragraphs[0]).toMatch(/^أؤمن بأن التغيير الذي يملكه الناس/);
+    expect(rows[0]?.content_ar.paragraphs[2]).toMatch(/أقرأ كل رسالة بنفسي\.$/);
+    expect(rows[0]?.content_en.paragraphs).toHaveLength(3);
+  });
+
+  it("writes every number in Western digits (Ahmed's review, 2026-12-06)", async () => {
+    expect(seed("launch-content.sql")).not.toMatch(/[٠-٩٬٫٪]/);
+  });
+
+  it("shows the milestones newest first, and hides the reading and newsletter blocks until there is something to read", async () => {
+    const { rows: stats } = await db.owner.query<{ value: string }>(
+      "select value from public.home_stats where status = 'published' and id::text like 'a4ed0000-%' order by position",
+    );
+    expect(stats.map((row) => row.value)).toEqual(["2026", "2023", "2022", "2020", "2020 –"]);
+    const { rows: hidden } = await db.owner.query<{ key: string }>(
+      "select key from public.home_sections where not is_visible order by key",
+    );
+    expect(hidden.map((row) => row.key)).toEqual(["latest", "newsletter"]);
   });
 
   it("gives every site setting a value the app's schema accepts", async () => {
