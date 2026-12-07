@@ -97,7 +97,7 @@ vi.mock("@/lib/content", () => ({
 const { AboutPage } = await import("./about");
 const { PageHero } = await import("../parts");
 const { ExpertiseDetailPage, ExpertiseListPage } = await import("./expertise");
-const { ServiceDetailPage, ServicesListPage, splitStages } = await import("./services");
+const { ServiceDetailPage, splitStages } = await import("./services");
 const { RequestServiceButton, serviceRequestPath } = await import("./request-service-button");
 const { areaFacts, newestFirst, servedOrganizations } = await import("./related");
 const { isOngoing } = await import("./identity");
@@ -107,7 +107,6 @@ const servicePage = await import("@/app/[locale]/(public)/services/[slug]/page")
 const aboutRoute = await import("@/app/[locale]/(public)/about/page");
 const expertiseRoute = await import("@/app/[locale]/(public)/expertise/page");
 const expertiseAreaRoute = await import("@/app/[locale]/(public)/expertise/[slug]/page");
-const servicesRoute = await import("@/app/[locale]/(public)/services/page");
 
 const doc = (...paragraphs: string[]) =>
   ({
@@ -157,10 +156,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("RequestServiceButton", () => {
-  it("goes through sign-up and back to the request with the service, when signed out", () => {
+  it("goes through sign-in and back to the request with the service, when signed out", () => {
     render(<RequestServiceButton serviceSlug="strategy-review" label="requestService" />);
     const href = new URL(screen.getByRole("link").getAttribute("href")!, "https://site.invalid");
-    expect(href.pathname).toBe("/sign-up");
+    expect(href.pathname).toBe("/sign-in");
     expect(href.searchParams.get("redirect_url")).toBe("/ar/account/consultations/new?service=strategy-review");
   });
 
@@ -323,11 +322,6 @@ describe("ExpertiseDetailPage", () => {
     // In the first screen at every width, so it loads at once (About's photo stays lazy).
     expect(img.getAttribute("loading")).toBe("eager");
     expect(img.getAttribute("fetchpriority")).toBe("high");
-    // Its caption sits at the end edge, clear of the Quick contact tab at the start corner.
-    const caption = figure.querySelector("figcaption")!;
-    expect(caption.className).toContain("justify-end");
-    expect(caption.className).toContain("ps-[calc(24px+2.75rem-var(--page-margin))]");
-    expect(caption.querySelector("span")?.className).toContain("min-w-0");
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
     const meaning = screen.getByRole("heading", { name: "areaMeaning" });
     expect(header.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -346,7 +340,7 @@ describe("ExpertiseDetailPage", () => {
     render(<ExpertiseDetailPage area={area} services={[areaService]} projects={projects} />);
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
     expect(header.querySelectorAll("dd").length).toBe(2);
-    expect([...header.querySelectorAll("dd")].map((dd) => dd.textContent)).toEqual(["٢", "١"]);
+    expect([...header.querySelectorAll("dd")].map((dd) => dd.textContent)).toEqual(["2", "1"]);
     const meaning = screen.getByRole("heading", { name: "areaMeaning" }).closest("section")!;
     expect(meaning.textContent).toContain("What I mean");
     expect(meaning.querySelector('a[href="/services/protection"]')).not.toBeNull();
@@ -385,18 +379,29 @@ describe("ExpertiseDetailPage", () => {
 describe("ExpertiseListPage", () => {
   const areas = [{ id: "a1", slug: "governance", title: "Governance", summary: "S" }];
 
-  it("opens with his sentence and lists each area with its services", () => {
+  it("opens with his question and lists each area with its work, a witness project and no counters", () => {
     render(
       <ExpertiseListPage
         areas={areas}
         services={[{ ...service, expertiseId: "a1" }]}
-        projects={[project("1", { expertiseId: "a1", organization: "Org" })]}
+        projects={[project("1", { expertiseId: "a1", organization: "Org" }), project("2", { expertiseId: "a1", isFeatured: true })]}
       />,
     );
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("expertiseSentence");
-    const link = screen.getByRole("link", { name: /Governance/ });
-    expect(link.textContent).toContain("Governance review");
-    expect(link.textContent).toContain("factProjects ١");
+    const section = screen.getByRole("heading", { level: 2, name: "Governance" }).closest("section")!;
+    expect(within(section).getByRole("link", { name: /Governance review/ }).getAttribute("href")).toBe(
+      "/services/governance-review",
+    );
+    // The featured project stands for the area.
+    expect(within(section).getByRole("link", { name: "Project 2" }).getAttribute("href")).toBe("/projects/p-2");
+    expect(section.textContent).not.toContain("factProjects");
+    expect(screen.getByRole("heading", { name: "expandingTitle" })).toBeTruthy();
+  });
+
+  it("lists work outside any area on its own", () => {
+    render(<ExpertiseListPage areas={areas} services={[service]} projects={[]} />);
+    const other = screen.getByRole("heading", { name: "otherWork" }).closest("section")!;
+    expect(within(other).getByRole("link", { name: /Governance review/ })).toBeTruthy();
   });
 
   it("shows an empty state with a way to write when nothing is published", () => {
@@ -411,7 +416,7 @@ describe("ServiceDetailPage", () => {
     { id: "f1", category: "consultations", serviceId: "svc-1", question: "What's included?", answer: "A review." },
   ];
 
-  it("shows the filled sections, related projects, FAQs and the request button", () => {
+  it("shows the filled sections, related projects, FAQs and a quiet contact link", () => {
     render(
       <ServiceDetailPage
         service={service}
@@ -424,19 +429,21 @@ describe("ServiceDetailPage", () => {
     expect(screen.getByRole("heading", { name: "deliverables" })).toBeTruthy();
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
       // Numbered in the page's digits (the test page is Arabic).
-      expect.arrayContaining(["١Discovery", "٢Review", "٣Report"]),
+      expect.arrayContaining(["1Discovery", "2Review", "3Report"]),
     );
     expect(screen.getByText("An international organization")).toBeTruthy();
     expect(screen.getByText("What's included?")).toBeTruthy();
-    // The ledger: stages, past projects and the area (the Service mockup).
+    // The ledger: the area alone, no counters (Ahmed's review).
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-    expect([...header.querySelectorAll("dt")].map((dt) => dt.textContent)).toEqual(["factStages", "factPastProjects", "area"]);
+    expect([...header.querySelectorAll("dt")].map((dt) => dt.textContent)).toEqual(["area"]);
     expect(header.textContent).toContain("Governance");
     // The area links to its page.
     const areaLink = within(header).getByRole("link", { name: "Governance" });
     expect(areaLink.getAttribute("href")).toBe("/expertise/governance");
-    // One request, in the panel: no button in the header, no closing band.
-    expect(screen.getAllByRole("link", { name: "requestService" })).toHaveLength(1);
+    // One link, in the panel, to the contact form with the service named: no account needed.
+    const contact = screen.getAllByRole("link", { name: "requestService" });
+    expect(contact).toHaveLength(1);
+    expect(contact[0]?.getAttribute("href")).toBe("/contact?service=governance-review");
     expect(screen.queryByRole("heading", { name: "ctaTitle" })).toBeNull();
     // The first question is open.
     expect(screen.getByText("What's included?").closest("details")?.open).toBe(true);
@@ -449,39 +456,9 @@ describe("ServiceDetailPage", () => {
   });
 });
 
-describe("ServicesListPage", () => {
-  const services: Service[] = [
-    { ...service, id: "s1", slug: "one", title: "One", isFeatured: false },
-    { ...service, id: "s2", slug: "two", title: "Two", isFeatured: true },
-  ];
-
-  it("opens with his sentence and the count, and lists every service with its stages", () => {
-    render(<ServicesListPage services={services} stageCounts={{ s2: 5 }} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("servicesSentence");
-    expect(screen.getByRole("heading", { level: 1 }).closest("header")?.textContent).toContain("servicesEyebrow");
-    const two = screen.getByRole("link", { name: /Two/ });
-    expect(two.getAttribute("href")).toBe("/services/two");
-    expect(two.textContent).toContain("stagesCount");
-    expect(screen.getByRole("link", { name: /One/ }).textContent).not.toContain("stagesCount");
-  });
-
-  it("shows how the work starts, in four numbered steps", () => {
-    render(<ServicesListPage services={services} />);
-    const how = screen.getByRole("heading", { name: "howTitle" }).closest("section")!;
-    expect(how.querySelectorAll("ol > li")).toHaveLength(4);
-    expect(how.textContent).toContain("how.write.title");
-  });
-
-  it("shows an empty state with a way to write when nothing is published", () => {
-    render(<ServicesListPage services={[]} />);
-    expect(screen.getByRole("heading", { name: "emptyServicesTitle" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "contact" }).getAttribute("href")).toBe("/contact");
-  });
-});
-
 describe("helpers", () => {
   it("splits stages by line and drops typed list markers", () => {
-    expect(splitStages("1. One\n\n- Two\n٣) Three\n• Four")).toEqual(["One", "Two", "Three", "Four"]);
+    expect(splitStages("1. One\n\n- Two\n3) Three\n• Four")).toEqual(["One", "Two", "Three", "Four"]);
     expect(splitStages("A single paragraph.")).toEqual(["A single paragraph."]);
     expect(splitStages("3-month audit\n10.5% reduction\n-5% fee\n*Important* step")).toEqual([
       "3-month audit",
@@ -509,7 +486,7 @@ describe("helpers", () => {
         item("first", "2012"),
         item("none", null),
         item("governance", "2013 – 2016"),
-        item("now", "٢٠٢٠ – الآن"),
+        item("now", "2020 – الآن"),
         item("protection", "2016 – 2020"),
         item("also-none", "Early career"),
       ],
@@ -580,7 +557,6 @@ describe("about, expertise and services routes", () => {
     ["about", () => aboutRoute.default, () => (mocks.page = { key: "about", title: "About", body: doc("Short bio"), availableIn: ["ar"] })],
     ["expertise", () => expertiseRoute.default, () => (mocks.areas = [area])],
     ["expertise area", () => expertiseAreaRoute.default, () => (mocks.area = { ...area, availableIn: ["ar"] })],
-    ["services", () => servicesRoute.default, () => (mocks.services = [service])],
   ] as const;
 
   beforeEach(() => {
@@ -647,11 +623,9 @@ describe("about, expertise and services routes", () => {
 
   it("lists the published content", async () => {
     mocks.areas = [area];
+    mocks.services = [{ ...service, expertiseId: "area-1" }];
     render(await expertiseRoute.default(params("ar")));
     expect(screen.getByText("Governance")).toBeTruthy();
-    cleanup();
-    mocks.services = [service];
-    render(await servicesRoute.default(params("ar")));
     expect(screen.getByText("Governance review")).toBeTruthy();
   });
 });
@@ -684,25 +658,14 @@ describe("Page closings and breadcrumbs (the T23 check)", () => {
   /** The page's closing band: the aside named by its title. */
   const closing = () => document.querySelector("aside[aria-labelledby]");
 
-  it("closes About with his line and one button, no photo and no steps", () => {
+  it("closes About with one quiet line and a link to contact: no photo, no steps, no button", () => {
     render(<AboutPage page={aboutPage} timeline={[]} stats={[]} cvUrl={null} portrait={null} />);
     const band = closing()!;
-    expect(within(band as HTMLElement).getByRole("heading", { level: 2 }).textContent).toBe("ctaAboutTitle");
-    expect(band.textContent).toContain("ctaAboutText");
-    expect(within(band as HTMLElement).getAllByRole("button")).toHaveLength(1);
-    expect(within(band as HTMLElement).queryAllByRole("link")).toHaveLength(0);
+    expect(within(band as HTMLElement).getByRole("heading", { level: 2 }).textContent).toBe("ctaTitle");
+    expect(band.textContent).toContain("ctaText");
+    expect(within(band as HTMLElement).queryAllByRole("button")).toHaveLength(0);
+    expect(within(band as HTMLElement).getByRole("link", { name: "ctaLink" }).getAttribute("href")).toBe("/contact");
     expect(band.querySelector("img, ol")).toBeNull();
-  });
-
-  it("closes Services with the photo, his line and one button, no steps", () => {
-    render(<ServicesListPage services={[service]} />);
-    const band = closing()!;
-    expect(within(band as HTMLElement).getByRole("heading", { level: 2 }).textContent).toBe("ctaServicesTitle");
-    expect(band.textContent).toContain("ctaServicesText");
-    expect(band.querySelector("img")).not.toBeNull();
-    expect(band.querySelector("ol")).toBeNull();
-    expect(within(band as HTMLElement).getAllByRole("button")).toHaveLength(1);
-    expect(within(band as HTMLElement).queryAllByRole("link")).toHaveLength(0);
   });
 
   it("ends an expertise area without a closing band", () => {
@@ -711,18 +674,17 @@ describe("Page closings and breadcrumbs (the T23 check)", () => {
     expect(closing()).toBeNull();
   });
 
-  it("keeps the full closing where a page has no closing of its own", () => {
+  it("closes «مجالات عمله» with the same quiet line", () => {
     render(<ExpertiseListPage areas={[]} services={[]} projects={[]} />);
     const band = closing()!;
     expect(within(band as HTMLElement).getByRole("heading", { level: 2 }).textContent).toBe("ctaTitle");
-    expect(within(band as HTMLElement).getByRole("list", { name: "ctaStepsLabel" })).toBeTruthy();
-    expect(within(band as HTMLElement).getByRole("link", { name: "ctaDirect" })).toBeTruthy();
+    expect(band.querySelector("img, ol")).toBeNull();
   });
 
-  it("shows «Services / name» on a service page, with no back link", () => {
+  it("shows «مجالات عمله / name» on a service page, with no back link", () => {
     render(<ServiceDetailPage service={service} area={null} projects={[]} faqs={[]} />);
     const crumbs = screen.getByRole("navigation", { name: "breadcrumbLabel" });
-    expect(within(crumbs).getByRole("link", { name: "services" }).getAttribute("href")).toBe("/services");
+    expect(within(crumbs).getByRole("link", { name: "services" }).getAttribute("href")).toBe("/expertise");
     expect(within(crumbs).getByText(service.title).getAttribute("aria-current")).toBe("page");
     expect(screen.queryByRole("link", { name: "services" })).toBe(within(crumbs).getByRole("link", { name: "services" }));
   });

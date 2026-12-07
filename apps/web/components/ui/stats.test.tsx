@@ -157,7 +157,7 @@ describe("ConsentBanner", () => {
   it("gives accept and decline the same style", () => {
     renderBanner("en");
     const accept = screen.getByRole("button", { name: "Agree" });
-    const decline = screen.getByRole("button", { name: "No, thanks" });
+    const decline = screen.getByRole("button", { name: "No" });
     expect(accept.className).toBe(decline.className);
     expect(accept.className).not.toContain("text-accent");
   });
@@ -165,14 +165,14 @@ describe("ConsentBanner", () => {
   it("calls the handlers", () => {
     const { onAccept, onDecline } = renderBanner("en");
     fireEvent.click(screen.getByRole("button", { name: "Agree" }));
-    fireEvent.click(screen.getByRole("button", { name: "No, thanks" }));
+    fireEvent.click(screen.getByRole("button", { name: "No" }));
     expect(onAccept).toHaveBeenCalledOnce();
     expect(onDecline).toHaveBeenCalledOnce();
   });
 
   it("links to the privacy page, in Arabic too", () => {
     renderBanner("ar");
-    expect(screen.getByRole("link", { name: "سياسة الخصوصية" }).getAttribute("href")).toBe("/privacy");
+    expect(screen.getByRole("link", { name: "التفاصيل" }).getAttribute("href")).toBe("/privacy");
   });
 
   it("renders nothing when closed", () => {

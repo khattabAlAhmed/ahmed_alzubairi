@@ -11,8 +11,8 @@ import { CONSULTATION_HREF } from "./nav-items";
 /**
  * «اطلب استشارة», always within reach (§6.1): the one primary action of the
  * shell. Small in the header, full width in the phone menu, larger in a
- * closing invitation. Signed out, it goes to sign-up and brings the visitor
- * back to the request form.
+ * closing invitation. Signed out, it goes to sign-in, which links to sign-up
+ * for a new visitor, and brings the visitor back to the request form.
  */
 export function ConsultationButton({
   size = "sm",
@@ -32,11 +32,11 @@ export function ConsultationButton({
   // Signed-out first: Clerk loads after the page (§13 Performance).
   const { isSignedIn } = useAuthState();
 
-  // Signed out, go to sign-up and carry the form along as the destination.
+  // Signed out, go to sign-in (it links to sign-up for a new visitor) and carry the form along.
   const href = isSignedIn
     ? CONSULTATION_HREF
     : {
-        pathname: "/sign-up",
+        pathname: "/sign-in",
         query: { [RETURN_PARAM]: `/${locale}${CONSULTATION_HREF}` },
       };
 

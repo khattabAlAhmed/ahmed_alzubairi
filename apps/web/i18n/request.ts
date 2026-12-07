@@ -3,7 +3,7 @@ import { getRequestConfig } from "next-intl/server";
 import { notFound } from "next/navigation";
 import * as rootParams from "next/root-params";
 import {
-  arabicDigitMessages,
+  westernDigitMessages,
   MESSAGE_FORMATS,
   mergeMessages,
   pathsForLocale,
@@ -37,8 +37,8 @@ export default getRequestConfig(async ({ locale }) => {
   return {
     // The routing locale stays `ar`: URLs, hreflang and Clerk read it.
     locale: resolved,
-    // Arabic messages format their numbers with Arabic-Indic digits (see `withArabicDigits`).
-    messages: resolved === "ar" ? arabicDigitMessages(messages) : messages,
+    // Arabic messages format their numbers with Western digits too (see `withWesternDigits`).
+    messages: resolved === "ar" ? westernDigitMessages(messages) : messages,
     formats: MESSAGE_FORMATS,
   };
 });

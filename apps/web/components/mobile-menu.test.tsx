@@ -15,7 +15,6 @@ vi.mock("./nav-link", () => ({
 }));
 vi.mock("./language-switch", () => ({ LanguageSwitch: () => <button type="button">language</button> }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => <button type="button">theme</button> }));
-vi.mock("./consultation-button", () => ({ ConsultationButton: () => <button type="button">consult</button> }));
 
 // jsdom has no matchMedia: a stub whose width the tests can change.
 const media = vi.hoisted(() => ({ matches: false, listeners: new Set<() => void>() }));
@@ -41,6 +40,16 @@ const open = () => {
 };
 
 describe("MobileMenu", () => {
+  it("leaves out links to optional sections that aren't filled", () => {
+    render(<MobileMenu filled={["blog"]} />);
+    open();
+    const dialog = screen.getByRole("dialog", { name: "menuLabel" });
+    const hrefs = within(within(dialog).getByRole("navigation"))
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(hrefs).toEqual(["/", "/about", "/expertise", "/projects", "/blog", "/contact"]);
+  });
+
   it("opens as a labelled modal dialog with the board's index of sections", () => {
     render(<MobileMenu />);
     const button = open();
@@ -49,8 +58,9 @@ describe("MobileMenu", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     const links = within(within(dialog).getByRole("navigation")).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(MENU_NAV.map((item) => item.href));
-    // Language, theme and the consultation button sit under the index.
-    expect(within(dialog).getByRole("button", { name: "consult" })).toBeTruthy();
+    // Language and theme sit under the index; no request button (Ahmed's review).
+    expect(within(dialog).getByRole("button", { name: "theme" })).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: "consult" })).toBeNull();
   });
 
   it("puts focus on the close button when it opens", () => {
@@ -105,7 +115,7 @@ describe("MobileMenu", () => {
     open();
     const dialog = screen.getByRole("dialog");
     const close = screen.getByRole("button", { name: "closeMenu" });
-    const last = within(dialog).getByRole("button", { name: "consult" });
+    const last = within(dialog).getByRole("button", { name: "theme" });
 
     last.focus();
     fireEvent.keyDown(document, { key: "Tab" });

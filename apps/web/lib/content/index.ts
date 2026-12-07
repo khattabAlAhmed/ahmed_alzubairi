@@ -18,4 +18,5 @@ export { getPartners, getTestimonials } from "./clients";
 export { getLatestMediaItems, getLatestPosts, getLatestResources } from "./latest";
 export { DOCUMENTS_CACHE_TAG, getPublicDocuments } from "./documents";
 export { getSiteSettings } from "./settings";
+export { getFilledSections } from "./sections";
 export type * from "./types";

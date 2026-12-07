@@ -9,11 +9,10 @@ vi.mock("next-intl", async (original) => ({
   useTranslations: () => (key: string) => key,
   useLocale: () => "en",
 }));
-vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("next/server", () => ({ connection: async () => {} }));
-vi.mock("@/lib/content", () => ({ getSiteSettings: async () => null }));
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key, getLocale: async () => "en" }));
+vi.mock("@/lib/content", () => ({ getFilledSections: async () => [] }));
 vi.mock("./auth-link", () => ({ AuthLink: () => null }));
-vi.mock("./consultation-button", () => ({ ConsultationButton: () => <button type="button">consult</button> }));
 vi.mock("./language-switch", () => ({ LanguageSwitch: () => null }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => null }));
 vi.mock("./site-logo", () => ({
@@ -23,7 +22,6 @@ vi.mock("./site-logo", () => ({
     </span>
   ),
 }));
-vi.mock("./quick-contact", () => ({ QuickContact: () => null }));
 vi.mock("./nav-link", () => ({
   NavLink: ({ href, children, className }: { href: string; children: ReactNode; className?: string }) => (
     <a href={href} className={className}>
@@ -32,7 +30,8 @@ vi.mock("./nav-link", () => ({
   ),
 }));
 
-const { SiteHeader } = await import("./site-header");
+const { HeaderBar, HEADER_STICKY } = await import("./site-header");
+const SiteHeader = HeaderBar;
 
 afterEach(cleanup);
 
@@ -40,18 +39,18 @@ afterEach(cleanup);
 const classes = (element: Element | null) => (element?.getAttribute("class") ?? "").split(/\s+/);
 
 describe("SiteHeader", () => {
-  it("shows the inline nav from 1440 px, where the menu button hides", () => {
+  it("shows the inline nav from 1280 px, where the menu button hides", () => {
     render(<SiteHeader />);
     const header = screen.getByRole("banner");
     const [inline] = within(header).getAllByRole("navigation", { name: "mainLabel" });
-    expect(classes(inline)).toEqual(expect.arrayContaining(["hidden", "min-[90rem]:flex"]));
+    expect(classes(inline)).toEqual(expect.arrayContaining(["hidden", "min-[80rem]:flex"]));
 
     const menuButton = within(header).getByRole("button", { name: "openMenu" });
-    expect(classes(menuButton.parentElement)).toContain("min-[90rem]:hidden");
+    expect(classes(menuButton.parentElement)).toContain("min-[80rem]:hidden");
   });
 
   it("stays at the top while the page scrolls, opened by the 2px rule", () => {
-    render(<SiteHeader />);
+    render(<SiteHeader className={HEADER_STICKY} />);
     expect(classes(screen.getByRole("banner"))).toEqual(expect.arrayContaining(["sticky", "top-0", "border-t-2"]));
   });
 
@@ -66,10 +65,23 @@ describe("SiteHeader", () => {
     expect(hrefs(menu)).toEqual(MENU_NAV.map((item) => item.href));
   });
 
-  it("always shows «اطلب استشارة», even on phones", () => {
+  it("always shows a quiet contact link, even on phones, and no request button", () => {
     render(<SiteHeader />);
-    const consult = within(screen.getByRole("banner")).getAllByRole("button", { name: "consult" })[0];
-    expect(consult?.closest(".hidden")).toBeNull();
+    const header = screen.getByRole("banner");
+    const contact = within(header).getAllByRole("link", { name: "contact" })[0];
+    expect(contact?.getAttribute("href")).toBe("/contact");
+    expect(contact?.closest(".hidden")).toBeNull();
+    expect(within(header).queryByRole("button", { name: "consult" })).toBeNull();
+  });
+
+  it("leaves out the documents link until a document is published", () => {
+    render(<SiteHeader filled={[]} />);
+    const [inline] = within(screen.getByRole("banner")).getAllByRole("navigation", { name: "mainLabel" });
+    expect(within(inline!).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/about",
+      "/expertise",
+      "/projects",
+    ]);
   });
 
   it("keeps the site name on one line", () => {

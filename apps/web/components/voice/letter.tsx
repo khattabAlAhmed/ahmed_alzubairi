@@ -83,7 +83,10 @@ export function Letter({
             </p>
           ))}
           <div className="flex flex-col gap-2">
-            <Signature inkUrl={content.signatureUrl} lightUrl={content.signatureDarkUrl} theme={theme} />
+            {/* Only his real scan: no placeholder signature on the page. */}
+            {content.signatureUrl && (
+              <Signature inkUrl={content.signatureUrl} lightUrl={content.signatureDarkUrl} theme={theme} />
+            )}
             <p className="text-[15px]">{content.signOff}</p>
           </div>
         </div>

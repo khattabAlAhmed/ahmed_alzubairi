@@ -30,7 +30,9 @@ describe("/sitemap.xml", () => {
 
     mocks.release();
     const urls = (await pending).map((entry) => entry.url);
-    expect(urls).toContain("https://site.example/en/services");
+    expect(urls).toContain("https://site.example/en/expertise");
+    // /services moved into «مجالات عمله» (a permanent redirect).
+    expect(urls).not.toContain("https://site.example/en/services");
     expect(urls).toContain("https://site.example/ar/about");
     expect(urls).not.toContain("https://site.example/en/about");
     expect(urls).toContain("https://site.example/en/services/x");

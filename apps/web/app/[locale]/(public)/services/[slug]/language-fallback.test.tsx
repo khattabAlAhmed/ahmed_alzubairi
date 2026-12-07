@@ -55,6 +55,8 @@ vi.mock("@/lib/content", () => ({
   getFaqs: async () => [],
 }));
 
+// [section, route]; each falls back to its list page.
+// Services have no list of their own: they live in «مجالات عمله» (/expertise).
 const routes = [
   ["services", await import("./page")],
   ["expertise", await import("../../expertise/[slug]/page")],
@@ -70,17 +72,19 @@ afterEach(() => {
   mocks.missing = false;
 });
 
+const listOf = (section: string) => (section === "services" ? "expertise" : section);
+
 describe.each(routes)("%s detail page", (section, route) => {
   it("sends the switch to the list page when the item is English only", async () => {
     mocks.availableIn = ["en"];
     render(await route.default(params("en")));
-    expect(screen.getByTestId("fallback").textContent).toBe(`/${section}`);
+    expect(screen.getByTestId("fallback").textContent).toBe(`/${listOf(section)}`);
   });
 
   it("sends the switch to the list page when the item is Arabic only", async () => {
     mocks.availableIn = ["ar"];
     render(await route.default(params("ar")));
-    expect(screen.getByTestId("fallback").textContent).toBe(`/${section}`);
+    expect(screen.getByTestId("fallback").textContent).toBe(`/${listOf(section)}`);
   });
 
   it("keeps the normal switch when the item has both languages", async () => {

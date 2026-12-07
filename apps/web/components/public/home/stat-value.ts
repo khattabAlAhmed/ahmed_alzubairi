@@ -59,17 +59,10 @@ export function formatStatValue(stat: StatValue, current: number): string {
 }
 
 /**
- * The value as the editor wrote it, in the page's digits: Arabic-Indic on an
- * Arabic page, Western on an English one, with the group and decimal marks
- * that go with them. Text around the number stays as written.
+ * The value as the editor wrote it, with Western digits in both languages
+ * (Ahmed's decision, 2026-12-06): Arabic-Indic digits and their group and
+ * decimal marks become Western ones. Text around the number stays as written.
  */
-export function localizeStatValue(value: string, locale: string): string {
-  const trimmed = value.trim();
-  if (locale === "ar") {
-    return trimmed
-      .replace(/(?<=\d),(?=\d)/g, "٬")
-      .replace(/(?<=\d)\.(?=\d)/g, "٫")
-      .replace(/[0-9]/g, (digit) => ARABIC_DIGITS[Number(digit)]);
-  }
-  return toWestern(trimmed);
+export function localizeStatValue(value: string): string {
+  return toWestern(value.trim());
 }

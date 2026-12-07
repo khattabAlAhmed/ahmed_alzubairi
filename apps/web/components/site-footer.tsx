@@ -13,7 +13,8 @@ import { CONTAINER } from "@/components/public/parts";
 import { cx, FOCUS_RING, INLINE_LINK } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import { getSiteSettings } from "@/lib/content";
-import { FOOTER_GROUPS } from "./nav-items";
+import { getFilledSections } from "@/lib/content";
+import { FOOTER_GROUPS, OPTIONAL_SECTIONS, shownLinks, type OptionalSection } from "./nav-items";
 
 const INDEX_LINK = cx(
   "block py-1 text-[15px] text-ink no-underline underline-offset-5 transition-state hover:underline",
@@ -98,11 +99,35 @@ async function Copyright() {
 }
 
 /**
- * The public footer (the Footer board): his short line, the two indexes of the
- * site, the newsletter (on every page but home) and the contact channels,
- * then the legal links.
+ * Which optional sections have something published, read on request inside
+ * Suspense so the footer's shell stays static. Until it arrives (or if it
+ * fails), the footer links only to the sections that are always there.
  */
-export function SiteFooter() {
+async function FilledFooter() {
+  await connection();
+  const filled = await getFilledSections((await getLocale()) as Locale).catch((error: unknown) => {
+    console.error("footer: filled sections failed", error);
+    return [...OPTIONAL_SECTIONS];
+  });
+  return <FooterBody filled={filled} />;
+}
+
+/**
+ * The public footer (the Footer board): his short line, the two indexes of the
+ * site (links to empty sections left out), the newsletter (once there is
+ * writing to send, and never on home) and the contact channels, then the
+ * legal links.
+ */
+export function SiteFooter({ filled }: { filled?: readonly OptionalSection[] }) {
+  if (filled) return <FooterBody filled={filled} />;
+  return (
+    <Suspense fallback={<FooterBody filled={[]} />}>
+      <FilledFooter />
+    </Suspense>
+  );
+}
+
+function FooterBody({ filled }: { filled: readonly OptionalSection[] }) {
   const t = useTranslations("Footer");
   const locale = useLocale();
   const tNav = useTranslations("Nav");
@@ -115,25 +140,31 @@ export function SiteFooter() {
             <p className="type-h3">{siteName(locale as Locale)}</p>
             <p className="type-small max-w-[28em] text-pretty text-ink-2">{t("line")}</p>
           </div>
-          {FOOTER_GROUPS.map((group) => (
-            <nav key={group.label} aria-label={tNav(group.label)} className="md:col-span-6 lg:col-span-2">
-              <h2 className={COLUMN_HEADING}>{tNav(group.label)}</h2>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className={INDEX_LINK}>
-                      {tNav(item.label)}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          {FOOTER_GROUPS.map((group) => {
+            const items = shownLinks<(typeof group.items)[number]>(group.items, filled);
+            if (items.length === 0) return null;
+            return (
+              <nav key={group.label} aria-label={tNav(group.label)} className="md:col-span-6 lg:col-span-2">
+                <h2 className={COLUMN_HEADING}>{tNav(group.label)}</h2>
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className={INDEX_LINK}>
+                        {tNav(item.label)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            );
+          })}
           <div className="flex min-w-0 flex-col gap-4 md:col-span-12 lg:col-span-4">
-            {/* Not on home: it has its own newsletter section, so home's footer shows Contact alone. */}
-            <FooterNewsletterSlot>
-              <NewsletterSignup source="footer" inFooter />
-            </FooterNewsletterSlot>
+            {/* The newsletter sends his writing: it waits for the first article, and is never on home. */}
+            {filled.includes("blog") && (
+              <FooterNewsletterSlot>
+                <NewsletterSignup source="footer" inFooter />
+              </FooterNewsletterSlot>
+            )}
             <div>
               <h2 className={COLUMN_HEADING}>
                 <Link href="/contact" className={cx(INLINE_LINK, "text-ink-2")}>
@@ -146,10 +177,9 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        {/* Room at the end for the quick-contact tab, so it never covers the last line. */}
         <nav
           aria-label={t("legalLabel")}
-          className="type-caption flex flex-wrap justify-between gap-4 border-t border-line pt-3.5 pb-20 text-ink-2"
+          className="type-caption flex flex-wrap justify-between gap-4 border-t border-line pt-3.5 pb-8 text-ink-2"
         >
           <Copyright />
           <ul className="flex flex-wrap gap-x-5 gap-y-2">

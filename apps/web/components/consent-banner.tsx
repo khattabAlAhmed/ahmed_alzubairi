@@ -16,7 +16,8 @@ export const COVERED_VAR = "--consent-covered";
  *
  * A labelled region, not a dialog: it doesn't trap focus or block the page.
  * Accept and decline have the same style and size, so declining is as easy
- * as accepting. On phones it stays short (one sentence, one row of buttons).
+ * as accepting. It is one short row on every screen: a sentence, a link to
+ * the details, and the two buttons.
  *
  * It sits early in the page (right after the skip link), so keyboard users
  * reach it first, while it stays fixed at the bottom of the screen. The page
@@ -116,25 +117,20 @@ function OpenBanner({
       // (it floats over the content).
       className={cx("border-t-2 border-rule bg-bg text-ink shadow-overlay", !sample && "fixed inset-x-0 bottom-0 z-40")}
     >
-      {/* Tighter on short screens, so it takes less of the view. */}
+      {/* One short row on every screen (Ahmed's review, 2026-12-06): the sentence and its details link, then the two buttons. */}
       <div
         className={cx(
           // The page column, as CONTAINER in public/parts.tsx (not imported: it would pull that module into the client bundle).
           "mx-auto w-full max-w-[calc(var(--container)+2*var(--page-margin))] px-page-margin",
-          "flex flex-col gap-3 py-3 [@media(max-height:700px)]:gap-2 [@media(max-height:700px)]:py-2",
-          "sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6 sm:py-4",
+          "flex items-center gap-3 py-2 sm:gap-6 sm:py-3",
         )}
       >
-        <div className="min-w-0">
-          <p className="type-small font-medium text-pretty">{t("text")}</p>
-          <p className="type-caption text-pretty text-ink-2">
-            {t("detail")}{" "}
-            <Link href={privacyHref} className={cx(INLINE_LINK, "whitespace-nowrap")}>
-              {t("privacy")}
-            </Link>
-            .
-          </p>
-        </div>
+        <p className="type-caption min-w-0 flex-1 text-pretty sm:type-small">
+          {t("text")}{" "}
+          <Link href={privacyHref} className={cx(INLINE_LINK, "whitespace-nowrap")}>
+            {t("privacy")}
+          </Link>
+        </p>
         {/* Same variant, same size: declining is as easy as accepting. */}
         <div className="grid shrink-0 grid-cols-2 gap-2">
           <Button variant="secondary" size="sm" onClick={choose(onDecline)}>
@@ -159,7 +155,7 @@ function OpenBanner({
  * banner and isn't `hidden`. The pre-paint script that hides the wrapper for
  * a visitor who already chose hides this with it. Its height is the measured
  * one once the banner has measured itself, an estimate a little taller than
- * the banner before (phones: 109–141 px, wider: 94 px).
+ * the banner before.
  */
 export function ConsentSpacer() {
   return (
@@ -168,7 +164,7 @@ export function ConsentSpacer() {
       data-consent-spacer=""
       className={cx(
         "hidden shrink-0 [body:has([data-consent-banner]:not([hidden])_section)_&]:block",
-        "h-[var(--consent-covered,9rem)] sm:h-[var(--consent-covered,6rem)]",
+        "h-[var(--consent-covered,4.5rem)] sm:h-[var(--consent-covered,4rem)]",
       )}
     />
   );

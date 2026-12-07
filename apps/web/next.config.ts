@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/documents/**": ["./assets/fonts/**/*"],
   },
+  // Expertise and services are one page, «مجالات عمله» (Ahmed's review,
+  // 2026-12-06). The old services list goes there; each service keeps its page.
+  async redirects() {
+    return [{ source: "/:locale(ar|en)/services", destination: "/:locale/expertise", permanent: true }];
+  },
   // PostHog through our own origin (§6.23): ad blockers and the CSP see one
   // host. EU cloud; static bundles come from its assets host.
   async rewrites() {

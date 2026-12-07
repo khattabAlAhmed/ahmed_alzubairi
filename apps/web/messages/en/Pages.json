@@ -2,61 +2,60 @@
   "career": "Career",
   "qualifications": "Qualifications",
   "downloadCv": "Download CV",
-  "ctaTitle": "Tell me what you're facing.",
-  "ctaText": "You don't need a ready plan or formal wording. Write what worries you as you would explain it to a colleague, and I'll read it myself.",
+  "ctaTitle": "If you would like to talk with Ahmed, his door is open.",
+  "ctaText": "Write to him about the work you have in mind, and he will reply himself.",
   "experience": "Experience",
-  "areaServices": "Services in this area",
+  "areaServices": "Work in this area",
   "areaProjects": "Projects in this area",
-  "areaOrganizations": "Organizations I have worked with here",
-  "allExpertise": "All areas of expertise",
-  "emptyExpertise": "I haven't published my areas of expertise in this language yet. You can write to me directly.",
+  "areaOrganizations": "Organizations he has worked with here",
+  "allExpertise": "All areas of work",
+  "emptyExpertise": "His areas of work aren't published in this language yet. You can write to him directly.",
   "area": "Area",
   "audience": "Fits",
-  "deliverables": "What you receive",
+  "deliverables": "What the work covers",
   "stages": "Stages",
-  "serviceProjects": "Projects from this service",
-  "serviceFaqs": "Questions about this service",
-  "requestService": "Request this service",
-  "allServices": "All services",
-  "emptyServices": "I haven't published my services in this language yet. Write to me about what you are facing, and I'll tell you whether I can help.",
+  "serviceProjects": "Projects from this work",
+  "serviceFaqs": "Questions about this work",
+  "requestService": "Get in touch about this work",
+  "allServices": "All areas of work",
+  "emptyServices": "His work isn't published in this language yet. Write to him about what you are working on, and he will tell you plainly whether he can help.",
   "keyResult": "Key result",
-  "ctaDirect": "Or write to me directly",
+  "ctaDirect": "Or write to him directly",
   "ctaStepsLabel": "What happens next",
   "ctaSteps": {
-    "write": "You write the request from your account, with any file that helps.",
-    "reply": "I read it and reply in writing, in the same conversation.",
-    "meet": "If we need to, we set a video meeting at a time that suits you."
+    "write": "You write your message in the contact form. No account needed.",
+    "reply": "Ahmed reads it and replies himself.",
+    "meet": "If the conversation turns into work, the team invites you to an account for files and meetings."
   },
-  "ctaPhotoAlt": "Placeholder photo: a table and two facing chairs by a window",
-  "ctaAboutTitle": "If you want to talk, I am here.",
-  "ctaAboutText": "Write what you are facing the way you would explain it to a colleague.",
-  "ctaServicesTitle": "Tell me what you are facing.",
-  "ctaServicesText": "I will read your message myself, and tell you whether I am the right person.",
+  "ctaAboutTitle": "If you would like to talk with Ahmed, his door is open.",
+  "ctaAboutText": "Write to him about the work you have in mind, and he will reply himself.",
+  "ctaServicesTitle": "If you would like to talk with Ahmed, his door is open.",
+  "ctaServicesText": "He reads every message himself, and will tell you plainly whether he is the right person.",
   "breadcrumbLabel": "Breadcrumb",
-  "aboutSentence": "I learned to ask before I plan. I still do.",
+  "aboutSentence": "He learned to ask before he plans. He still does.",
   "inShort": "In short",
   "careerIntro": "Most recent first.",
-  "qualificationsAndMethod": "Qualifications and how I work",
-  "qualificationsIntro": "The documents that prove this are on the Documents page, opened on request.",
+  "qualificationsAndMethod": "Qualifications and how he works",
+  "qualificationsIntro": "The documents behind this are on the Documents page, opened on request.",
   "documentsLink": "Documents and certificates",
   "cv": "CV",
-  "valuesLabel": "How I work",
+  "valuesLabel": "How he works",
   "values": {
     "listen": {
-      "title": "I listen before I write",
-      "text": "No plan before I sit with the people who will live its results."
+      "title": "He listens before he writes",
+      "text": "No plan before sitting with the people who will live with its results."
     },
     "doable": {
-      "title": "I write what can be done",
+      "title": "He writes what can be done",
       "text": "A recommendation the team cannot apply tomorrow is not a recommendation."
     },
     "leave": {
-      "title": "I leave quietly",
-      "text": "I measure my work by what stays after I leave, not by the reports I leave behind."
+      "title": "He leaves quietly",
+      "text": "He measures his work by what stays after he leaves, not by the reports left behind."
     }
   },
-  "expertiseSentence": "Three areas joined by one question: who will live with the results of this decision?",
-  "areaMeaning": "What I mean by {area}",
+  "expertiseSentence": "Three areas, joined by one question: who will live with the results of this decision?",
+  "areaMeaning": "What Ahmed means by {area}",
   "areaProjectsCount": "{count, plural, one {One project.} other {{shown} projects. These are the latest.}}",
   "areaAllProjects": "All projects in this area",
   "allOrganizations": "All organizations",
@@ -64,28 +63,28 @@
   "factOrganizations": "Organizations",
   "emptyExpertiseTitle": "No areas here yet",
   "portraitAlt": "Photo of {name}",
-  "servicesEyebrow": "Services · {count}",
-  "servicesSentence": "Where I can help",
-  "servicesIntro": "You don't need to know which service fits before you write to me. Most people start by describing what is happening, and we find the way together.",
+  "servicesEyebrow": "Areas of work",
+  "servicesSentence": "What he works on",
+  "servicesIntro": "Work that recurs through his career, each piece starting by listening to the people who will live with the results.",
   "stagesCount": "{count, plural, one {1 stage} other {{shown} stages}}",
   "howTitle": "How the work starts",
-  "howIntro": "In the same order for every service.",
+  "howIntro": "In the same order for every piece of work.",
   "how": {
     "write": {
-      "title": "You write to me",
+      "title": "You write to him",
       "text": "What is happening, in your own words."
     },
     "ask": {
-      "title": "I ask",
-      "text": "What I need to understand before I suggest anything."
+      "title": "He asks",
+      "text": "What he needs to understand before suggesting anything."
     },
     "agree": {
-      "title": "We agree in writing",
-      "text": "The scope, the time and what you will receive."
+      "title": "You agree in writing",
+      "text": "The scope, the time and what the work covers."
     },
     "listen": {
-      "title": "We start by listening",
-      "text": "To the people who will live the results."
+      "title": "He starts by listening",
+      "text": "To the people who will live with the results."
     }
   },
   "factStages": "Stages",
@@ -95,5 +94,11 @@
     "indexLabel": "Legal pages",
     "lastUpdated": "Last updated",
     "contentsLabel": "On this page"
-  }
+  },
+  "ctaLink": "Contact",
+  "expertiseIntro": "Work that recurs through his career, each piece starting by listening to the people who will live with the results.",
+  "areaWitness": "For example",
+  "otherWork": "Other work",
+  "expandingTitle": "Where his work is growing",
+  "expandingText": "Dialogue with decision-makers, and the climate and its effect on the most vulnerable. One example: he served as a local reference for a UNFPA regional study on climate change and gender-based violence (2022)."
 }

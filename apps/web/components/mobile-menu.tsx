@@ -4,10 +4,9 @@ import { siteName, type Locale } from "@repo/shared";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cx, FOCUS_RING } from "./ui/cx";
-import { ConsultationButton } from "./consultation-button";
 import { CloseIcon, MenuIcon } from "./icons";
 import { LanguageSwitch } from "./language-switch";
-import { MENU_NAV } from "./nav-items";
+import { MENU_NAV, OPTIONAL_SECTIONS, shownLinks, type OptionalSection } from "./nav-items";
 import { NavLink } from "./nav-link";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -44,11 +43,11 @@ export function trapTab(panel: HTMLElement, event: Pick<KeyboardEvent, "key" | "
 }
 
 /**
- * 1440 px (DESIGN.md's widest grid step), where the header shows its inline
- * navigation. Below it, English with "My account" doesn't fit the name, the
- * seven sections and the controls on one line, so the menu holds them.
+ * 1280 px, where the header shows its inline navigation. Below it, English
+ * with "My account" doesn't fit the name, the sections and the controls on
+ * one line, so the menu holds them.
  */
-const WIDE = "(min-width: 90rem)";
+const WIDE = "(min-width: 80rem)";
 
 /**
  * The phone menu (the MobileMenu board): it opens over the page, behind a
@@ -57,7 +56,14 @@ const WIDE = "(min-width: 90rem)";
  * then «اطلب استشارة». Focus stays inside until it closes; Esc closes it and
  * gives focus back to the menu button. `extra` holds the sign-in link.
  */
-export function MobileMenu({ extra }: { extra?: ReactNode }) {
+export function MobileMenu({
+  extra,
+  filled = OPTIONAL_SECTIONS,
+}: {
+  extra?: ReactNode;
+  /** The optional sections to link to (see `shownLinks`). */
+  filled?: readonly OptionalSection[];
+}) {
   const t = useTranslations("Header");
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -103,7 +109,7 @@ export function MobileMenu({ extra }: { extra?: ReactNode }) {
   }, [open]);
 
   return (
-    <div className="min-[90rem]:hidden">
+    <div className="min-[80rem]:hidden">
       <button
         ref={toggle}
         type="button"
@@ -126,7 +132,7 @@ export function MobileMenu({ extra }: { extra?: ReactNode }) {
           aria-label={t("menuLabel")}
           className="absolute inset-y-0 end-0 flex w-full max-w-[400px] flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-overlay"
         >
-          <MenuPanel closeRef={close} onClose={shut} extra={extra} />
+          <MenuPanel closeRef={close} onClose={shut} extra={extra} filled={filled} />
         </div>
       </div>
     </div>
@@ -134,17 +140,19 @@ export function MobileMenu({ extra }: { extra?: ReactNode }) {
 }
 
 /**
- * What the menu holds, from his name and the close button down to «اطلب
- * استشارة». The design-system page shows it in place, open.
+ * What the menu holds, from his name and the close button down to the
+ * sign-in link. The design-system page shows it in place, open.
  */
 export function MenuPanel({
   closeRef,
   onClose,
   extra,
+  filled = OPTIONAL_SECTIONS,
 }: {
   closeRef?: RefObject<HTMLButtonElement | null>;
   onClose: (giveFocusBack: boolean) => void;
   extra?: ReactNode;
+  filled?: readonly OptionalSection[];
 }) {
   const t = useTranslations("Header");
   const tNav = useTranslations("Nav");
@@ -165,7 +173,7 @@ export function MenuPanel({
       </div>
       <nav aria-label={tNav("mainLabel")}>
         <ol>
-          {MENU_NAV.map((item) => (
+          {shownLinks(MENU_NAV, filled).map((item) => (
             <li key={item.href}>
               <NavLink
                 href={item.href}
@@ -189,9 +197,6 @@ export function MenuPanel({
         <ThemeSwitch withText />
       </div>
       {extra && <div className="shrink-0 border-b border-line px-2 py-1">{extra}</div>}
-      <div className="shrink-0 p-4">
-        <ConsultationButton block />
-      </div>
     </>
   );
 }

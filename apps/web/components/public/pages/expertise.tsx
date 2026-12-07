@@ -1,22 +1,30 @@
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowForwardIcon } from "@/components/icons";
 import { EmptyState } from "@/components/empty-state";
-import { formatNumber, metaSeparator } from "@/components/public/home/format";
+import { formatNumber } from "@/components/public/home/format";
 import { AREA_PARAM } from "@/components/public/projects/filters";
-import { cx } from "@/components/ui/cx";
+import { cx, INLINE_LINK } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import type { ExpertiseArea, ExpertiseAreaDetail, Project, Service } from "@/lib/content";
 import { RichText } from "../rich-text";
 import { Figure } from "../listing/parts";
 import { CONTAINER, ConsultationCta, MoreLink, PageHero, PageSection } from "../parts";
 import { ProjectStoryList, ProjectStoryRow, storyFromProject } from "../project-story";
-import { ExpertiseChapters, OrganizationRegister } from "./identity";
-import { areaFacts, servedOrganizations } from "./related";
+import { OrganizationRegister, ServiceRows } from "./identity";
+import { servedOrganizations } from "./related";
+
+/** The project that stands for an area: its featured one, else its newest. */
+export function witnessProject(projects: readonly Project[], areaId: string): Project | null {
+  const inArea = projects.filter((project) => project.expertiseId === areaId);
+  return inArea.find((project) => project.isFeatured) ?? inArea[0] ?? null;
+}
 
 /**
- * `/expertise`: every area published in this language (§6.4), as chapters:
- * each with the services it covers and its real counts. One sentence of his
- * opens the page.
+ * `/expertise`, «مجالات عمله» (Ahmed's review, 2026-12-06: expertise and
+ * services on one page, no counters): his question opens the page; then each
+ * area published in this language, with what it means, the work he does in
+ * it (each linking to its page) and one project that stands for it; then any
+ * work outside the areas, and the fields his work is growing into.
  */
 export function ExpertiseListPage({
   areas,
@@ -24,39 +32,22 @@ export function ExpertiseListPage({
   projects,
 }: {
   areas: ExpertiseArea[];
-  /** Published services, to list what each area covers. */
+  /** Published services, listed under their area. */
   services: Service[];
-  /** Published projects, for each area's counts. */
+  /** Published projects, newest first, for each area's witness. */
   projects: Project[];
 }) {
   const t = useTranslations("Pages");
   const tNav = useTranslations("Nav");
-  const locale = useLocale() === "ar" ? "ar" : "en";
-
-  const covers = Object.fromEntries(
-    areas.map((area) => [area.id, services.filter((service) => service.expertiseId === area.id).map((service) => service.title)]),
-  );
-  const meta = Object.fromEntries(
-    areas.map((area) => {
-      const facts = areaFacts(projects.filter((project) => project.expertiseId === area.id));
-      if (facts.projects === 0) return [area.id, ""];
-      return [
-        area.id,
-        [
-          `${t("factProjects")} ${formatNumber(facts.projects, locale)}`,
-          facts.organizations > 0 && `${t("factOrganizations")} ${formatNumber(facts.organizations, locale)}`,
-        ]
-          .filter(Boolean)
-          .join(metaSeparator(locale)),
-      ];
-    }),
-  );
+  const areaIds = new Set(areas.map((area) => area.id));
+  const other = services.filter((service) => !service.expertiseId || !areaIds.has(service.expertiseId));
+  const empty = areas.length === 0 && services.length === 0;
 
   return (
     <>
-      <PageHero eyebrow={tNav("expertise")} title={t("expertiseSentence")} />
-      <div className={cx(CONTAINER, "mt-section")}>
-        {areas.length === 0 ? (
+      <PageHero eyebrow={tNav("services")} title={t("expertiseSentence")} intro={<p>{t("expertiseIntro")}</p>} />
+      <div className={cx(CONTAINER, "grid gap-section")}>
+        {empty ? (
           <EmptyState
             level={2}
             title={t("emptyExpertiseTitle")}
@@ -64,8 +55,40 @@ export function ExpertiseListPage({
             action={<MoreLink href="/contact" label={tNav("contact")} />}
           />
         ) : (
-          <ExpertiseChapters areas={areas} headingLevel={2} covers={covers} meta={meta} />
+          <>
+            {areas.map((area) => {
+              const work = services.filter((service) => service.expertiseId === area.id);
+              const witness = witnessProject(projects, area.id);
+              return (
+                <PageSection
+                  key={area.id}
+                  id={`area-${area.slug}`}
+                  title={area.title}
+                  intro={area.summary}
+                  more={{ href: `/expertise/${area.slug}`, label: t("areaMeaning", { area: area.title }) }}
+                >
+                  {work.length > 0 && <ServiceRows services={work} headingLevel={3} />}
+                  {witness && (
+                    <p className="type-small mt-4 flex flex-wrap items-baseline gap-x-2 text-ink-2">
+                      <span>{t("areaWitness")}:</span>
+                      <Link href={`/projects/${witness.slug}`} className={cx(INLINE_LINK, "text-ink")}>
+                        {witness.title}
+                      </Link>
+                    </p>
+                  )}
+                </PageSection>
+              );
+            })}
+            {other.length > 0 && (
+              <PageSection id="other-work" title={t("otherWork")}>
+                <ServiceRows services={other} headingLevel={3} />
+              </PageSection>
+            )}
+          </>
         )}
+        <PageSection id="expanding" title={t("expandingTitle")}>
+          <p className="type-body max-w-measure text-pretty">{t("expandingText")}</p>
+        </PageSection>
       </div>
       <ConsultationCta />
     </>
@@ -125,8 +148,6 @@ export function ExpertiseDetailPage({
             // The page column: 100vw less the page margins (16/32/48 px), at most 1312 px.
             sizes="(min-width: 1408px) 1312px, (min-width: 1280px) calc(100vw - 96px), (min-width: 768px) calc(100vw - 64px), calc(100vw - 32px)"
             priority
-            // Its caption can sit where the Quick contact tab rests in the first screen.
-            clearQuickContact
           />
         </div>
       )}

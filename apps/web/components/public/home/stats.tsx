@@ -1,10 +1,12 @@
-import { StatBand } from "@/components/public/pages/identity";
+import { MilestoneRows } from "@/components/public/pages/identity";
 import type { HomeStat } from "@/lib/content";
 import { HomeSectionShell } from "./section";
 
 /**
- * §6.2 #2, the quick stats as a band (the QuietStat board). Static: nothing
- * counts up (Ahmed's decision). Values come from `home_stats`, never from code.
+ * §6.2, «محطات وإنجازات» (Ahmed's review, 2026-12-06): each quick stat is a
+ * milestone, its value a year or a figure («2023», «منذ 2020») and its label
+ * what happened. Static: nothing counts up. Rows come from `home_stats`,
+ * never from code.
  */
 export function StatsSection({
   heading,
@@ -17,7 +19,7 @@ export function StatsSection({
 }) {
   return (
     <HomeSectionShell sectionKey="stats" heading={heading} intro={intro}>
-      <StatBand stats={stats} />
+      <MilestoneRows stats={stats} />
     </HomeSectionShell>
   );
 }

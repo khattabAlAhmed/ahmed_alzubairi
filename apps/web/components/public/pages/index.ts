@@ -5,4 +5,4 @@
 export { AboutPage } from "./about";
 export { ExpertiseDetailPage, ExpertiseListPage } from "./expertise";
 export { RequestServiceButton, SERVICE_PARAM, serviceRequestPath } from "./request-service-button";
-export { ServiceDetailPage, ServicesListPage, splitStages, Stages } from "./services";
+export { ServiceDetailPage, splitStages, Stages } from "./services";

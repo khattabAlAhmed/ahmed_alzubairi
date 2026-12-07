@@ -7,14 +7,14 @@
     "mainLabel": "Main menu",
     "home": "Home",
     "about": "About",
-    "expertise": "Expertise",
-    "services": "Services",
+    "expertise": "Areas of work",
+    "services": "Areas of work",
     "projects": "Projects",
     "training": "Training",
     "blog": "Writing",
-    "resources": "Free resources",
-    "media": "Media and events",
-    "clients": "Clients and testimonials",
+    "resources": "Tools and references",
+    "media": "Where he has spoken",
+    "clients": "Organizations he has worked with",
     "documents": "Documents",
     "faq": "FAQ",
     "contact": "Contact",
@@ -68,7 +68,7 @@
     "terms": "Terms of use",
     "copyright": "© {year} {name}",
     "contactLabel": "Contact channels",
-    "line": "I work with ministries, organizations and companies when decisions are hard. I write here what I learn, and I answer every message myself."
+    "line": "Ahmed works with institutions and communities on change that outlasts the project. He reads every message himself."
   },
   "Account": {
     "navLabel": "Account menu",
@@ -118,7 +118,7 @@
     "firstName": "First name",
     "lastName": "Last name",
     "phone": "Phone",
-    "phoneHint": "Preferably with the country code, for example <number>+966501234567</number>.",
+    "phoneHint": "Preferably with the country code, for example <number>+967771234567</number>.",
     "orgType": "Organization type",
     "orgTypeNone": "Choose a type",
     "orgTypes": {

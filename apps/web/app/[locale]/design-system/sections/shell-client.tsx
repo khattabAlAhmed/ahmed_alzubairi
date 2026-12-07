@@ -6,7 +6,6 @@ import { AuthLink } from "@/components/auth-link";
 import { ConsentBanner } from "@/components/consent-banner";
 import { LanguageSwitch, UntranslatedSwitch } from "@/components/language-switch";
 import { MenuPanel } from "@/components/mobile-menu";
-import { QuickContact } from "@/components/quick-contact";
 import { ThemeChoiceSwitch, ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui";
 import { DsCode } from "../parts";
@@ -58,18 +57,6 @@ export function LanguageAndThemeSample() {
         </div>
       </div>
     </div>
-  );
-}
-
-/** The quick-contact panel, open, with sample channels. */
-export function QuickContactSample() {
-  const t = useTranslations("DesignSystemShell.quick");
-  return (
-    <QuickContact
-      sample
-      whatsapp={{ number: t("sampleWhatsapp"), href: "https://wa.me/967770000000" }}
-      email={t("sampleEmail")}
-    />
   );
 }
 

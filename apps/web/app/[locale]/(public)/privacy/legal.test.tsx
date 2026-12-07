@@ -86,7 +86,7 @@ describe.each([
   it("shows when the text last changed, as a month in the reader's language", async () => {
     mocks.page = { key, title: "T", body: doc("B"), updatedAt: "2026-03-04T10:00:00Z", availableIn: ["ar", "en"] };
     render(await route.default(params("ar")));
-    const time = screen.getByText("مارس ٢٠٢٦");
+    const time = screen.getByText("مارس 2026");
     expect(time.tagName).toBe("TIME");
     expect(time.getAttribute("datetime")).toBe("2026-03-04T10:00:00Z");
     expect(screen.getByText("ar:lastUpdated")).toBeTruthy();

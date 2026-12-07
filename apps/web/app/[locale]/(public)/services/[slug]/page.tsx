@@ -55,7 +55,7 @@ export default async function ServicePage({ params }: Props) {
   return (
     <main id={MAIN_CONTENT_ID} className="flex-1">
       {/* No translation: the switch goes to the services list instead (§6.1). */}
-      {!service.availableIn.includes(otherLocale(locale)) && <LanguageFallback href="/services" />}
+      {!service.availableIn.includes(otherLocale(locale)) && <LanguageFallback href="/expertise" />}
       <ServiceDetailPage
         service={service}
         area={areas.find((area) => area.id === service.expertiseId) ?? null}

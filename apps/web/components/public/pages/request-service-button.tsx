@@ -16,7 +16,7 @@ export function serviceRequestPath(serviceSlug: string) {
 }
 
 /**
- * "اطلب هذه الخدمة" (§6.5). Signed out, it goes through sign-up, and
+ * "اطلب هذه الخدمة" (§6.5). Signed out, it goes through sign-in (or sign-up from there), and
  * onboarding when needed, and back to the same request (T11's return path).
  * The label comes from the server, so no messages ship to the browser for it.
  */
@@ -35,7 +35,7 @@ export function RequestServiceButton({
 
   const href = isSignedIn
     ? { pathname: NEW_CONSULTATION_PATH, query: { [SERVICE_PARAM]: serviceSlug } }
-    : { pathname: "/sign-up", query: { [RETURN_PARAM]: `/${locale}${serviceRequestPath(serviceSlug)}` } };
+    : { pathname: "/sign-in", query: { [RETURN_PARAM]: `/${locale}${serviceRequestPath(serviceSlug)}` } };
 
   return (
     <Link

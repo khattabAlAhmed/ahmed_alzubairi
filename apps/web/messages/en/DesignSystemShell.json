@@ -24,13 +24,6 @@
     "untranslated": "A page with no translation",
     "note": "The default follows the device, and the choice is saved. On a page with no translation, the note says so in the language the visitor asked for, and offers the section's list or staying."
   },
-  "quick": {
-    "title": "Quick contact",
-    "intro": "A tab at the bottom start corner of every public page that opens WhatsApp, email and \"Request a consultation\".",
-    "note": "The number and the address are text that can be copied, because mailto and wa.me links don't work for everyone. No promise of a response time. It rises above the privacy bar while that is open.",
-    "sampleWhatsapp": "+967 77 000 0000",
-    "sampleEmail": "hello@example.org"
-  },
   "footer": {
     "title": "Footer",
     "intro": "A short line in his voice, two indexes of the site, the newsletter, the contact channels, then the legal links."
@@ -80,9 +73,7 @@
   "cta": {
     "title": "Consultation invitation",
     "intro": "The closing invitation on public pages: an invitation to talk, not a coloured sales banner.",
-    "fullNote": "Full (the default): the photo, his invitation, a direct line and what happens next. Articles, projects and pages without a closing of their own.",
-    "textNote": "Text only (About): his line and one button.",
-    "photoNote": "With the photo (Services): his line and one button, no steps.",
+    "fullNote": "One quiet line and a link to the contact page, at the end of every introduction page. No photo, no steps and no request button (Ahmed's review, 6 December 2026). The steps live on the contact page alone.",
     "noneNote": "An expertise area ends without a closing band."
   }
 }

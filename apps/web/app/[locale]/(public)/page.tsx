@@ -1,4 +1,4 @@
-import { SITE_NAME, siteName, type Locale } from "@repo/shared";
+import { SITE_NAME, siteName } from "@repo/shared";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -8,21 +8,19 @@ import { composeHome, HeroSection, HomeBlockView, LetterSection } from "@/compon
 import { MAIN_CONTENT_ID } from "@/components/skip-link";
 import { routing } from "@/i18n/routing";
 import { defaultOgImage, pageMetadata } from "@/lib/seo";
-import { getHomeSections, getHomeStats, type HomeStat } from "@/lib/content";
+import { getHomeSections } from "@/lib/content";
 import { getLetterWrittenAt } from "@/lib/content/home";
 
 /**
- * Reads that the hero and the letter need before the first paint. They start
- * with getHomeSections, not after it, so the hero waits for the slower of the
- * reads rather than their sum (T36). They run even when the hero or the letter
- * turns out hidden: both are small and cached. A failure leaves out the ledger
- * or the date, never the section.
+ * What the letter needs before the first paint: when it was written. It
+ * starts with getHomeSections, not after it, so the page waits for the slower
+ * read rather than their sum (T36). A failure leaves out the date, never the
+ * section. The milestones are their own section, read by their block.
  */
-function loadOpening(locale: Locale) {
-  return Promise.all([
-    getHomeStats(locale).catch((): HomeStat[] => []),
-    getLetterWrittenAt().catch(() => null),
-  ]).then(([stats, writtenAt]) => ({ stats, writtenAt }));
+function loadOpening() {
+  return getLetterWrittenAt()
+    .catch(() => null)
+    .then((writtenAt) => ({ writtenAt }));
 }
 
 /**
@@ -55,7 +53,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // The dashboard's visible, published sections in its order. Each block
   // reads its own rows (components/public/home/blocks.tsx), so one failed
   // read shows that section's error and the rest of the page still renders.
-  const [sections, opening] = await Promise.all([getHomeSections(locale), loadOpening(locale)]);
+  const [sections, opening] = await Promise.all([getHomeSections(locale), loadOpening()]);
   const blocks = composeHome(sections);
   const hero = blocks.find((block) => block.key === "hero");
 
@@ -65,7 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {blocks.map((block) => {
         switch (block.key) {
           case "hero":
-            return <HeroSection key="hero" content={block.section.content} stats={block.withStats ? opening.stats : []} />;
+            return <HeroSection key="hero" content={block.section.content} />;
           case "letter":
             return (
               <LetterSection key="letter" content={block.section.content} writtenAt={opening.writtenAt} locale={locale} />

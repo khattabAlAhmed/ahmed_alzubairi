@@ -58,7 +58,7 @@ describe("quick stats", () => {
     render(<StatBand stats={stats} />);
     act(() => {});
 
-    expect(screen.getByText("١٬٢٠٠")).toBeTruthy();
+    expect(screen.getByText("1,200")).toBeTruthy();
     expect(observer).not.toHaveBeenCalled();
     expect(frame).not.toHaveBeenCalled();
     expect(timeout).not.toHaveBeenCalled();
@@ -67,13 +67,13 @@ describe("quick stats", () => {
 
   it("show the value in the page's digits, isolated left to right", () => {
     render(<StatNumber value="15+" />);
-    const value = screen.getByText("١٥+");
+    const value = screen.getByText("15+");
     expect(value.getAttribute("dir")).toBe("ltr");
     expect(value.className).toContain("tabular-nums");
     cleanup();
 
     locale.current = "en";
-    render(<StatNumber value="١٬٢٠٠" />);
+    render(<StatNumber value="1,200" />);
     expect(screen.getByText("1,200")).toBeTruthy();
   });
 
@@ -83,21 +83,21 @@ describe("quick stats", () => {
     cleanup();
 
     render(<StatLedger stats={stats} />);
-    expect(screen.getAllByRole("definition").map((value) => value.textContent)).toEqual(["١٤", "١٬٢٠٠", "٣٨+"]);
+    expect(screen.getAllByRole("definition").map((value) => value.textContent)).toEqual(["14", "1,200", "38+"]);
   });
 });
 
 describe("isOngoing", () => {
   it("is true for a start with a dash and no end year", () => {
     expect(isOngoing("2020 – الآن")).toBe(true);
-    expect(isOngoing("٢٠٢٠ – الآن")).toBe(true);
+    expect(isOngoing("2020 – الآن")).toBe(true);
     expect(isOngoing("2020–present")).toBe(true);
     expect(isOngoing("2020 –")).toBe(true);
   });
 
   it("is false for a closed period, a single year or nothing", () => {
     expect(isOngoing("2016 – 2020")).toBe(false);
-    expect(isOngoing("٢٠١٣ – ٢٠١٦")).toBe(false);
+    expect(isOngoing("2013 – 2016")).toBe(false);
     expect(isOngoing("2012")).toBe(false);
     expect(isOngoing(null)).toBe(false);
   });
@@ -122,9 +122,9 @@ describe("CareerTimeline", () => {
     expect(within(rows[1]).getByText("2016 – 2020").parentElement?.className).not.toContain("text-accent");
   });
 
-  it("shows the years in Arabic-Indic digits on an Arabic page, in the page's direction", () => {
+  it("shows the years in Western digits on an Arabic page, in the page's direction", () => {
     render(<CareerTimeline items={[{ id: "1", kind: "career", title: "مستشار", description: null, period: "2016 – 2020" }]} />);
-    const years = screen.getByText("٢٠١٦ – ٢٠٢٠");
+    const years = screen.getByText("2016 – 2020");
     expect(years.tagName).not.toBe("BDI");
     expect(years.className).toContain("[unicode-bidi:isolate]");
   });
