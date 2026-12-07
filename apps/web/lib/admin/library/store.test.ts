@@ -22,7 +22,10 @@ function userClient(total: number, cap: number) {
     order: () => query,
     range: async (from: number, to: number) => {
       ranges.push([from, to]);
-      return { data: rows.slice(from, Math.min(to + 1, from + cap)), error: null };
+      return {
+        data: rows.slice(from, Math.min(to + 1, from + cap)),
+        error: null,
+      };
     },
   };
   const client = { from: () => query } as unknown as SupabaseClient;
@@ -37,7 +40,10 @@ function serviceClient() {
       select: () => ({
         in: async (_: string, ids: string[]) => {
           inCalls.push(ids);
-          return { data: ids.map((id) => ({ id, storage_key: `${id}.jpg` })), error: null };
+          return {
+            data: ids.map((id) => ({ id, storage_key: `${id}.jpg` })),
+            error: null,
+          };
         },
       }),
     }),
@@ -45,7 +51,14 @@ function serviceClient() {
       from: () => ({
         createSignedUrls: async (keys: string[]) => {
           signCalls.push(keys);
-          return { data: keys.map((path) => ({ path, signedUrl: `https://s/${path}`, error: null })), error: null };
+          return {
+            data: keys.map((path) => ({
+              path,
+              signedUrl: `https://s/${path}`,
+              error: null,
+            })),
+            error: null,
+          };
         },
       }),
     },
@@ -78,10 +91,14 @@ describe("createLibraryStore", () => {
     const ids = Array.from({ length: 250 }, (_, n) => `id-${n}`);
     const keys = await store.keysOf(ids);
     expect(keys.size).toBe(250);
-    expect(service.inCalls.map((batch) => batch.length)).toEqual([100, 100, 50]);
+    expect(service.inCalls.map((batch) => batch.length)).toEqual([
+      100, 100, 50,
+    ]);
     const urls = await store.sign([...keys.values()].toReversed(), 600);
     expect(urls[0]).toBe("https://s/id-249.jpg");
-    expect(service.signCalls.map((batch) => batch.length)).toEqual([100, 100, 50]);
+    expect(service.signCalls.map((batch) => batch.length)).toEqual([
+      100, 100, 50,
+    ]);
   });
 
   it("signs nothing for an empty library", async () => {
@@ -90,5 +107,37 @@ describe("createLibraryStore", () => {
     expect(await store.sign([], 600)).toEqual([]);
     expect(service.signCalls).toEqual([]);
     vi.restoreAllMocks();
+  });
+
+  it("answers null for a key another row already holds, and throws on any other error", async () => {
+    const answer = (code: string) =>
+      ({
+        from: () => ({
+          insert: () => ({
+            select: () => ({
+              single: async () => ({
+                data: null,
+                error: { code, message: code },
+              }),
+            }),
+          }),
+        }),
+      }) as unknown as Client;
+    const row = {
+      storage_key: "k.jpg",
+      mime: "image/jpeg" as const,
+      size_bytes: 1,
+      file_name: "a.jpg",
+      album: null,
+      uploaded_by: "u",
+    };
+    expect(
+      await createLibraryStore(userClient(0, 1).client, answer("23505")).insert(
+        row,
+      ),
+    ).toBeNull();
+    await expect(
+      createLibraryStore(userClient(0, 1).client, answer("42501")).insert(row),
+    ).rejects.toThrow("42501");
   });
 });

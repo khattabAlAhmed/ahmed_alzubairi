@@ -41,6 +41,7 @@ export type LibraryStore = {
   read: (key: string) => Promise<Uint8Array | null>;
   /** Writes a thumbnail into the library bucket. */
   putThumb: (key: string, bytes: Uint8Array) => Promise<void>;
+  /** The new row's id, or null when a row already holds this key (it's unique). */
   insert: (row: {
     storage_key: string;
     mime: LibraryMime;
@@ -48,7 +49,7 @@ export type LibraryStore = {
     file_name: string;
     album: string | null;
     uploaded_by: string;
-  }) => Promise<string>;
+  }) => Promise<string | null>;
   /** The row's key, or null when there's no such row. */
   keyOf: (id: string) => Promise<string | null>;
   setAlbum: (id: string, album: string | null) => Promise<boolean>;
@@ -133,6 +134,9 @@ export async function listLibraryPhotos({ store }: LibraryDeps): Promise<Result<
  * `POST /api/admin/library`: records a photo `finalize` already checked, and
  * makes its thumbnail. Only a key at the bucket's root, which only `finalize`
  * can write, and only once.
+ *
+ * The row is written before the thumbnail: the key is unique, so the request
+ * whose row lands owns the files, and no other request ever removes them.
  */
 export async function createLibraryPhoto(
   body: unknown,
@@ -146,25 +150,18 @@ export async function createLibraryPhoto(
   const bytes = await store.read(key);
   if (!bytes) return adminError("not_found", 404, "uploadNotFound", locale);
 
-  const thumbKey = libraryThumbKey(key);
-  // Files no row records are removed, unless another request recorded the
-  // same key in the meantime: then they're that row's.
-  const removeUnrecorded = async () => {
-    if (await store.isRecorded(key).catch(() => true)) return;
-    await cleanUp("unrecorded library files", [key, thumbKey], () => store.removeLibrary([key, thumbKey]));
-  };
-
   let thumb: Uint8Array;
   try {
     thumb = await images.thumbnail(bytes);
   } catch {
-    await removeUnrecorded();
+    // Not an image: every request for these bytes fails here, so none can
+    // have recorded them, and the upload can go.
+    await cleanUp("unreadable upload", [key], () => store.removeLibrary([key]));
     return adminError("file_type_not_allowed", 415, "fileTypeNotAllowed", locale);
   }
 
-  let id: string;
+  let id: string | null;
   try {
-    await store.putThumb(thumbKey, thumb);
     id = await store.insert({
       storage_key: key,
       mime: mimeOfKey(key),
@@ -174,8 +171,19 @@ export async function createLibraryPhoto(
       uploaded_by: userId,
     });
   } catch (error) {
-    await removeUnrecorded();
+    // Another request may still record this key, so the file stays. Logged
+    // so it can be removed by hand if no row ever holds it.
+    console.error(`library: ${key} was uploaded but not recorded`, error);
     throw error;
+  }
+  if (id === null) return adminError("conflict", 409, "libraryPhotoRecorded", locale);
+
+  const thumbKey = libraryThumbKey(key);
+  try {
+    await store.putThumb(thumbKey, thumb);
+  } catch (error) {
+    // The photo is recorded and the grid falls back to the full-size image.
+    console.error(`library: thumbnail ${thumbKey} failed`, error);
   }
   await audit({ actorId: userId, action: "library.upload", entity: "library_photos", entityId: id });
   return { status: 200, body: { id } };

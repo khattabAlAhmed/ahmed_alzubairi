@@ -105,6 +105,8 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
 
     async insert(row) {
       const { data, error } = await service.from("library_photos").insert(row).select("id").single();
+      // 23505: unique_violation, another request recorded this key first.
+      if (error?.code === "23505") return null;
       if (error) fail("insert", error);
       return data.id;
     },
