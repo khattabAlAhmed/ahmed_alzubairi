@@ -134,8 +134,12 @@ Priority marks from the PRD: 🔴 required for launch, 🟡 important, 🟢 extr
 
 | Item | Detail |
 | --- | --- |
-| Always present | "اطلب استشارة" button, quick contact (WhatsApp / email), language switch, dark/light switch |
-| Footer | Section links, contact channels, newsletter signup, privacy policy, terms of use |
+| Always present | A quiet «تواصل» link to the contact page, language switch, dark/light switch. No floating contact button and no request button in the header (Ahmed's review, 2026-12-06). |
+| Navigation | Five links: عن أحمد, المجالات, المشاريع, الوثائق, تواصل. A link to an optional section (documents, blog, training, resources, media, clients, FAQ) shows only once that section has published content, in the header, the menu and the footer. |
+| Voice | The site speaks of Ahmed in the third person. Only the signed letter and the hero phrase are in his voice. |
+| Numbers | Western digits (0–9) in both languages, prose included (Ahmed's review, 2026-12-06). |
+| Cookie banner | One line: what is measured, a details link, «موافق» and «لا». |
+| Footer | Section links, contact channels, newsletter signup (once the blog has posts), privacy policy, terms of use |
 | Languages | `/ar/...` and `/en/...`, with full mirroring of layout and directional icons |
 | Missing translation | Content not translated is hidden in that language. Never show an empty page. The language switch on such a page goes to the section's list page. |
 | Dark mode | A visible switch in the top bar. Default follows the device; the choice is saved. Covers the public site, the account and the dashboard. |
@@ -147,9 +151,9 @@ Goal: show the expertise first, then direct the visitor. Sections in default ord
 
 | # | Section | Content |
 | --- | --- | --- |
-| 1 | Hero | Personal photo, name and brand, professional title, one-line value statement. Primary button "تعرّف على خبرتي", secondary button "اطلب استشارة". |
-| 2 | Letter (رسالة) | A short letter in his voice, signed by hand. Placeholder text and signature until Ahmed's own. |
-| 3 | Quick stats | Years of experience, projects, organizations, trainees. Static numbers, no count-up (Ahmed, Phase 8). |
+| 1 | Hero | Personal photo, name and brand, professional title, one-line value statement. One button, «تعرّف عليه», to About. No request button (Ahmed's review, 2026-12-06). |
+| 2 | Letter (رسالة) | A short, values-led letter in his voice, signed with his name in text. A drawn signature shows only once a scan is uploaded. |
+| 3 | Milestones (محطات وإنجازات) | Dated milestones, each a year (or «منذ 2020») and one line. Edited in the dashboard as the quick stats. Static, no count-up. |
 | 4 | Expertise | Three cards |
 | 5 | Who I work with (لمن أعمل) | Government, humanitarian, private |
 | 6 | Featured services | |
@@ -159,7 +163,7 @@ Goal: show the expertise first, then direct the visitor. Sections in default ord
 | 10 | Media | Latest appearance or event |
 | 11 | Latest articles and resources | |
 | 12 | Newsletter signup | |
-| 13 | Quick contact | |
+| 13 | Closing | One quiet line in the third person, a link to the contact page and the email. The steps live on the contact page. |
 
 | Done when |
 | --- |
@@ -171,9 +175,9 @@ Goal: show the expertise first, then direct the visitor. Sections in default ord
 
 Short and long bio, career timeline, qualifications, values and working method, CV download link (shown or hidden from the dashboard).
 
-### 6.4 Expertise (مجالات الخبرة) 🔴
+### 6.4 Areas of work (مجالات عمله) 🔴
 
-One page per area: description, experience, related services, related projects, organizations served.
+`/expertise` lists every area with its services and one project as a witness («شاهد»), then services with no area, then «مجالات يتوسّع فيها». It replaces the separate services list: `/services` redirects here permanently (Ahmed's review, 2026-12-06). One page per area: description, experience, related services, related projects, organizations served.
 
 | Area | Covers |
 | --- | --- |
@@ -187,8 +191,8 @@ Starting list, editable from the dashboard: الاستشارات الإداري�
 
 | Item | Detail |
 | --- | --- |
-| Service page | Description, who it suits, what the client gets, work stages, related projects, service FAQs, "اطلب هذه الخدمة" button |
-| Done when | The button opens a consultation request with the service selected. A signed-out visitor signs up, then returns to the same request. |
+| Service page | Description, who it suits, what the work includes («ما يشمله العمل»), work stages, related projects, service FAQs, «تواصل بشأن هذا العمل». No counters. |
+| Done when | «تواصل بشأن هذا العمل» opens the contact form with the service as the subject. No account needed. |
 
 ### 6.6 Projects (المشاريع السابقة) 🔴
 
@@ -245,7 +249,7 @@ Testimonials come from **real thank-you letters**, rewritten in the site's voice
 
 ### 6.12 Documents and certificates, public list (الوثائق والشهادات) 🔴
 
-Titles and categories only, never the content. Each has a "طلب الاطلاع" button that needs sign-in. See §6.18.
+Titles, categories, and who issued each document and the year (when set), never the content. Each has a "طلب الاطلاع" button that needs sign-in. See §6.18.
 
 ### 6.13 FAQ (الأسئلة الشائعة) 🟡
 
@@ -258,6 +262,8 @@ Categories: consultations, training, documents, account. Managed from the dashbo
 | Direct channels | Email, WhatsApp, LinkedIn, others set in the dashboard |
 | Form | **No account needed.** Name, email, organization type, subject, message. |
 | After sending | A confirmation message to the visitor |
+| Beside the form | The direct channels and «ماذا يحدث بعد ذلك»: Ahmed reads every message and replies himself; his team arranges meetings and files through an account. |
+| From a service | `?service=<slug>` fills the subject with the service's title. |
 | Rule | **Never show a response-time commitment.** |
 
 ### 6.15 Newsletter (النشرة البريدية) 🟡
@@ -553,7 +559,7 @@ All content tables also have `id`, `created_at`, `updated_at`. `*_ar` / `*_en` m
 | `consultation_messages` | `id`, `consultation_id`, `sender_id`, `body`, `created_at` | |
 | `consultation_attachments` | `id`, `consultation_id`, `message_id`, `storage_key`, `file_name`, `mime`, `size_bytes`, `status` (`uploading`/`ready`), `uploaded_by`, `created_at` | |
 | `meetings` | `id`, `consultation_id`, `platform`, `url`, `starts_at`, `duration_minutes`, `reminder_sent_at`, `created_at` | |
-| `documents` | `id`, `category`, `title_*`, `storage_key`, `mime`, `access_mode` (`view`/`view_download`), `status` | `category`: `course_certificate`, `qualification_certificate`, `thank_you_letter`, `recommendation_letter`, `experience_certificate`, `project_photo`, `event_photo` |
+| `documents` | `id`, `category`, `title_*`, `issuer_*` (nullable), `year` (nullable, 1950–2100), `storage_key`, `mime`, `access_mode` (`view`/`view_download`), `status` | `category`: `course_certificate`, `qualification_certificate`, `thank_you_letter`, `recommendation_letter`, `experience_certificate`, `project_photo`, `event_photo` |
 | `document_requests` | `id`, `client_id`, `document_id`, `purpose`, `status`, `consultation_id`, `decided_by`, `granted_at`, `expires_at`, `revoked_at`, `created_at` | Partial unique index on (`client_id`, `document_id`) while open or granted |
 | `document_recommendations` | `id`, `request_id`, `member_id`, `recommendation` (`approve`/`needs_clarification`), `note`, `created_at` | |
 | `document_access_log` | `id`, `request_id`, `document_id`, `client_id`, `action` (`view`/`download`), `created_at` | Append only |

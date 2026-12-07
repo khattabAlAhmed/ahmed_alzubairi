@@ -14,8 +14,9 @@ import type { PublicDocument } from "./types";
 export { DOCUMENTS_CACHE_TAG };
 
 /**
- * The public list: titles and categories only, never the file (§6.12). A row
- * with a category the app doesn't know is left out, since it has no label.
+ * The public list: titles, categories, and who issued each and when, never
+ * the file (§6.12). A row with a category the app doesn't know is left out,
+ * since it has no label.
  */
 export async function getPublicDocuments(
   locale: Locale,
@@ -28,7 +29,7 @@ export async function getPublicDocuments(
   const rows = rowsOrThrow(
     await createServiceClient()
       .from("documents")
-      .select("id, category, title_ar, title_en, status")
+      .select("id, category, title_ar, title_en, issuer_ar, issuer_en, year, status")
       .eq("status", "published")
       .order("category"),
     "documents",
@@ -38,6 +39,14 @@ export async function getPublicDocuments(
     const title = text(row, "title", locale);
     const category = documentCategorySchema.safeParse(row.category);
     if (row.status !== "published" || !title || !category.success) return [];
-    return [{ id: row.id, category: category.data, title }];
+    return [
+      {
+        id: row.id,
+        category: category.data,
+        title,
+        issuer: text(row, "issuer", locale),
+        year: typeof row.year === "number" ? row.year : null,
+      },
+    ];
   });
 }

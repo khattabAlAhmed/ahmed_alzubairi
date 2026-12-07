@@ -192,7 +192,7 @@ function seed() {
       { id: "m2", category: "events", ...both("title", "Draft event"), date: "2026-01-02", status: "draft" },
     ],
     documents: [
-      { id: "d1", category: "thank_you_letter", title_ar: "خطاب شكر", title_en: "Thank-you letter", storage_key: SECRET_KEY, mime: "application/pdf", access_mode: "view", status: "published" },
+      { id: "d1", category: "thank_you_letter", title_ar: "خطاب شكر", title_en: "Thank-you letter", issuer_ar: "منظمة", issuer_en: "  ", year: 2023, storage_key: SECRET_KEY, mime: "application/pdf", access_mode: "view", status: "published" },
       { id: "d2", category: "course_certificate", title_ar: "مسودة", title_en: "Draft document", storage_key: SECRET_KEY, mime: "application/pdf", access_mode: "view", status: "draft" },
     ],
     site_settings: [
@@ -579,5 +579,17 @@ describe("page and area photos (P8D-T41)", () => {
     expect(area).not.toHaveProperty("image");
     const list = db.queries.find((item) => item.table === "expertise_areas");
     expect(list?.columns).not.toContain("image_path");
+  });
+});
+
+describe("public documents", () => {
+  it("give the title, the issuer in this language and the year, never the file", async () => {
+    expect(await content.getPublicDocuments("ar")).toEqual([
+      { id: "d1", category: "thank_you_letter", title: "خطاب شكر", issuer: "منظمة", year: 2023 },
+    ]);
+    // A blank issuer reads as none.
+    expect(await content.getPublicDocuments("en")).toEqual([
+      { id: "d1", category: "thank_you_letter", title: "Thank-you letter", issuer: null, year: 2023 },
+    ]);
   });
 });

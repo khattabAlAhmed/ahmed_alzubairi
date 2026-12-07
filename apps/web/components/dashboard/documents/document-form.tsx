@@ -4,6 +4,8 @@ import {
   CONTENT_STATUSES,
   DOCUMENT_ACCESS_MODES,
   DOCUMENT_CATEGORIES,
+  DOCUMENT_YEAR_MAX,
+  DOCUMENT_YEAR_MIN,
   MAX_SHORT_TEXT_LENGTH,
   type AdminDocument,
   type ContentStatus,
@@ -29,12 +31,25 @@ import {
 type Values = {
   titleAr: string;
   titleEn: string;
+  issuerAr: string;
+  issuerEn: string;
+  /** As typed; empty means no year. */
+  year: string;
   category: DocumentCategory;
   accessMode: DocumentAccessMode;
   status: ContentStatus;
 };
 
-type Field = "titleAr" | "titleEn" | "file";
+type Field = "titleAr" | "titleEn" | "year" | "file";
+
+/** The typed year as a number, null when empty, or undefined when it isn't a year in range. */
+export function parseDocumentYear(text: string): number | null | undefined {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  if (!/^\d{4}$/.test(trimmed)) return undefined;
+  const year = Number(trimmed);
+  return year >= DOCUMENT_YEAR_MIN && year <= DOCUMENT_YEAR_MAX ? year : undefined;
+}
 type Notice = { ok: boolean; text: string };
 
 /**
@@ -53,6 +68,9 @@ export function DocumentForm({ document }: { document?: AdminDocument }) {
   const [values, setValues] = useState<Values>({
     titleAr: document?.titleAr ?? "",
     titleEn: document?.titleEn ?? "",
+    issuerAr: document?.issuerAr ?? "",
+    issuerEn: document?.issuerEn ?? "",
+    year: document?.year != null ? String(document.year) : "",
     category: document?.category ?? DOCUMENT_CATEGORIES[0],
     accessMode: document?.accessMode ?? "view",
     status: document?.status ?? "draft",
@@ -79,6 +97,10 @@ export function DocumentForm({ document }: { document?: AdminDocument }) {
     const found: Partial<Record<Field, string>> = {};
     if (!values.titleAr.trim()) found.titleAr = t("required");
     if (!values.titleEn.trim()) found.titleEn = t("required");
+    if (parseDocumentYear(values.year) === undefined) {
+      // As text: a year is never grouped ("1,950").
+      found.year = t("yearInvalid", { min: String(DOCUMENT_YEAR_MIN), max: String(DOCUMENT_YEAR_MAX) });
+    }
     if (file) {
       const problem = fileProblem(file);
       if (problem) found.file = t(problem, { size });
@@ -111,7 +133,14 @@ export function DocumentForm({ document }: { document?: AdminDocument }) {
           return;
         }
       }
-      const fields = { ...values, titleAr: values.titleAr.trim(), titleEn: values.titleEn.trim() };
+      const fields = {
+        ...values,
+        titleAr: values.titleAr.trim(),
+        titleEn: values.titleEn.trim(),
+        issuerAr: values.issuerAr.trim() || null,
+        issuerEn: values.issuerEn.trim() || null,
+        year: parseDocumentYear(values.year) ?? null,
+      };
       if (!document) {
         const result = await createDocument({ ...fields, key: key ?? "" });
         if (!result.ok) {
@@ -162,6 +191,34 @@ export function DocumentForm({ document }: { document?: AdminDocument }) {
             error={errors.titleEn}
             maxLength={MAX_SHORT_TEXT_LENGTH}
             required
+          />
+          <TextField
+            label={t("issuerAr")}
+            hint={t("issuerHint")}
+            lang="ar"
+            dir="rtl"
+            value={values.issuerAr}
+            onChange={(event) => set("issuerAr", event.target.value)}
+            maxLength={MAX_SHORT_TEXT_LENGTH}
+          />
+          <TextField
+            label={t("issuerEn")}
+            lang="en"
+            dir="ltr"
+            value={values.issuerEn}
+            onChange={(event) => set("issuerEn", event.target.value)}
+            maxLength={MAX_SHORT_TEXT_LENGTH}
+          />
+          <TextField
+            label={t("year")}
+            hint={t("yearHint")}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="off"
+            value={values.year}
+            onChange={(event) => set("year", event.target.value)}
+            error={errors.year}
+            maxLength={4}
           />
           <Select
             label={t("category")}

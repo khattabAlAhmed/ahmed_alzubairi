@@ -46,6 +46,9 @@ const DOC: AdminDocument = {
   category: "thank_you_letter",
   titleAr: "خطاب شكر",
   titleEn: "Thank-you letter",
+  issuerAr: null,
+  issuerEn: null,
+  year: null,
   mime: "application/pdf",
   accessMode: "view",
   status: "draft",
@@ -95,7 +98,7 @@ describe("documentsAccess", () => {
 describe("loadDocument", () => {
   it("maps the row and never selects the storage key", async () => {
     const { client, queries } = fakeClient(() => ({
-      data: { id: DOC.id, category: DOC.category, title_ar: DOC.titleAr, title_en: DOC.titleEn, mime: DOC.mime, access_mode: "view", status: "draft" },
+      data: { id: DOC.id, category: DOC.category, title_ar: DOC.titleAr, title_en: DOC.titleEn, issuer_ar: null, issuer_en: null, year: null, mime: DOC.mime, access_mode: "view", status: "draft" },
       error: null,
     }));
     expect(await loadDocument(DOC.id, client)).toEqual(DOC);
@@ -199,6 +202,8 @@ describe("DocumentForm", () => {
     withIntl(<DocumentForm />);
     fireEvent.change(screen.getByLabelText("Title in Arabic"), { target: { value: " خطاب " } });
     fireEvent.change(screen.getByLabelText("Title in English"), { target: { value: "Letter" } });
+    fireEvent.change(screen.getByLabelText("Issued by, in English"), { target: { value: " UNFPA " } });
+    fireEvent.change(screen.getByLabelText("Year issued"), { target: { value: "2022" } });
     fireEvent.change(screen.getByLabelText("Access"), { target: { value: "view_download" } });
     const file = new File(["%PDF"], "doc.pdf", { type: "application/pdf" });
     fireEvent.change(screen.getByLabelText("File"), { target: { files: [file] } });
@@ -213,6 +218,10 @@ describe("DocumentForm", () => {
       body: {
         titleAr: "خطاب",
         titleEn: "Letter",
+        // Empty fields go as null, never as "".
+        issuerAr: null,
+        issuerEn: "UNFPA",
+        year: 2022,
         category: "course_certificate",
         accessMode: "view_download",
         status: "draft",
@@ -234,6 +243,9 @@ describe("DocumentForm", () => {
           id: DOC.id,
           titleAr: DOC.titleAr,
           titleEn: DOC.titleEn,
+          issuerAr: null,
+          issuerEn: null,
+          year: null,
           category: DOC.category,
           accessMode: "view",
           status: "published",
@@ -242,6 +254,14 @@ describe("DocumentForm", () => {
     ]);
     expect(screen.getByRole("status").textContent).toBe("Saved.");
     expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it.each(["23", "1949", "2101", "٢٠٢٣x"])("refuses the year %s before sending anything", async (year) => {
+    withIntl(<DocumentForm document={DOC} />);
+    fireEvent.change(screen.getByLabelText("Year issued"), { target: { value: year } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save changes" })));
+    expect(screen.getByText("Enter a four-digit year between 1950 and 2100.")).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("shows the server's message when the save is refused", async () => {

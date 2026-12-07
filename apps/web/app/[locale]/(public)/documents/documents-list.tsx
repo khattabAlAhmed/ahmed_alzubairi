@@ -5,11 +5,17 @@ import { DocumentRequestProvider } from "@/components/documents/request-provider
 import { EmptyState } from "@/components/empty-state";
 import { DocumentTabs } from "./documents-tabs";
 
-export type ListedDocument = { id: string; title: string; category: DocumentCategory };
+export type ListedDocument = {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  issuer?: string | null;
+  year?: number | null;
+};
 
 /**
- * `/documents` below its header: titles and categories only, never the file
- * (§6.12, §9), under a tab per category. Each row has "طلب الاطلاع" and a box
+ * `/documents` below its header: titles, categories, issuer and year, never
+ * the file (§6.12, §9), under a tab per category. Each row has "طلب الاطلاع" and a box
  * for "طلب عدة وثائق"; the request flow runs in the browser, so the page
  * itself stays cached.
  */

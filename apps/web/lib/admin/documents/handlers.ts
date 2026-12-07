@@ -25,6 +25,9 @@ export type DocumentWrite = {
   category: CreateDocument["category"];
   title_ar: string;
   title_en: string;
+  issuer_ar: string | null;
+  issuer_en: string | null;
+  year: number | null;
   access_mode: CreateDocument["accessMode"];
   status: CreateDocument["status"];
   storage_key: string;
@@ -121,6 +124,9 @@ export async function createDocument(
     category: fields.category,
     title_ar: fields.titleAr,
     title_en: fields.titleEn,
+    issuer_ar: fields.issuerAr ?? null,
+    issuer_en: fields.issuerEn ?? null,
+    year: fields.year ?? null,
     access_mode: fields.accessMode,
     status: fields.status,
     storage_key: fields.key,
@@ -146,14 +152,17 @@ const FIELD_NAMES: Record<Exclude<keyof UpdateDocument, "id">, string> = {
   category: "category",
   titleAr: "titleAr",
   titleEn: "titleEn",
+  issuerAr: "issuerAr",
+  issuerEn: "issuerEn",
+  year: "year",
   accessMode: "accessMode",
   status: "status",
   key: "file",
 };
 
 /**
- * `PATCH /api/admin/documents`, after the permission check: titles, category,
- * access mode, status, or a new file. A replaced original is deleted from the
+ * `PATCH /api/admin/documents`, after the permission check: titles, issuer,
+ * year, category, access mode, status, or a new file. A replaced original is deleted from the
  * bucket once the row points at the new one.
  */
 export async function updateDocument(
@@ -171,6 +180,9 @@ export async function updateDocument(
   if (fields.category !== undefined) changes.category = fields.category;
   if (fields.titleAr !== undefined) changes.title_ar = fields.titleAr;
   if (fields.titleEn !== undefined) changes.title_en = fields.titleEn;
+  if (fields.issuerAr !== undefined) changes.issuer_ar = fields.issuerAr;
+  if (fields.issuerEn !== undefined) changes.issuer_en = fields.issuerEn;
+  if (fields.year !== undefined) changes.year = fields.year;
   if (fields.accessMode !== undefined) changes.access_mode = fields.accessMode;
   if (fields.status !== undefined) changes.status = fields.status;
   if (newKey !== undefined && newKey !== oldKey) {

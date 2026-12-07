@@ -208,7 +208,7 @@ Every page passes one test: would a minister and a displaced mother both feel re
 - Arabic has its own scale (`ar-display` … `ar-caption`), larger and looser than English (`en-display` … `en-caption`). Never set Arabic with English sizes.
 - Hierarchy comes from size, weight and space, not boxes. Headings use weight 500 (600 at `h3`), never bold-everything. No italics in Arabic. No all-caps labels. Never colour one word of a headline.
 - Running text stops at `measure-ar` (34em) and `measure-en` (36em). Headings get `text-wrap: balance`.
-- Use tabular figures wherever digits line up. Arabic pages use Arabic-Indic digits in prose; emails, phones and URLs stay LTR with Western digits (`.r-input--ltr`, `dir="ltr"`).
+- Use tabular figures wherever digits line up. Both languages use Western digits (0–9), prose included (Ahmed's review, 2026-12-06); emails, phones and URLs stay LTR (`.r-input--ltr`, `dir="ltr"`).
 
 ## Space and layout
 

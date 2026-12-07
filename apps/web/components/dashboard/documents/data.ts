@@ -67,7 +67,7 @@ export async function loadDocument(
 ): Promise<AdminDocument | null> {
   const { data, error } = await client
     .from("documents")
-    .select("id, category, title_ar, title_en, mime, access_mode, status")
+    .select("id, category, title_ar, title_en, issuer_ar, issuer_en, year, mime, access_mode, status")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`document read failed: ${error.code}`);
@@ -77,6 +77,9 @@ export async function loadDocument(
     category: data.category,
     titleAr: data.title_ar,
     titleEn: data.title_en,
+    issuerAr: data.issuer_ar,
+    issuerEn: data.issuer_en,
+    year: data.year,
     mime: data.mime,
     accessMode: data.access_mode,
     status: data.status,
