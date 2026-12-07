@@ -63,11 +63,21 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
 
     async keysOf(ids) {
       const keys = new Map<string, string>();
-      // In batches: every id goes in the request's URL.
+      // In batches, since every id goes in the request's URL; and page by
+      // page within each, so a `max_rows` below the batch size can't cut it.
       for (const batch of batches(ids)) {
-        const { data, error } = await service.from("library_photos").select("id, storage_key").in("id", batch);
-        if (error) fail("key read", error);
-        for (const row of data) keys.set(row.id, row.storage_key);
+        for (let from = 0; ; ) {
+          const { data, error } = await service
+            .from("library_photos")
+            .select("id, storage_key")
+            .in("id", batch)
+            .order("id")
+            .range(from, from + BATCH - 1);
+          if (error) fail("key read", error);
+          if (data.length === 0) break;
+          for (const row of data) keys.set(row.id, row.storage_key);
+          from += data.length;
+        }
       }
       return keys;
     },

@@ -14,6 +14,7 @@ import {
   identity,
   parseOptions,
   planImport,
+  removeAfterFailure,
 } from "./import-library.mjs";
 
 describe("the script's copies of shared values", () => {
@@ -92,5 +93,26 @@ describe("encode", () => {
       await sharp({ create: { width: 10, height: 10, channels: 4, background: "#0000" } }).png().toBuffer(),
     );
     expect((await sharp((await encode(source, "image/png")).photo).metadata()).format).toBe("png");
+  });
+});
+
+describe("removeAfterFailure", () => {
+  const keys = ["a.jpg", "thumbs/a.jpg"];
+
+  it("says nothing when the files are gone", async () => {
+    expect(await removeAfterFailure({ remove: async () => ({ error: null }) }, keys)).toBe("");
+  });
+
+  it("names both keys and the cleanup error, whether removal answers an error or throws", async () => {
+    const answered = await removeAfterFailure({ remove: async () => ({ error: { message: "denied" } }) }, keys);
+    const thrown = await removeAfterFailure({ remove: async () => Promise.reject(new Error("network down")) }, keys);
+    for (const [note, problem] of [
+      [answered, "denied"],
+      [thrown, "network down"],
+    ] as const) {
+      expect(note).toContain("a.jpg and thumbs/a.jpg");
+      expect(note).toContain(problem);
+      expect(note).toContain("remove them by hand");
+    }
   });
 });

@@ -110,6 +110,24 @@ export async function encode(bytes: Uint8Array, mime: Planned["mime"]) {
   return { photo: new Uint8Array(photo), thumb: new Uint8Array(thumb) };
 }
 
+/**
+ * Removes files a failed import left behind. Returns "" when they're gone, or
+ * a note naming them and why they stay, whether the removal answered an error
+ * or threw.
+ */
+export async function removeAfterFailure(
+  files: { remove: (keys: string[]) => Promise<{ error: { message: string } | null }> },
+  keys: string[],
+): Promise<string> {
+  let problem: string | null;
+  try {
+    problem = (await files.remove(keys)).error?.message ?? null;
+  } catch (error) {
+    problem = error instanceof Error ? error.message : String(error);
+  }
+  return problem === null ? "" : `; removing ${keys.join(" and ")} failed too (${problem}), remove them by hand`;
+}
+
 function readEnv(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set. Run with --env-file (see scripts/README.md).`);
@@ -175,13 +193,7 @@ async function main() {
             file_name: file.fileName,
             album: file.album,
           });
-      if (row.error) {
-        const cleanup = await files.remove([key, thumbKey]);
-        const note = cleanup.error
-          ? `; removing ${key} and ${thumbKey} failed too (${cleanup.error.message}), remove them by hand`
-          : "";
-        throw new Error(`${row.error.message}${note}`);
-      }
+      if (row.error) throw new Error(`${row.error.message}${await removeAfterFailure(files, [key, thumbKey])}`);
       known.add(identity(file.fileName, file.album));
       added += 1;
       console.log(`added ${label}`);
