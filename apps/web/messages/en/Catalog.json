@@ -15,14 +15,14 @@
   "allProjects": "All projects",
   "goal": "Goal",
   "organization": "Organization",
-  "role": "My role",
+  "role": "His role",
   "duration": "Duration",
   "activities": "Activities",
   "results": "Results",
   "keyResult": "Key result",
   "photos": "Photos from the project",
   "photoAlt": "Photo from the {title} project",
-  "logos": "Organizations I've worked with",
+  "logos": "Organizations he has worked with",
   "testimonials": "Testimonials",
   "partnerLogo": "{name} logo",
   "noClients": "No organizations or testimonials are published yet.",
@@ -50,18 +50,18 @@
   "projectsPage": {
     "eyebrow": "Projects",
     "title": "Every project here began with a question that had no easy answer.",
-    "intro": "I write about each one as it happened: where we were, what I did, and what changed after I left.",
+    "intro": "Each one is written up as it happened: where things stood, what Ahmed did, and what changed after he left.",
     "count": "Projects",
     "updated": "Last updated",
     "listLabel": "Projects",
     "loading": "Loading the projects",
     "empty": {
       "title": "No projects published yet",
-      "text": "I add each project once I've written it up as it happened."
+      "text": "Each project is added once it has been written up as it happened."
     },
     "noResults": {
       "title": "No projects match this selection",
-      "text": "I haven't worked on a project like that yet."
+      "text": "No project like that yet."
     },
     "error": {
       "title": "The projects didn't load",
@@ -83,15 +83,15 @@
   },
   "clientsPage": {
     "eyebrow": "Clients and testimonials",
-    "title": "Who I have worked with, and what they said",
-    "intro": "Every logo here is shown with its owner's consent, and every word comes from a real thank-you letter. Some organizations prefer not to be named, and I respect that.",
+    "title": "Who he has worked with, and what they said",
+    "intro": "Every logo here is shown with its owner's consent, and every word comes from a real thank-you letter. Some organizations prefer not to be named, and that is respected.",
     "organizations": "Organizations",
     "testimonialsTitle": "From thank-you letters",
     "source": "From a thank-you letter",
     "logosTitle": "Organizations",
     "empty": {
       "title": "Nothing published here yet",
-      "text": "I publish a logo or a testimonial only with its owner's consent."
+      "text": "A logo or a testimonial is published only with its owner's consent."
     },
     "loading": "Loading the organizations and testimonials",
     "error": {
@@ -102,17 +102,17 @@
   },
   "documentsPage": {
     "eyebrow": "Documents and certificates · {count, number}",
-    "title": "Everything I say here has a document behind it. It opens for those who ask.",
-    "intro": "Thank-you and recommendation letters, experience certificates and qualifications, and project photos. Only the titles show. Choose what you need, say why, and I decide myself.",
+    "title": "Everything said here has a document behind it. It opens for those who ask.",
+    "intro": "Thank-you and recommendation letters, experience certificates and qualifications, and project photos. Only the titles show. Choose what you need, say why, and Ahmed decides himself.",
     "stepsLabel": "How it works",
-    "steps": "You choose one document or more.\nYou say why, after signing in.\nI open it in your account, or contact you first.",
+    "steps": "You choose one document or more.\nYou say why, after signing in.\nAhmed opens it in your account, or contacts you first.",
     "tabsLabel": "Category",
     "all": "All",
     "listLabel": "Documents",
     "loading": "Loading the documents",
     "empty": {
       "title": "No documents published yet",
-      "text": "I add the titles here once the documents are ready to request."
+      "text": "Titles are added here once the documents are ready to request."
     },
     "error": {
       "title": "The documents didn't load",
@@ -122,12 +122,12 @@
   },
   "faqPage": {
     "eyebrow": "FAQ",
-    "title": "What people usually ask me",
-    "intro": "If your question is not here, <link>ask me directly</link>.",
+    "title": "What people usually ask",
+    "intro": "If your question is not here, <link>ask Ahmed directly</link>.",
     "loading": "Loading the questions",
     "empty": {
       "title": "No questions published yet",
-      "text": "If you have a question, write to me from the contact page."
+      "text": "If you have a question, write to Ahmed from the contact page."
     },
     "error": {
       "title": "The questions didn't load",

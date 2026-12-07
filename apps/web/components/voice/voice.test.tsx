@@ -94,11 +94,11 @@ describe("HisSentence and WhyITookIt", () => {
     expect(screen.getByText("Ahmed")).toBeTruthy();
     cleanup();
     wrap(<HisSentence variant="inline" sentence="I stay." />);
-    expect(screen.getByText("In my words")).toBeTruthy();
+    expect(screen.getByText("In his words")).toBeTruthy();
   });
 
   it("is a labelled margin note", () => {
     wrap(<WhyITookIt text="Because no one had asked." />);
-    expect(screen.getByRole("complementary", { name: "Why I took this on" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Why he took this on" })).toBeTruthy();
   });
 });

@@ -12,16 +12,16 @@
   "allArticles": "All articles",
   "related": "Related articles",
   "eyebrow": "Writing",
-  "heading": "What I learn, written down",
-  "lead": "I write when a project teaches me something worth saying. In Arabic first. Some pieces also appear in English, and those are listed here.",
+  "heading": "What he learns, written down",
+  "lead": "Ahmed writes when a project teaches him something worth saying. In Arabic first. Some pieces also appear in English, and those are listed here.",
   "listLabel": "Articles",
   "loading": "Loading the articles",
   "emptyState": {
     "title": "No articles in English yet",
-    "text": "I write in Arabic first. A piece appears here once its English version is ready."
+    "text": "Ahmed writes in Arabic first. A piece appears here once its English version is ready."
   },
   "noSearchResults": {
-    "title": "I haven't written about “{q}” yet",
+    "title": "Ahmed hasn't written about “{q}” yet",
     "text": "Try a shorter word, or browse all the writing.",
     "action": "All writing"
   },
