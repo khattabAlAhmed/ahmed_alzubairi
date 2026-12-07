@@ -6,6 +6,7 @@ import type { MediaItem, Post, Project, Resource } from "@/lib/content";
 import { ContactSection } from "./contact";
 import { formatDate, formatMonth, metaSeparator, whatsappHref } from "./format";
 import { LetterSection } from "./letter";
+import { pickFeaturedMedia } from "./media";
 import { ReadingSection } from "./reading";
 import { SectionBoundary } from "./section-boundary";
 import { ProjectsSection, selectHomeProjects } from "./projects";
@@ -96,6 +97,35 @@ describe("selectHomeProjects", () => {
 
   it("returns fewer when there are fewer", () => {
     expect(selectHomeProjects([project("1")])).toHaveLength(1);
+  });
+});
+
+describe("pickFeaturedMedia", () => {
+  const item = (id: string, extra: Partial<MediaItem> = {}): MediaItem => ({
+    id,
+    category: "events",
+    title: id,
+    outlet: null,
+    date: null,
+    imageUrl: null,
+    url: null,
+    videoUrl: null,
+    ...extra,
+  });
+
+  it("features the newest item with a photo or a playable video, never an empty frame", () => {
+    expect(pickFeaturedMedia([item("bare"), item("photo", { imageUrl: "https://example.com/a.jpg" })])?.id).toBe("photo");
+    expect(
+      pickFeaturedMedia([
+        item("file", { videoUrl: "https://example.com/talk.mp4" }),
+        item("youtube", { videoUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw" }),
+      ])?.id,
+    ).toBe("youtube");
+  });
+
+  it("falls back to the newest item, and to nothing when there are none", () => {
+    expect(pickFeaturedMedia([item("first"), item("second")])?.id).toBe("first");
+    expect(pickFeaturedMedia([])).toBeNull();
   });
 });
 

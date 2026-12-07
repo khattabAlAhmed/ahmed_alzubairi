@@ -280,6 +280,28 @@ describe("home page", () => {
     expect(shownSections()).toEqual(["stats", "media"]);
   });
 
+  it("features the newest appearance with a photo over a newer one without", async () => {
+    seedLike();
+    content.media = [
+      { id: "m1", category: "events", title: "Juror", outlet: null, date: null, imageUrl: null, url: null, videoUrl: null },
+      {
+        id: "m2",
+        category: "events",
+        title: "Consultation in Aden",
+        outlet: null,
+        date: null,
+        imageUrl: "https://example.com/aden.jpg",
+        url: null,
+        videoUrl: null,
+      },
+    ];
+    content.sections = [section("media", 1)];
+    await renderPage();
+    const media = document.querySelector('[data-section="media"]') as HTMLElement;
+    expect(within(media).getByRole("heading", { level: 3, name: "Consultation in Aden" })).toBeTruthy();
+    expect(within(media).queryByRole("heading", { name: "Juror" })).toBeNull();
+  });
+
   it("follows the dashboard's toggles: a hidden stats or media section stays out of its partner", async () => {
     seedLike();
     content.sections = [section("hero", 1), section("latest", 2)];

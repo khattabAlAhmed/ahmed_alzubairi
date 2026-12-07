@@ -7,6 +7,19 @@ import { VideoFacade } from "../listing/media-frame";
 import { embedUrl, webUrl } from "../media/query";
 import { HomeSectionShell } from "./section";
 
+/** How many of the latest items the home looks through for one to feature. */
+export const HOME_MEDIA_CANDIDATES = 5;
+
+/**
+ * The item the home features: the newest one with a photo or a playable
+ * (YouTube or Vimeo) video, so the featured card never shows an empty frame
+ * (decision 2-6, no placeholder images). With none, the newest item. `items`
+ * come newest first.
+ */
+export function pickFeaturedMedia(items: readonly MediaItem[]): MediaItem | null {
+  return items.find((item) => item.imageUrl !== null || embedUrl(item.videoUrl) !== null) ?? items[0] ?? null;
+}
+
 /**
  * The latest appearance or event, as the press log's featured item (MediaItem
  * board). A YouTube or Vimeo video shows its poster and loads the player only
