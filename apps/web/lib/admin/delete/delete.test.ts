@@ -245,7 +245,9 @@ describe("deleteRecord", () => {
       const w = world();
       add(w, type, ID);
       expect((await remove(w, type)).status, type).toBe(200);
-      const expected = type === "consultations" ? [] : [type === "documents" ? "content:documents" : `content:${type}`];
+      // Library photos are never on a public page, so they have no cache to refresh.
+      const uncached = type === "consultations" || type === "library_photos";
+      const expected = uncached ? [] : [type === "documents" ? "content:documents" : `content:${type}`];
       expect(w.tags, type).toEqual(expected);
     }
   });
@@ -305,6 +307,24 @@ describe("the route", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
     expect(w.removed).toEqual([{ bucket: "attachments", key: "k" }]);
+  });
+
+  it.each([
+    ["data.delete alone", [PERMISSIONS.DATA_DELETE], 403],
+    ["content.manage alone", [PERMISSIONS.CONTENT_MANAGE], 403],
+    ["both", [PERMISSIONS.DATA_DELETE, PERMISSIONS.CONTENT_MANAGE], 200],
+  ] as const)("a library photo needs content.manage too: %s is %d", async (_, granted, status) => {
+    const { w, routeDeps } = deps(ADMIN, [...granted]);
+    add(w, "library_photos", ID, [{ bucket: "library", key: "k.jpg" }]);
+    const libraryRequest = new Request(`http://localhost/api/admin/library_photos/${ID}`, {
+      method: "DELETE",
+      headers: { referer: "http://localhost/en/dashboard" },
+      body: JSON.stringify({ confirm: ID }),
+    });
+    const response = await handleDeleteRequest(libraryRequest, "library_photos", ID, routeDeps);
+    expect(response.status).toBe(status);
+    expect(w.rows.get("library_photos")!.has(ID)).toBe(status !== 200);
+    if (status !== 200) expect(routeDeps.createStore).not.toHaveBeenCalled();
   });
 
   it("answers 500 without details when the store throws", async () => {

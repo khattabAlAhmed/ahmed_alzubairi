@@ -821,6 +821,47 @@ export type Database = {
         }
         Relationships: []
       }
+      library_photos: {
+        Row: {
+          album: string | null
+          created_at: string
+          file_name: string
+          id: string
+          mime: string
+          size_bytes: number
+          storage_key: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          album?: string | null
+          created_at?: string
+          file_name: string
+          id?: string
+          mime: string
+          size_bytes: number
+          storage_key: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          album?: string | null
+          created_at?: string
+          file_name?: string
+          id?: string
+          mime?: string
+          size_bytes?: number
+          storage_key?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_photos_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["clerk_user_id"]
+          },
+        ]
+      }
       media_items: {
         Row: {
           category: string

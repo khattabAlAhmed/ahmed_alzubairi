@@ -43,6 +43,10 @@ export const AUDIT_ACTIONS = [
   "course.create",
   "course.update",
   "newsletter.export",
+  // Phase 8: the photo library (§6.27)
+  "library.upload",
+  "library.move",
+  "library.use",
 ] as const;
 
 export const auditActionSchema = z.enum(AUDIT_ACTIONS);
@@ -70,6 +74,8 @@ export const AUDIT_ENTITIES = [
   // Phase 5
   "newsletter_subscribers",
   "custom_training_requests",
+  // Phase 8
+  "library_photos",
 ] as const;
 
 export const auditEntitySchema = z.enum(AUDIT_ENTITIES);

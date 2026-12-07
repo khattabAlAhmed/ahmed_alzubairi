@@ -1,5 +1,5 @@
 import "server-only";
-import { UPLOAD_TARGET_RULES, type AdminDeleteType } from "@repo/shared";
+import { libraryThumbKey, UPLOAD_TARGET_RULES, type AdminDeleteType } from "@repo/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DOCUMENTS_BUCKET } from "@/lib/admin/documents/keys";
 import { ATTACHMENTS_BUCKET } from "@/lib/attachments/store";
@@ -58,6 +58,18 @@ export function createDeleteStore(service: SupabaseClient): DeleteStore {
           .eq("consultation_id", id);
         if (error) fail("attachment keys read", error);
         return keysOf(data as Row[], "storage_key", ATTACHMENTS_BUCKET);
+      }
+      if (type === "library_photos") {
+        // The photo and its thumbnail. Copies already used live in public-media and stay.
+        const { data, error } = await service.from("library_photos").select("storage_key").eq("id", id).maybeSingle();
+        if (error) fail("library key read", error);
+        const key = (data as Row | null)?.storage_key;
+        if (typeof key !== "string" || key === "") return [];
+        const bucket = UPLOAD_TARGET_RULES.library.bucket;
+        return [
+          { bucket, key },
+          { bucket, key: libraryThumbKey(key) },
+        ];
       }
       if (type === "projects") {
         const { data, error } = await service.from("project_images").select("path").eq("project_id", id);

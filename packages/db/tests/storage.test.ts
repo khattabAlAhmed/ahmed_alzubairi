@@ -14,6 +14,7 @@ const PRIVATE_BUCKETS = [
   "documents",
   "document-views",
   "internal",
+  "library",
 ];
 const ALL_BUCKETS = ["public-media", ...PRIVATE_BUCKETS];
 const NO_ROW_ACCESS = /row-level security/;
@@ -68,7 +69,7 @@ afterAll(async () => {
 });
 
 describe("buckets", () => {
-  it("are exactly the six in §7", () => {
+  it("are exactly the seven in §7", () => {
     expect(buckets.map((row) => row.id).toSorted()).toEqual(
       ALL_BUCKETS.toSorted(),
     );
@@ -90,6 +91,7 @@ describe("buckets", () => {
     ["resource", "resources"],
     ["media", "public-media"],
     ["letter", "internal"],
+    ["library", "library"],
   ] as [UploadTarget, string][])(
     "%s uploads match the %s bucket",
     (target, id) => {
@@ -144,7 +146,7 @@ describe("secret columns", () => {
     expect(rows).toEqual([]);
   });
 
-  it("finds the four known columns, so the check above has something to check", async () => {
+  it("finds the five known columns, so the check above has something to check", async () => {
     const { rows } = await db.owner.query<{ name: string }>(
       `select table_name || '.' || column_name as name
        from information_schema.columns
@@ -154,6 +156,7 @@ describe("secret columns", () => {
     expect(rows.map((row) => row.name).toSorted()).toEqual([
       "consultation_attachments.storage_key",
       "documents.storage_key",
+      "library_photos.storage_key",
       "newsletter_subscribers.confirm_token_hash",
       "resources.storage_key",
     ]);

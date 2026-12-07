@@ -68,7 +68,7 @@ function cacheTagOf(type: AdminDeleteType): string | null {
   if (type === "documents") return DOCUMENTS_CACHE_TAG;
   // A deleted published course must leave /training and its page at once.
   if (type === "courses") return COURSES_CACHE_TAG;
-  if (type === "consultations") return null;
+  if (type === "consultations" || type === "library_photos") return null;
   return contentCacheTag(type satisfies ContentType);
 }
 

@@ -1,0 +1,63 @@
+{
+  "title": "Photo library",
+  "intro": "Upload photos once and choose them for pages and items later. Nothing here is public until you use it on an item.",
+  "cardText": "Photos for pages and items. Private until used.",
+  "count": "{total, plural, =0 {No photos} one {# photo} other {# photos}}",
+  "loading": "Loading the library…",
+  "loadFailed": "We couldn't load the library. Refresh the page and try again.",
+  "empty": {
+    "title": "The library is empty",
+    "text": "Upload the first photos above. They stay private until you use one on an item."
+  },
+  "upload": {
+    "heading": "Add photos",
+    "files": "Photos",
+    "album": "Album",
+    "albumHint": "Optional. For example: Nairobi summit 2023.",
+    "submit": "Upload",
+    "busy": "Uploading {done} of {total}…",
+    "done": "{count, plural, one {# photo added} other {# photos added}}.",
+    "someFailed": "{count, plural, one {# photo wasn't added} other {# photos weren't added}}: {names}",
+    "fileType": "Only JPG and PNG photos can go in the library.",
+    "fileSize": "This photo is larger than 10 MB.",
+    "prompt": "Drag photos here, or",
+    "browse": "choose them from your device",
+    "dropHere": "Drop the photos to add them",
+    "limits": "up to 10 MB a photo",
+    "picked": "{count, plural, one {# photo chosen} other {# photos chosen}}"
+  },
+  "filter": {
+    "label": "Show album",
+    "all": "All albums",
+    "none": "No album"
+  },
+  "photo": {
+    "open": "Open full size",
+    "opensInNewTab": "(opens in a new tab)",
+    "noAlbum": "No album",
+    "move": "Move to album",
+    "moveHint": "Leave it empty to take the photo out of its album.",
+    "save": "Save",
+    "saved": "Moved.",
+    "moveFailed": "We couldn't move this photo. Try again."
+  },
+  "delete": {
+    "button": "Delete",
+    "title": "Delete this photo",
+    "question": "Delete “{name}” from the library? Items already using it keep their copy.",
+    "word": "delete",
+    "confirm": "Delete photo",
+    "busy": "Deleting…",
+    "failed": "We couldn't delete this photo. Try again."
+  },
+  "picker": {
+    "open": "Choose from library",
+    "title": "Choose a photo",
+    "intro": "Choosing a photo copies it to the site's public files right away, as a new file without its location or camera data. It shows on the site once this item is saved and published.",
+    "choose": "Use",
+    "cancel": "Cancel",
+    "using": "Copying the photo…",
+    "failed": "We couldn't use this photo. Try again.",
+    "empty": "The library has no photos yet. Add them from Content, then Photo library."
+  }
+}

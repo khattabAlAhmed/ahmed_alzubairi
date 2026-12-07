@@ -55,7 +55,11 @@ export default async function DashboardHomePage({
       {/* The browser gets only the namespaces the editor uses. */}
       <NextIntlClientProvider
         locale={access.locale}
-        messages={{ DashboardContent: messages.DashboardContent, DashboardHome: messages.DashboardHome }}
+        messages={{
+          DashboardContent: messages.DashboardContent,
+          DashboardHome: messages.DashboardHome,
+          DashboardLibrary: messages.DashboardLibrary,
+        }}
       >
         <HomeEditor
           sections={sections}
