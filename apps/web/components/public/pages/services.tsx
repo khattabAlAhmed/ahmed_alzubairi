@@ -2,73 +2,15 @@ import type { Locale } from "@repo/shared";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { FaqItem } from "@/app/[locale]/(public)/faq/faq-list";
-import { EmptyState } from "@/components/empty-state";
 import { formatNumber } from "@/components/public/home/format";
 import { cx, INLINE_LINK } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
-import type { ExpertiseArea, Faq, Project, Service, ServiceDetail } from "@/lib/content";
-import { CONTAINER, ConsultationCta, MoreLink, PageHero, PageSection, type LedgerFact } from "../parts";
+import type { ExpertiseArea, Faq, Project, ServiceDetail } from "@/lib/content";
+import { CONTAINER, PageHero, type LedgerFact } from "../parts";
 import { ProjectStoryList, ProjectStoryRow, storyFromProject } from "../project-story";
-import { RequestPanel, ServiceFacts, ServiceRows, splitLines, StageStrip } from "./identity";
-import { RequestServiceButton, SignedOutNote } from "./request-service-button";
-
-/** The steps every service starts with, in order (approved voice copy, the Services mockup). */
-const HOW_STEPS = ["write", "ask", "agree", "listen"] as const;
-
-/**
- * `/services` (the Services mockup): one sentence of his and how many services
- * there are, the index of services with the first featured one open and each
- * row's number of stages, then how the work starts, the same for every
- * service.
- */
-export function ServicesListPage({
-  services,
-  stageCounts = {},
-}: {
-  services: Service[];
-  /** How many stages each service has, by id, when its editor wrote one per line. */
-  stageCounts?: Readonly<Record<string, number>>;
-}) {
-  const t = useTranslations("Pages");
-  const tNav = useTranslations("Nav");
-  const locale = useLocale() as Locale;
-  const n = (value: number) => formatNumber(value, locale);
-  const featured = services.find((service) => service.isFeatured) ?? null;
-  const meta = Object.fromEntries(
-    Object.entries(stageCounts).map(([id, count]) => [id, t("stagesCount", { count, shown: n(count) })]),
-  );
-
-  return (
-    <>
-      <PageHero
-        eyebrow={services.length > 0 ? t("servicesEyebrow", { count: n(services.length) }) : tNav("services")}
-        title={t("servicesSentence")}
-        intro={<p>{t("servicesIntro")}</p>}
-      />
-      <div className={cx(CONTAINER, "grid gap-section")}>
-        {services.length === 0 ? (
-          <EmptyState
-            level={2}
-            title={t("emptyServicesTitle")}
-            text={t("emptyServices")}
-            action={<MoreLink href="/contact" label={tNav("contact")} />}
-          />
-        ) : (
-          <nav aria-label={tNav("services")}>
-            <ServiceRows services={services} openId={featured?.id} headingLevel={2} meta={meta} />
-          </nav>
-        )}
-        <PageSection id="services-how" title={t("howTitle")} intro={t("howIntro")}>
-          <StageStrip
-            text={HOW_STEPS.map((step) => `${t(`how.${step}.title`)}: ${t(`how.${step}.text`)}`).join("\n")}
-            formatIndex={n}
-          />
-        </PageSection>
-      </div>
-      <ConsultationCta variant="photo" />
-    </>
-  );
-}
+import { RequestPanel, ServiceFacts, splitLines, StageStrip } from "./identity";
+import { buttonClasses } from "@/components/ui/button";
+import { CONTACT_SERVICE_PARAM } from "@/components/public/contact/params";
 
 /** A part of the service page under a quiet label (the Service mockup), not a section head. */
 function Part({ id, label, children }: { id: string; label: string; children: ReactNode }) {
@@ -85,9 +27,10 @@ function Part({ id, label, children }: { id: string; label: string; children: Re
 /**
  * `/services/[slug]` (the Service mockup): the page header with the service's
  * facts as a ledger; who it suits and what the client receives; the work
- * stages; projects from this service as stories; its questions; and
- * «اطلب هذه الخدمة» in the panel beside them, which follows the questions on
- * phones. Parts with nothing to show aren't rendered.
+ * stages; projects from this service as stories; its questions; and a quiet
+ * «تواصل بشأن هذا العمل» in the panel beside them (to the contact form, no
+ * account needed), which follows the questions on phones. Parts with nothing
+ * to show aren't rendered.
  */
 export function ServiceDetailPage({
   service,
@@ -106,13 +49,9 @@ export function ServiceDetailPage({
   const t = useTranslations("Pages");
   const tNav = useTranslations("Nav");
   const tIdentity = useTranslations("ContentIdentity.service");
-  const locale = useLocale() as Locale;
-  const n = (value: number) => formatNumber(value, locale);
 
-  const stageCount = service.stages ? splitLines(service.stages).length : 0;
+  // No counters (Ahmed's review, 2026-12-06): only the area, linked.
   const facts: LedgerFact[] = [
-    ...(stageCount > 1 ? [{ label: t("factStages"), value: n(stageCount) }] : []),
-    ...(projects.length > 0 ? [{ label: t("factPastProjects"), value: n(projects.length) }] : []),
     // The area links to its page, as everywhere else on the site.
     ...(area
       ? [
@@ -131,7 +70,7 @@ export function ServiceDetailPage({
   return (
     <>
       <PageHero
-        breadcrumb={[{ label: tNav("services"), href: "/services" }, { label: service.title }]}
+        breadcrumb={[{ label: tNav("services"), href: "/expertise" }, { label: service.title }]}
         title={service.title}
         intro={<p>{service.summary}</p>}
         facts={facts}
@@ -172,8 +111,14 @@ export function ServiceDetailPage({
         <aside className="lg:col-span-3">
           <RequestPanel
             title={service.title}
-            action={<RequestServiceButton serviceSlug={service.slug} label={t("requestService")} className="flex w-full" />}
-            after={<SignedOutNote>{tIdentity("accountNote")}</SignedOutNote>}
+            action={
+              <Link
+                href={{ pathname: "/contact", query: { [CONTACT_SERVICE_PARAM]: service.slug } }}
+                className={buttonClasses({ variant: "secondary", className: "flex w-full no-underline" })}
+              >
+                {t("requestService")}
+              </Link>
+            }
           >
             <p className="type-small text-pretty text-ink-2">{tIdentity("panelNote")}</p>
           </RequestPanel>

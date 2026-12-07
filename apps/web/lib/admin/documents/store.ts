@@ -17,7 +17,7 @@ function isNotFound(error: { message?: string; status?: number; statusCode?: str
 }
 
 /** The columns the list reads. Never `storage_key`: authenticated has no grant on it. */
-const LIST_COLUMNS = "id, category, title_ar, title_en, mime, access_mode, status";
+const LIST_COLUMNS = "id, category, title_ar, title_en, issuer_ar, issuer_en, year, mime, access_mode, status";
 
 /**
  * `user` carries the caller's token, so RLS decides what the list returns
@@ -49,6 +49,9 @@ export function createDocumentStore(user: Client, service: Client): DocumentStor
           category: row.category,
           titleAr: row.title_ar,
           titleEn: row.title_en,
+          issuerAr: row.issuer_ar,
+          issuerEn: row.issuer_en,
+          year: row.year,
           mime: row.mime,
           accessMode: row.access_mode,
           status: row.status,

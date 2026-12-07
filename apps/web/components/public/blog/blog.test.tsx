@@ -245,7 +245,8 @@ describe("ArticlePage", () => {
     expect(screen.getByText("<script>alert(1)</script> body text")).toBeTruthy();
     expect(container.querySelector("script")).toBeNull();
     expect(screen.getByRole("link", { name: "allArticles" }).getAttribute("href")).toBe("/blog");
-    expect(screen.getByRole("button", { name: "consult" })).toBeTruthy();
+    // The close is a quiet link to the contact page, not a request button.
+    expect(screen.getByRole("link", { name: /ctaLink/ }).getAttribute("href")).toBe("/contact");
   });
 
   it("shares the canonical URL, and hides sharing without one", () => {

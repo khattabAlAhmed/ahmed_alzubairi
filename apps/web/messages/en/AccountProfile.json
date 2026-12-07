@@ -7,7 +7,7 @@
     "name": "Full name",
     "email": "Email",
     "phone": "Phone number",
-    "phoneHint": "Digits only, with the country code if you like. For example: +966500000000.",
+    "phoneHint": "Digits only, with the country code if you like. For example: +967770000000.",
     "phoneInvalid": "Enter a phone number of 7 to 15 digits.",
     "orgType": "Organization type",
     "orgTypeNone": "Not given",

@@ -125,8 +125,8 @@ describe("ConsentSpacer", () => {
   it("takes the measured height, with an estimate before it", () => {
     const { container } = render(<ConsentSpacer />);
     const spacer = container.querySelector<HTMLElement>("[data-consent-spacer]")!;
-    expect(spacer.className).toContain("h-[var(--consent-covered,9rem)]");
-    expect(spacer.className).toContain("sm:h-[var(--consent-covered,6rem)]");
+    expect(spacer.className).toContain("h-[var(--consent-covered,4.5rem)]");
+    expect(spacer.className).toContain("sm:h-[var(--consent-covered,4rem)]");
   });
 });
 
@@ -142,7 +142,7 @@ describe("ConsentBanner focus after a choice", () => {
     document.querySelector("main")?.remove();
   });
 
-  it.each(["Agree", "No, thanks"])("moves focus to <main> after %s by keyboard, without scrolling", async (name) => {
+  it.each(["Agree", "No"])("moves focus to <main> after %s by keyboard, without scrolling", async (name) => {
     const main = page();
     const focus = vi.spyOn(main, "focus");
     const user = userEvent.setup();
@@ -172,7 +172,7 @@ describe("ConsentBanner focus after a choice", () => {
     document.body.append(outside);
     outside.focus();
     renderBanner();
-    fireEvent.click(screen.getByRole("button", { name: "No, thanks" }));
+    fireEvent.click(screen.getByRole("button", { name: "No" }));
     expect(document.activeElement).toBe(outside);
     expect(main.hasAttribute("tabindex")).toBe(false);
     outside.remove();
@@ -184,9 +184,9 @@ describe("ConsentBanner choices", () => {
     const user = userEvent.setup();
     renderBanner();
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "privacy policy" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Details" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "No, thanks" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "No" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Agree" }));
   });
@@ -194,7 +194,7 @@ describe("ConsentBanner choices", () => {
   it("keeps accept and decline equal, and calls their handlers", () => {
     const { onAccept, onDecline } = renderBanner();
     const accept = screen.getByRole("button", { name: "Agree" });
-    const decline = screen.getByRole("button", { name: "No, thanks" });
+    const decline = screen.getByRole("button", { name: "No" });
     expect(accept.className).toBe(decline.className);
     fireEvent.click(accept);
     fireEvent.click(decline);

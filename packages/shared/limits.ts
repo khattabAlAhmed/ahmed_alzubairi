@@ -23,6 +23,13 @@ export const MAX_PROFILE_TEXT_LENGTH = 200;
 /** Max length of names, titles, subjects and other one-line form fields. */
 export const MAX_SHORT_TEXT_LENGTH = 200;
 
+/**
+ * The years a document's issue year may take (§6.12). The database checks
+ * the same range (`documents_year_check`).
+ */
+export const DOCUMENT_YEAR_MIN = 1950;
+export const DOCUMENT_YEAR_MAX = 2100;
+
 /** Max length of messages, descriptions, purposes and notes. */
 export const MAX_LONG_TEXT_LENGTH = 5000;
 

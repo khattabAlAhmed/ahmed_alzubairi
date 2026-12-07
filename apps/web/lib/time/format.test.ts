@@ -12,9 +12,9 @@ describe("formatDateTime (DESIGN.md Numbers)", () => {
     expect(formatDateTime(AT, "en", { date: "full", time: false, timeZone: RIYADH })).toBe("Friday, 14 March 2025");
   });
 
-  it("uses Arabic-Indic digits in Arabic, and keeps the zone code Latin with Western digits", () => {
-    expect(formatDateTime(AT, "ar", { timeZone: RIYADH })).toBe("١٤ مارس ٢٠٢٥، ٢:٣٠ م (GMT+3)");
-    expect(formatDateTime(AT, "ar", { date: "long", time: false, timeZone: RIYADH })).toBe("١٤ مارس ٢٠٢٥");
+  it("uses Western digits in Arabic, and keeps the zone code Latin with Western digits", () => {
+    expect(formatDateTime(AT, "ar", { timeZone: RIYADH })).toBe("14 مارس 2025، 2:30 م (GMT+3)");
+    expect(formatDateTime(AT, "ar", { date: "long", time: false, timeZone: RIYADH })).toBe("14 مارس 2025");
   });
 
   it("names the zone only when the time shows, unless asked", () => {
@@ -32,11 +32,11 @@ describe("other helpers", () => {
   it("formats a time range on one day", () => {
     const end = new Date(AT.getTime() + 3_600_000);
     expect(formatTimeRange(AT, end, "en", RIYADH)).toBe("2:30 – 3:30 pm");
-    expect(formatTimeRange(AT, end, "ar", RIYADH)).toBe("٢:٣٠–٣:٣٠ م");
+    expect(formatTimeRange(AT, end, "ar", RIYADH)).toBe("2:30–3:30 م");
   });
 
   it("formats counts in the page's digits", () => {
-    expect(formatCount(1200, "ar")).toBe("١٬٢٠٠");
+    expect(formatCount(1200, "ar")).toBe("1,200");
     expect(formatCount(1200, "en")).toBe("1,200");
   });
 
@@ -86,12 +86,12 @@ describe("plain spaces (hydration)", () => {
 
   it("Node's real range output is plain after the fix", () => {
     expect(formatTimeRange(morning, noon, "en", RIYADH)).toBe("11:00 am – 12:00 pm");
-    expect(formatTimeRange(morning, noon, "ar", RIYADH)).toBe("١١:٠٠ ص – ١٢:٠٠ م");
+    expect(formatTimeRange(morning, noon, "ar", RIYADH)).toBe("11:00 ص – 12:00 م");
   });
 
   it.each([
     ["en", "11:00 am – 12:00 pm"],
-    ["ar", "١١:٠٠ ص – ١٢:٠٠ م"],
+    ["ar", "11:00 ص – 12:00 م"],
   ])("a range with U+2009 around the dash and U+202F before am/pm comes out plain (%s)", (locale, expected) => {
     stubIntl(NARROW_NBSP);
     const range = new Intl.DateTimeFormat("en", { hour: "numeric", timeZone: RIYADH }).formatRange(morning, noon);
@@ -103,7 +103,7 @@ describe("plain spaces (hydration)", () => {
 
   it.each([
     ["en", "14 Mar 2025, 2:30 pm (GMT+3)"],
-    ["ar", "١٤ مارس ٢٠٢٥، ٢:٣٠ م (GMT+3)"],
+    ["ar", "14 مارس 2025، 2:30 م (GMT+3)"],
   ])("a time with U+202F before am/pm comes out plain (%s)", (locale, expected) => {
     stubIntl(NARROW_NBSP);
     const text = formatDateTime(AT, locale, { timeZone: RIYADH });
@@ -111,15 +111,15 @@ describe("plain spaces (hydration)", () => {
     expect(text).not.toMatch(SPECIAL);
   });
 
-  it("a month with special spaces comes out plain, keeping Arabic-Indic digits", () => {
+  it("a month with special spaces comes out plain, keeping Western digits", () => {
     stubIntl(THIN);
     expect(formatMonth(AT, "en", { timeZone: RIYADH })).toBe("Mar 2025");
-    expect(formatMonth(AT, "ar", { timeZone: RIYADH })).toBe("مارس ٢٠٢٥");
+    expect(formatMonth(AT, "ar", { timeZone: RIYADH })).toBe("مارس 2025");
   });
 
   it("changes only spaces: digits, order, bidi marks and the zone stay", () => {
-    expect(plainSpaces("١١:٠٠\u202Fص\u2009–\u2009١٢:٠٠\u00A0م")).toBe("١١:٠٠ ص – ١٢:٠٠ م");
-    expect(plainSpaces("\u200F٥٠٪\u061C (GMT+3)")).toBe("\u200F٥٠٪\u061C (GMT+3)");
+    expect(plainSpaces("11:00\u202Fص\u2009–\u200912:00\u00A0م")).toBe("11:00 ص – 12:00 م");
+    expect(plainSpaces("\u200F50%\u061C (GMT+3)")).toBe("\u200F50%\u061C (GMT+3)");
     expect(plainSpaces("2:30 pm")).toBe("2:30 pm");
   });
 
@@ -132,6 +132,6 @@ describe("plain spaces (hydration)", () => {
     }
     vi.stubGlobal("Intl", { ...Intl, NumberFormat: FakeNumber });
     expect(formatCount(1200, "en")).toBe("1,200 x");
-    expect(formatCount(1200, "ar")).toBe("١٬٢٠٠ x");
+    expect(formatCount(1200, "ar")).toBe("1,200 x");
   });
 });

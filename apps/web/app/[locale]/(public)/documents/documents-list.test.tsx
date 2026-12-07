@@ -137,6 +137,19 @@ describe("DocumentsList", () => {
     });
   });
 
+  it("shows who issued each document and the year under its title, whichever is set", () => {
+    show([
+      { id: A, title: "Course", category: "course_certificate", issuer: "UNFPA", year: 2022 },
+      { id: B, title: "Thanks letter", category: "thank_you_letter", issuer: null, year: 2023 },
+      { id: C, title: "Plain", category: "thank_you_letter" },
+    ]);
+    const rows = [...screen.getByRole("tabpanel").querySelectorAll("li")];
+    expect(rows[0]?.textContent).toContain("UNFPA · 2022");
+    expect(rows[1]?.textContent).toContain("2023");
+    expect(rows[1]?.textContent).not.toContain("·");
+    expect(rows[2]?.querySelectorAll("span.type-small")).toHaveLength(1);
+  });
+
   it("says so when nothing is published", () => {
     show([]);
     expect(screen.getByRole("heading", { name: "documentsPage.empty.title" })).toBeTruthy();

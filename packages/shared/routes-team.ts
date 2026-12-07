@@ -25,6 +25,7 @@ import {
   uuidSchema,
 } from "./fields";
 import { PERMISSIONS, type Permission } from "./permissions";
+import { DOCUMENT_YEAR_MAX, DOCUMENT_YEAR_MIN } from "./limits";
 import { consultationSchema } from "./routes-client";
 
 /**
@@ -186,10 +187,24 @@ export const adminConsultationListSchema = z.strictObject({
 
 export type AdminConsultationList = z.infer<typeof adminConsultationListSchema>;
 
+/** Who issued a document, in one language, or null when it isn't shown (§6.12). */
+const documentIssuerSchema = shortTextSchema.nullable();
+
+/** The year a document was issued, or null when it isn't shown (§6.12). */
+export const documentYearSchema = z
+  .number()
+  .int()
+  .min(DOCUMENT_YEAR_MIN)
+  .max(DOCUMENT_YEAR_MAX)
+  .nullable();
+
 const documentFields = {
   category: documentCategorySchema,
   titleAr: shortTextSchema,
   titleEn: shortTextSchema,
+  issuerAr: documentIssuerSchema,
+  issuerEn: documentIssuerSchema,
+  year: documentYearSchema,
   accessMode: documentAccessModeSchema,
   status: contentStatusSchema,
 };
@@ -200,6 +215,9 @@ export const adminDocumentSchema = z.strictObject({
   category: documentCategorySchema,
   titleAr: z.string(),
   titleEn: z.string(),
+  issuerAr: z.string().nullable(),
+  issuerEn: z.string().nullable(),
+  year: z.number().int().nullable(),
   mime: z.string(),
   accessMode: documentAccessModeSchema,
   status: contentStatusSchema,
@@ -216,9 +234,15 @@ export type AdminDocumentListResponse = z.infer<
   typeof adminDocumentListResponseSchema
 >;
 
-/** `POST /api/admin/documents`. `key` comes from `uploads/finalize`. */
+/**
+ * `POST /api/admin/documents`. `key` comes from `uploads/finalize`. The
+ * issuer and year may be left out: they are stored empty.
+ */
 export const createDocumentSchema = z.strictObject({
   ...documentFields,
+  issuerAr: documentFields.issuerAr.optional(),
+  issuerEn: documentFields.issuerEn.optional(),
+  year: documentFields.year.optional(),
   key: z.string().min(1),
 });
 
@@ -231,6 +255,9 @@ export const updateDocumentSchema = z
     category: documentFields.category.optional(),
     titleAr: documentFields.titleAr.optional(),
     titleEn: documentFields.titleEn.optional(),
+    issuerAr: documentFields.issuerAr.optional(),
+    issuerEn: documentFields.issuerEn.optional(),
+    year: documentFields.year.optional(),
     accessMode: documentFields.accessMode.optional(),
     status: documentFields.status.optional(),
     key: z.string().min(1).optional(),

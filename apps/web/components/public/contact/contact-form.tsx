@@ -29,9 +29,10 @@ function value(form: FormData, name: Field) {
 /**
  * The contact form (§6.14). Fields stay uncontrolled, so whatever the visitor
  * typed stays in place after an error. Sending shows a confirmation, never a
- * promise about when Ahmed will answer.
+ * promise about when Ahmed will answer. `defaultSubject` prefills the
+ * subject, as when a service page links here.
  */
-export function ContactForm() {
+export function ContactForm({ defaultSubject }: { defaultSubject?: string }) {
   const t = useTranslations("Contact");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -178,6 +179,7 @@ export function ContactForm() {
       <TextField
         name="subject"
         label={t("subject")}
+        defaultValue={formKey === 0 ? defaultSubject : undefined}
         maxLength={MAX_SHORT_TEXT_LENGTH}
         required
         error={errors.subject}

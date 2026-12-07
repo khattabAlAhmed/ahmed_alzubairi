@@ -294,6 +294,6 @@ describe("ProjectDetailPage", () => {
     expect(screen.queryByText("activitiesTitle")).toBeNull();
     expect(screen.queryByText("resultsTitle")).toBeNull();
     expect(screen.queryByText("whatIDid")).toBeNull();
-    expect(screen.getAllByRole("img").map((image) => image.getAttribute("alt"))).toEqual(["ctaPhotoAlt"]);
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
   });
 });

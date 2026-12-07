@@ -261,8 +261,8 @@ describe("renderOutboxRow", () => {
     const ar = await renderOutboxRow(row({ event: "meeting", locale: "ar", payload }));
     // The date is the body's first line, after the site's name; the meeting
     // link follows it.
-    // Arabic-Indic digits, the zone named as a Latin code (DESIGN.md "Numbers").
-    expect(ar.text.split("\n")[2]).toBe("الجمعة، ١٣ نوفمبر ٢٠٢٦ في ١:٣٠ ص (GMT+3)");
+    // Western digits, the zone named as a Latin code (DESIGN.md "Numbers").
+    expect(ar.text.split("\n")[2]).toBe("الجمعة، 13 نوفمبر 2026 في 1:30 ص (GMT+3)");
     expect(ar.text).not.toBe(en.text);
   });
 

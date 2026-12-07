@@ -84,7 +84,7 @@ describe("SectionIndex", () => {
       />,
     );
     const [withCount, without] = screen.getAllByRole("link");
-    expect(withCount?.textContent).toBe("With١٢");
+    expect(withCount?.textContent).toBe("With12");
     expect(without?.textContent).toBe("Without");
   });
 

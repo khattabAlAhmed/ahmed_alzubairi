@@ -7,9 +7,10 @@ import { formatNumber } from "@/components/public/home/format";
 import { ConsultationCta, PageHero, PageSection } from "@/components/public/parts";
 import { HeaderBar } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { OPTIONAL_SECTIONS } from "@/components/nav-items";
 import { SkeletonListItem } from "@/components/ui";
 import { DsBlock, DsCode, DsNote, DsSection } from "../parts";
-import { ConsentSample, LanguageAndThemeSample, MenuSample, QuickContactSample } from "./shell-client";
+import { ConsentSample, LanguageAndThemeSample, MenuSample } from "./shell-client";
 
 /*
  * components.md group 3, the site shell: one DsBlock per component, as its
@@ -95,19 +96,10 @@ export async function ShellSection({ locale }: Props) {
           <DsNote className="mt-3">{t("language.note")}</DsNote>
         </DsBlock>
 
-        <DsBlock title={t("quick.title")} intro={t("quick.intro")}>
-          <Pair locale={locale}>
-            {() => (
-              <QuickContactSample />
-            )}
-          </Pair>
-          <DsNote className="mt-3">{t("quick.note")}</DsNote>
-        </DsBlock>
-
         <DsBlock title={t("footer.title")} intro={t("footer.intro")}>
           <Themed locale={locale}>
             {() => (
-              <SiteFooter />
+              <SiteFooter filled={OPTIONAL_SECTIONS} />
             )}
           </Themed>
         </DsBlock>
@@ -199,10 +191,6 @@ export async function ShellSection({ locale }: Props) {
         <DsBlock title={t("cta.title")} intro={t("cta.intro")}>
           <DsNote>{t("cta.fullNote")}</DsNote>
           <Themed locale={locale}>{() => <ConsultationCta />}</Themed>
-          <DsNote className="mt-6">{t("cta.textNote")}</DsNote>
-          <Themed locale={locale}>{() => <ConsultationCta variant="text" />}</Themed>
-          <DsNote className="mt-6">{t("cta.photoNote")}</DsNote>
-          <Themed locale={locale}>{() => <ConsultationCta variant="photo" />}</Themed>
           <DsNote className="mt-6">{t("cta.noneNote")}</DsNote>
         </DsBlock>
       </NextIntlClientProvider>

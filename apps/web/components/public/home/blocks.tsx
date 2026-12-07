@@ -17,7 +17,7 @@ import { AudiencesSection } from "./audiences";
 import type { HomeBlock } from "./compose";
 import { ContactSection } from "./contact";
 import { ExpertiseSection } from "./expertise";
-import { MediaSection } from "./media";
+import { HOME_MEDIA_CANDIDATES, MediaSection, pickFeaturedMedia } from "./media";
 import { NewsletterSection } from "./newsletter";
 import { PartnersSection } from "./partners";
 import { ProjectsSection } from "./projects";
@@ -111,15 +111,15 @@ async function Reading({ block, locale }: { block: Extract<HomeBlock, { key: "re
   const [posts, resources, media] = await Promise.all([
     getLatestPosts(locale, HOME_READING.posts),
     getLatestResources(locale, HOME_READING.resources),
-    block.withMedia ? getLatestMediaItems(locale, 1) : Promise.resolve([]),
+    block.withMedia ? getLatestMediaItems(locale, HOME_MEDIA_CANDIDATES) : Promise.resolve([]),
   ]);
-  const item = media[0] ?? null;
+  const item = pickFeaturedMedia(media);
   if (posts.length === 0 && resources.length === 0 && !item) return null;
   return <ReadingSection {...block.section.content} posts={posts} resources={resources} media={item} />;
 }
 
 async function Media({ block, locale }: { block: Extract<HomeBlock, { key: "media" }>; locale: Locale }) {
-  const [item] = await getLatestMediaItems(locale, 1);
+  const item = pickFeaturedMedia(await getLatestMediaItems(locale, HOME_MEDIA_CANDIDATES));
   return item ? <MediaSection {...block.section.content} item={item} /> : null;
 }
 

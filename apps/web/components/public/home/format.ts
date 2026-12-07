@@ -2,9 +2,9 @@ import type { Locale } from "@repo/shared";
 
 /*
  * How numbers read (DESIGN.md "Numbers", the Numbers board):
- * - Arabic prose uses Arabic-Indic digits (١٤ مارس ٢٠٢٥, ١٬٢٠٠, ٧٠٪); English
- *   uses Western digits. `ar` alone isn't enough: some engines (Node's ICU,
- *   for one) give Western digits for it, so the numbering system is named.
+ * - Both languages use Western digits (14 مارس 2025, 1,200): Ahmed's
+ *   decision, 2026-12-06. `ar` alone isn't enough: browsers give Arabic-Indic
+ *   digits for it, so the numbering system is named.
  * - Emails, phone numbers, URLs and codes are data, not prose: they stay
  *   Western and LTR (`dir="ltr"`, `mono-meta`), and never go through these.
  * - Digits that line up (tables, ledgers, stats) use tabular figures; the
@@ -13,7 +13,7 @@ import type { Locale } from "@repo/shared";
 
 /** The Intl locale for a page language. */
 export function intlLocale(locale: Locale | string): string {
-  return locale === "ar" ? "ar-u-nu-arab" : "en";
+  return locale === "ar" ? "ar-u-nu-latn" : "en";
 }
 
 /**
@@ -33,7 +33,7 @@ export function dateLocale(locale: Locale | string): string {
   return locale === "ar" ? intlLocale(locale) : "en-GB";
 }
 
-/** A stored timestamp as a month and year: "مارس ٢٠٢٦" / "March 2026", in UTC like `formatDate`. */
+/** A stored timestamp as a month and year: "مارس 2026" / "March 2026", in UTC like `formatDate`. */
 export function formatMonth(value: string, locale: Locale): string {
   return new Intl.DateTimeFormat(dateLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(value),

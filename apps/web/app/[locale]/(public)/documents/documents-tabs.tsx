@@ -1,12 +1,22 @@
 "use client";
 
 import type { DocumentCategory } from "@repo/shared";
+import { useLocale } from "next-intl";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { RequestButton, SelectBox } from "@/components/documents/request-provider";
 import { LockIcon } from "@/components/icons";
 import { TAB_LIST, tabClasses } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
+import { metaSeparator } from "@/components/public/home/format";
 import type { ListedDocument } from "./documents-list";
+
+/** "Issuer · 2023", or whichever of the two is set, or null. Western digits in both languages. */
+export function documentMeta(document: Pick<ListedDocument, "issuer" | "year">, locale: string): string | null {
+  const parts = [document.issuer?.trim() || null, document.year != null ? String(document.year) : null].filter(
+    (part): part is string => part !== null,
+  );
+  return parts.length > 0 ? parts.join(metaSeparator(locale)) : null;
+}
 
 /** `count` is already formatted for the locale. */
 export type CategoryTab = { category: DocumentCategory; label: string; count: string };
@@ -30,6 +40,7 @@ export function DocumentTabs({
   labels: { tabs: string; all: string; list: string };
 }) {
   const id = useId();
+  const locale = useLocale();
   const [active, setActive] = useState<DocumentCategory | typeof ALL>(ALL);
   const tabs = [
     { key: ALL, text: labels.all, count: null },
@@ -105,7 +116,12 @@ export function DocumentTabs({
             >
               <SelectBox id={document.id} title={document.title} />
               <LockIcon aria-hidden="true" className="hidden size-5.5 text-ink-2 sm:block" />
-              <span className="min-w-0 text-pretty text-[18px] leading-[1.6] font-semibold wrap-anywhere">{document.title}</span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-pretty text-[18px] leading-[1.6] font-semibold wrap-anywhere">{document.title}</span>
+                {documentMeta(document, locale) && (
+                  <span className="text-pretty text-ink-2 type-small wrap-anywhere">{documentMeta(document, locale)}</span>
+                )}
+              </span>
               <span className="hidden text-ink-2 type-small md:block">
                 {categoryLabel.get(document.category)}
               </span>

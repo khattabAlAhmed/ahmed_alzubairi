@@ -182,7 +182,15 @@ export type MediaItem = {
 };
 
 /** §6.12: titles and categories only. */
-export type PublicDocument = { id: string; category: string; title: string };
+export type PublicDocument = {
+  id: string;
+  category: string;
+  title: string;
+  /** Who issued it, in this language, or null. */
+  issuer: string | null;
+  /** The year it was issued, or null. */
+  year: number | null;
+};
 
 /** Site settings for public pages. The CV is a URL, and only when it's visible. */
 export type PublicSiteSettings = {

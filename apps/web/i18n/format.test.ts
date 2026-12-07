@@ -1,6 +1,6 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
-import { arabicDigitMessages, MESSAGE_FORMATS, mergeMessages, withArabicDigits } from "./messages";
+import { westernDigitMessages, MESSAGE_FORMATS, mergeMessages, withWesternDigits } from "./messages";
 
 // As in messages.test.ts: Vitest resolves `next-intl/server` to its client
 // build, and only the Next compiler provides `next/root-params`.
@@ -15,32 +15,32 @@ const loadConfig = async (locale: "ar" | "en") => {
   return (await getConfig({ locale, requestLocale: Promise.resolve(locale) })) as unknown as Config;
 };
 
-describe("withArabicDigits", () => {
+describe("withWesternDigits", () => {
   it("points unstyled numbers and plural # at the arab format", () => {
-    expect(withArabicDigits("آخر {days, number} يومًا")).toBe("آخر {days, number, arab} يومًا");
-    expect(withArabicDigits("{count, plural, one {ملف واحد} other {# ملفات}}")).toBe(
-      "{count, plural, one {ملف واحد} other {{count, number, arab} ملفات}}",
+    expect(withWesternDigits("آخر {days, number} يومًا")).toBe("آخر {days, number, latn} يومًا");
+    expect(withWesternDigits("{count, plural, one {ملف واحد} other {# ملفات}}")).toBe(
+      "{count, plural, one {ملف واحد} other {{count, number, latn} ملفات}}",
     );
   });
 
   it("keeps # pointing at its own plural, and literal inside a select", () => {
     expect(
-      withArabicDigits("{total, plural, other {# {kind, select, a {# أ} other {{left, plural, other {# ب}}}}}}"),
+      withWesternDigits("{total, plural, other {# {kind, select, a {# أ} other {{left, plural, other {# ب}}}}}}"),
     ).toBe(
-      "{total, plural, other {{total, number, arab} {kind, select, a {# أ} other {{left, plural, other {{left, number, arab} ب}}}}}}",
+      "{total, plural, other {{total, number, latn} {kind, select, a {# أ} other {{left, plural, other {{left, number, latn} ب}}}}}}",
     );
   });
 
   it("formats a # inside a select as FormatJS does: as text", () => {
     const message = "{n, plural, other {# {kind, select, a {#} other {-}}}}";
     const values = { n: 3, kind: "a" };
-    const expected = createTranslator({ locale: "ar-u-nu-arab" as "ar", messages: { m: message } })("m" as never, values as never);
+    const expected = createTranslator({ locale: "ar-u-nu-latn" as "ar", messages: { m: message } })("m" as never, values as never);
     const actual = createTranslator({
       locale: "ar",
-      messages: { m: withArabicDigits(message) },
+      messages: { m: withWesternDigits(message) },
       formats: MESSAGE_FORMATS,
     })("m" as never, values as never);
-    expect(expected).toBe("٣ #");
+    expect(expected).toBe("3 #");
     expect(actual).toBe(expected);
   });
 
@@ -57,13 +57,13 @@ describe("withArabicDigits", () => {
       "لا '{'أقواس'}' هنا",
       "<b>نص</b> عادي",
     ]) {
-      expect(withArabicDigits(message)).toBe(message);
+      expect(withWesternDigits(message)).toBe(message);
     }
   });
 
   it("returns a string that isn't valid ICU unchanged (Clerk's {{name}} strings)", () => {
     for (const message of ["{count, plural, other {#}", "المتابعة إلى {{applicationName}}", "}"]) {
-      expect(withArabicDigits(message)).toBe(message);
+      expect(withWesternDigits(message)).toBe(message);
     }
   });
 });
@@ -78,11 +78,11 @@ describe("messages in each language", () => {
   };
   const en = { Test: { plural: "{count, plural, one {# file} other {# files}}", number: "Last {days, number} days" } };
 
-  it("renders Arabic-Indic digits in Arabic, for a plural # and a {n, number} argument", () => {
-    const t = createTranslator({ locale: "ar", messages: arabicDigitMessages(source), formats: MESSAGE_FORMATS, namespace: "Test" });
-    expect(t("plural", { count: 5 })).toBe("٥ ملفات");
-    expect(t("plural", { count: 1200 })).toBe("١٬٢٠٠ ملف");
-    expect(t("number", { days: 90 })).toBe("آخر ٩٠ يومًا");
+  it("renders Western digits in Arabic, for a plural # and a {n, number} argument", () => {
+    const t = createTranslator({ locale: "ar", messages: westernDigitMessages(source), formats: MESSAGE_FORMATS, namespace: "Test" });
+    expect(t("plural", { count: 5 })).toBe("5 ملفات");
+    expect(t("plural", { count: 1200 })).toBe("1,200 ملف");
+    expect(t("number", { days: 90 })).toBe("آخر 90 يومًا");
     // Text passed in stays as it is.
     expect(t("plain", { size: "10 MB" })).toBe("حتى 10 MB");
   });
@@ -98,7 +98,7 @@ describe("messages in each language", () => {
     expect(config.locale).toBe("ar");
     expect(config.formats).toEqual(MESSAGE_FORMATS);
     expect(config.messages.DashboardStatistics?.kpis).toMatchObject({
-      firstReply: expect.objectContaining({ hint: expect.stringContaining("{days, number, arab}") }),
+      firstReply: expect.objectContaining({ hint: expect.stringContaining("{days, number, latn}") }),
     });
 
     const english = await loadConfig("en");
@@ -126,7 +126,7 @@ describe("every Arabic message", () => {
 
   // The rewrite changes only the digits: the same message, formatted with the
   // numbering system in the locale tag, gives exactly the same text.
-  it.each(numeric)("%s formats as with ar-u-nu-arab", (_key, message) => {
+  it.each(numeric)("%s formats as with ar-u-nu-latn", (_key, message) => {
     const values: Record<string, unknown> = {};
     for (const [, name] of message.matchAll(/\{\s*(\w+)\s*\}/g)) values[name!] = "x";
     for (const [, name] of message.matchAll(/\{\s*(\w+)\s*,\s*select\b/g)) values[name!] = "other";
@@ -135,13 +135,13 @@ describe("every Arabic message", () => {
 
     for (const sample of [0, 1, 2, 3, 11, 100, 1200]) {
       for (const name of numbers) values[name] = sample;
-      const expected = createTranslator({ locale: "ar-u-nu-arab" as "ar", messages: { m: message } }).markup(
+      const expected = createTranslator({ locale: "ar-u-nu-latn" as "ar", messages: { m: message } }).markup(
         "m" as never,
         values as never,
       );
       const actual = createTranslator({
         locale: "ar",
-        messages: { m: withArabicDigits(message) },
+        messages: { m: withWesternDigits(message) },
         formats: MESSAGE_FORMATS,
       }).markup("m" as never, values as never);
       expect(actual).toBe(expected);

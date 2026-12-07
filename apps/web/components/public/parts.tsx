@@ -1,10 +1,8 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
-import { ConsultationButton } from "@/components/consultation-button";
 import { ArrowForwardIcon } from "@/components/icons";
-import { formatNumber, metaSeparator } from "@/components/public/home/format";
-import { buttonClasses } from "@/components/ui/button";
+import { metaSeparator } from "@/components/public/home/format";
 import { cx } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumb, type BreadcrumbItem } from "./breadcrumb";
@@ -216,124 +214,28 @@ export function MoreLink({
   );
 }
 
-/** Which closing a page gets (the ConsultationCta board, per the page mockups). */
-export type ConsultationCtaVariant = "full" | "text" | "photo";
-
 /**
- * The closing invitation on public pages (the ConsultationCta board): an
- * invitation to talk, never a coloured banner. Three forms, each from a page
- * mockup:
- * - `full` (default): a quiet photo, his invitation with «اطلب استشارة» and a
- *   direct line, and what happens next in three steps.
- * - `text` (About): his line and one button, nothing else.
- * - `photo` (Services): the photo, his line and one button, no steps.
- * A page that ends without one (an expertise area) simply leaves it out.
+ * The closing invitation on public pages (the ConsultationCta board): one
+ * quiet line and a link to the contact page, never a banner, a photo or a
+ * request button (Ahmed's review, 2026-12-06: the pages introduce him, they
+ * don't sell). What happens after writing lives on the contact page alone.
  */
-export function ConsultationCta({ variant = "full" }: { variant?: ConsultationCtaVariant }) {
-  if (variant === "text") return <TextCta />;
-  if (variant === "photo") return <PhotoCta />;
-  return <FullCta />;
-}
-
-/** The band's frame: the 2px rule above, a hairline below, on the 12-column grid. */
-const CTA_BAND = "grid gap-6 border-t-2 border-b border-t-rule border-b-line py-7 md:grid-cols-12 md:gap-gutter";
-
-/** The quiet photo that opens the `full` and `photo` closings, desktop only. */
-function CtaPhoto() {
-  const t = useTranslations("Pages");
-  return (
-    <Image
-      src="/images/the-table.webp"
-      alt={t("ctaPhotoAlt")}
-      width={600}
-      height={400}
-      sizes="(min-width: 1280px) 300px, (min-width: 768px) 25vw, 100vw"
-      className="aspect-[3/2] w-full object-cover max-md:hidden md:col-span-3"
-    />
-  );
-}
-
-/** About's closing: his line, a sentence, and the button on the end side. */
-function TextCta() {
+export function ConsultationCta() {
   const t = useTranslations("Pages");
   const titleId = useId();
 
   return (
     <aside aria-labelledby={titleId} className={cx(CONTAINER, "mt-section")}>
-      <div className={CTA_BAND}>
-        <div className="flex min-w-0 flex-col gap-3 md:col-span-7">
-          <h2 id={titleId} className="type-h2">
-            {t("ctaAboutTitle")}
-          </h2>
-          <p className="type-body max-w-[30em] text-pretty text-ink-2">{t("ctaAboutText")}</p>
-        </div>
-        <div className="flex items-center md:col-span-5 md:justify-end">
-          <ConsultationButton size="md" />
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-/** Services' closing: the photo, his line and one button. */
-function PhotoCta() {
-  const t = useTranslations("Pages");
-  const titleId = useId();
-
-  return (
-    <aside aria-labelledby={titleId} className={cx(CONTAINER, "mt-section")}>
-      <div className={CTA_BAND}>
-        <CtaPhoto />
-        <div className="flex min-w-0 flex-col gap-3 md:col-span-9 lg:col-span-6">
-          <h2 id={titleId} className="type-h2">
-            {t("ctaServicesTitle")}
-          </h2>
-          <p className="type-body max-w-[30em] text-pretty text-ink-2">{t("ctaServicesText")}</p>
-          <div className="mt-1.5">
-            <ConsultationButton size="md" />
-          </div>
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-/** The full closing, unchanged for articles, projects and every page without its own. */
-function FullCta() {
-  const t = useTranslations("Pages");
-  const locale = useLocale();
-  const steps = [t("ctaSteps.write"), t("ctaSteps.reply"), t("ctaSteps.meet")];
-  const titleId = useId();
-
-  return (
-    <aside aria-labelledby={titleId} className={cx(CONTAINER, "mt-section")}>
-      <div className={CTA_BAND}>
-        <CtaPhoto />
-        <div className="flex min-w-0 flex-col gap-3 md:col-span-9 lg:col-span-5">
-          <h2 id={titleId} className="type-h2">
+      <div className="flex flex-col gap-4 border-t-2 border-rule pt-7 md:flex-row md:items-end md:justify-between md:gap-gutter">
+        <div className="flex min-w-0 flex-col gap-2">
+          <h2 id={titleId} className="type-h2 text-balance">
             {t("ctaTitle")}
           </h2>
-          <p className="type-body max-w-[30em] text-pretty text-ink-2">{t("ctaText")}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <ConsultationButton size="md" />
-            <Link href="/contact" className={buttonClasses({ variant: "quiet" })}>
-              {t("ctaDirect")}
-            </Link>
-          </div>
+          <p className="type-body max-w-[34em] text-pretty text-ink-2">{t("ctaText")}</p>
         </div>
-        <ol aria-label={t("ctaStepsLabel")} className="md:col-span-12 lg:col-span-4">
-          {steps.map((step, index) => (
-            <li
-              key={step}
-              className="type-small grid grid-cols-[28px_minmax(0,1fr)] gap-2.5 border-b border-line py-2.5 first:border-t"
-            >
-              <span aria-hidden="true" className="font-medium text-ink-2 tabular-nums">
-                {formatNumber(index + 1, locale === "ar" ? "ar" : "en")}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
+        <div className="shrink-0">
+          <MoreLink href="/contact" label={t("ctaLink")} />
+        </div>
       </div>
     </aside>
   );

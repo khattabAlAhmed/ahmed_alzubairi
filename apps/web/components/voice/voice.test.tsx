@@ -53,10 +53,14 @@ describe("Letter", () => {
     expect(screen.getByText("<img src=x onerror=alert(1)><b>bold</b>")).toBeTruthy();
   });
 
-  it("is an article named by its heading, with the sign-off and the signature", () => {
-    wrap(<Letter content={content} />);
+  it("is an article named by its heading, with the sign-off, and no signature without a scan", () => {
+    const { unmount } = wrap(<Letter content={content} />);
     expect(screen.getByRole("article", { name: content.heading })).toBeTruthy();
     expect(screen.getByText("Ahmed Alzubairi")).toBeTruthy();
+    expect(screen.queryAllByAltText("Ahmed's signature")).toHaveLength(0);
+    unmount();
+
+    wrap(<Letter content={{ ...content, signatureUrl: "https://example.com/ink.png" }} />);
     expect(screen.getAllByAltText("Ahmed's signature").length).toBe(2);
   });
 });
@@ -90,11 +94,11 @@ describe("HisSentence and WhyITookIt", () => {
     expect(screen.getByText("Ahmed")).toBeTruthy();
     cleanup();
     wrap(<HisSentence variant="inline" sentence="I stay." />);
-    expect(screen.getByText("In my words")).toBeTruthy();
+    expect(screen.getByText("In his words")).toBeTruthy();
   });
 
   it("is a labelled margin note", () => {
     wrap(<WhyITookIt text="Because no one had asked." />);
-    expect(screen.getByRole("complementary", { name: "Why I took this on" })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "Why he took this on" })).toBeTruthy();
   });
 });

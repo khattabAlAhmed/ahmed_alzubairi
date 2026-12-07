@@ -112,7 +112,7 @@ export function AboutPage({
           </div>
         </PageSection>
       </div>
-      <ConsultationCta variant="text" />
+      <ConsultationCta />
     </>
   );
 }

@@ -79,6 +79,29 @@ export function StatLedger({ stats, className }: { stats: readonly HomeStat[]; c
 }
 
 /**
+ * Milestones (Ahmed's review, 2026-12-06): the year or figure on the start
+ * side, what happened beside it, under the 2px rule with hairlines between.
+ * On phones the year sits above its line.
+ */
+export function MilestoneRows({ stats, className }: { stats: readonly HomeStat[]; className?: string }) {
+  return (
+    <dl className={cx("border-t-2 border-rule", className)}>
+      {stats.map((stat) => (
+        <div
+          key={stat.id}
+          className="grid items-baseline gap-1 border-b border-line py-4 sm:grid-cols-[minmax(0,3fr)_minmax(0,9fr)] sm:gap-gutter"
+        >
+          <dt className="text-[17px] font-medium text-accent">
+            <StatNumber value={stat.value} />
+          </dt>
+          <dd className="type-body max-w-measure text-pretty">{stat.label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/**
  * A number inside one of his sentences (the QuietStat board, 2): tabular, in
  * the page's digits, underlined in the accent. The sentence around it says
  * what it means.
@@ -362,7 +385,7 @@ export function RequestPanel({
  */
 function Period({ value }: { value: string }) {
   const locale = useLocale();
-  const text = localizeStatValue(value, locale);
+  const text = localizeStatValue(value);
   return locale === "ar" ? <span className="[unicode-bidi:isolate]">{text}</span> : <bdi>{text}</bdi>;
 }
 

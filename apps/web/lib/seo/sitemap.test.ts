@@ -20,7 +20,7 @@ describe("buildSitemap", () => {
   const entry = (path: string) => build().find((item) => item.url === url(path));
 
   it("lists every listing page in both languages, with alternates", () => {
-    for (const path of ["", "/services", "/blog", "/contact", "/faq"]) {
+    for (const path of ["", "/expertise", "/blog", "/contact", "/faq"]) {
       for (const locale of ["ar", "en"]) {
         expect(entry(`/${locale}${path}`)?.alternates?.languages).toEqual({
           ar: url(`/ar${path}`),

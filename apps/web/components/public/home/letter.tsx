@@ -5,15 +5,13 @@ import { cx } from "@/components/ui/cx";
 import { Letter, type LetterContent } from "@/components/voice/letter";
 import { formatMonth } from "./format";
 
-/** The letter's photo until Ahmed's own is uploaded: hands and notes, no face (images/README). */
-export const LETTER_PHOTO = "/images/hands-notes.webp";
-
 /**
  * §6.2, Ahmed's letter (the Letter board), right under the hero. The label
  * column says when it was written («كُتبت · مارس ٢٠٢٦», the month of its last
  * edit). While it's the placeholder text, the column shows the
- * «نص وتوقيع مؤقتان» tag instead of a date, and the placeholder signature
- * stands in until his scans are uploaded. The photo is decorative.
+ * «نص وتوقيع مؤقتان» tag instead of a date. No photo, and no signature until
+ * a real scan is uploaded: his name in text signs it (Ahmed's review,
+ * 2026-12-06).
  */
 export function LetterSection({
   content,
@@ -30,7 +28,7 @@ export function LetterSection({
 
   return (
     <div data-section="letter" className={cx(CONTAINER, "mt-section")}>
-      <Letter content={content} meta={meta} photo={{ src: LETTER_PHOTO, alt: "" }} />
+      <Letter content={content} meta={meta} />
     </div>
   );
 }

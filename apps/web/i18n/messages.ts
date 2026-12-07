@@ -79,34 +79,35 @@ export function pathsForLocale(
 }
 
 /*
- * Arabic digits inside messages (DESIGN.md "Numbers"). next-intl formats a
- * message's numbers with its locale, `ar`, and some engines (Node's ICU, for
- * one) give Western digits for that. The routing locale has to stay `ar`, so
- * instead the Arabic messages point their numbers at a named format that sets
- * the numbering system: `{n, number}` and a plural's `#` become
- * `{n, number, arab}`, and `request.ts` defines `arab`. A plain `{n}` is left
- * alone: ICU can't tell a number from text there, and callers pass both.
+ * Western digits inside messages, in both languages (Ahmed's decision,
+ * 2026-12-06: "Latin digits everywhere"). next-intl formats a message's
+ * numbers with its locale, `ar`, and browsers give Arabic-Indic digits for
+ * that. The routing locale has to stay `ar`, so instead the Arabic messages
+ * point their numbers at a named format that sets the numbering system:
+ * `{n, number}` and a plural's `#` become `{n, number, latn}`, and
+ * `request.ts` defines `latn`. A plain `{n}` is left alone: ICU can't tell a
+ * number from text there, and callers pass both.
  */
 
 /** The global number format the rewritten Arabic messages use. */
-export const ARABIC_DIGITS_FORMAT = "arab";
+export const DIGITS_FORMAT = "latn";
 
-/** next-intl's global formats: `arab` is what the rewritten Arabic messages name. */
+/** next-intl's global formats: `latn` is what the rewritten Arabic messages name. */
 export const MESSAGE_FORMATS = {
-  number: { [ARABIC_DIGITS_FORMAT]: { numberingSystem: "arab" } },
+  number: { [DIGITS_FORMAT]: { numberingSystem: "latn" } },
 } satisfies Formats;
 
 const isSpace = (char: string | undefined) => char !== undefined && /\s/.test(char);
 
 /**
  * One ICU message with its unstyled numbers and plural `#` pointed at the
- * `arab` format. Everything else is copied as written: text, quoted text,
+ * `latn` format. Everything else is copied as written: text, quoted text,
  * plain and styled arguments, selects and dates. A `#` under a plural with an
  * `offset` is left alone (its value is the count minus the offset).
  * A string that isn't valid ICU is returned unchanged: `ar.json` also holds
  * Clerk's strings, which use `{{name}}`.
  */
-export function withArabicDigits(message: string): string {
+export function withWesternDigits(message: string): string {
   try {
     return rewriteNumbers(message);
   } catch {
@@ -153,7 +154,7 @@ function rewriteNumbers(message: string): string {
       if (literal !== null) out += literal;
       else if (message[at] === "{") out += argument(pluralVar, inPlural);
       else if (message[at] === "#" && inPlural && pluralVar !== null) {
-        out += `{${pluralVar}, number, ${ARABIC_DIGITS_FORMAT}}`;
+        out += `{${pluralVar}, number, ${DIGITS_FORMAT}}`;
         at += 1;
       } else out += message[at++];
     }
@@ -203,7 +204,7 @@ function rewriteNumbers(message: string): string {
 
     if (type === "number" && message[at] === "}") {
       at += 1;
-      return `{${name}, number, ${ARABIC_DIGITS_FORMAT}}`;
+      return `{${name}, number, ${DIGITS_FORMAT}}`;
     }
     const cases = type === "plural" || type === "selectordinal" ? "plural" : type === "select" ? "select" : null;
     if (cases === null || message[at] !== ",") {
@@ -243,10 +244,10 @@ function rewriteNumbers(message: string): string {
   return out;
 }
 
-/** Every message string in a tree, rewritten by `withArabicDigits`. Pure. */
-export function arabicDigitMessages<Tree>(messages: Tree): Tree {
+/** Every message string in a tree, rewritten by `withWesternDigits`. Pure. */
+export function westernDigitMessages<Tree>(messages: Tree): Tree {
   const walk = (node: unknown): unknown => {
-    if (typeof node === "string") return withArabicDigits(node);
+    if (typeof node === "string") return withWesternDigits(node);
     if (Array.isArray(node)) return node.map(walk);
     if (isPlainObject(node)) return Object.fromEntries(Object.entries(node).map(([key, child]) => [key, walk(child)]));
     return node;

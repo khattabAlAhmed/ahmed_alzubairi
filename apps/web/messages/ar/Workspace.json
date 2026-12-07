@@ -29,7 +29,7 @@
       "image": "صورة",
       "other": "ملف"
     },
-    "uploading": "جارٍ الرفع {percent, number}٪",
+    "uploading": "جارٍ الرفع {percent, number}%",
     "ready": "جاهز",
     "refused": "مرفوض",
     "remove": "إزالة {name}",
@@ -81,6 +81,6 @@
     "cancel": "إلغاء",
     "typeWord": "للتأكيد، اكتب الكلمة: {word}",
     "mismatch": "الكلمة غير مطابقة.",
-    "step": "الخطوة {step, number} من ٢"
+    "step": "الخطوة {step, number} من 2"
   }
 }

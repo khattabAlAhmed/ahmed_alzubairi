@@ -6,7 +6,6 @@ export const STATIC_PAGES = {
   home: "/",
   about: "/about",
   expertise: "/expertise",
-  services: "/services",
   projects: "/projects",
   training: "/training",
   blog: "/blog",

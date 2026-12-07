@@ -1,8 +1,7 @@
 {
   "label": "Privacy",
-  "text": "I use statistics that don't know who you are, to see which pages are read and how they're used.",
-  "privacy": "privacy policy",
+  "text": "This site uses statistics that don't know who you are.",
+  "privacy": "Details",
   "accept": "Agree",
-  "decline": "No, thanks",
-  "detail": "If you agree, they keep a trace in your browser; if you decline, they keep nothing there. I don't collect your name, and session recordings hide what you type. Details are in the"
+  "decline": "No"
 }

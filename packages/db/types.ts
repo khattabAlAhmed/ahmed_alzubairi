@@ -545,31 +545,40 @@ export type Database = {
           access_mode: string
           category: string
           id: string
+          issuer_ar: string | null
+          issuer_en: string | null
           mime: string
           status: string
           storage_key: string
           title_ar: string
           title_en: string
+          year: number | null
         }
         Insert: {
           access_mode: string
           category: string
           id?: string
+          issuer_ar?: string | null
+          issuer_en?: string | null
           mime: string
           status?: string
           storage_key: string
           title_ar: string
           title_en: string
+          year?: number | null
         }
         Update: {
           access_mode?: string
           category?: string
           id?: string
+          issuer_ar?: string | null
+          issuer_en?: string | null
           mime?: string
           status?: string
           storage_key?: string
           title_ar?: string
           title_en?: string
+          year?: number | null
         }
         Relationships: []
       }

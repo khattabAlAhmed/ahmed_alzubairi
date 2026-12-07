@@ -37,6 +37,9 @@ const LISTED: AdminDocument = {
   category: "course_certificate",
   titleAr: "شهادة",
   titleEn: "Certificate",
+  issuerAr: null,
+  issuerEn: null,
+  year: null,
   mime: "application/pdf",
   accessMode: "view",
   status: "published",
@@ -51,6 +54,9 @@ function memoryStore(bucket: string[] = [PDF_KEY, PNG_KEY, OLD_KEY]) {
         category: "course_certificate",
         title_ar: "شهادة",
         title_en: "Certificate",
+        issuer_ar: null,
+        issuer_en: null,
+        year: null,
         access_mode: "view",
         status: "draft",
         storage_key: OLD_KEY,
@@ -136,6 +142,10 @@ describe("createDocument", () => {
       category: "course_certificate",
       title_ar: "شهادة دورة",
       title_en: "Course certificate",
+      // Left out, the issuer and year are stored empty.
+      issuer_ar: null,
+      issuer_en: null,
+      year: null,
       access_mode: "view_download",
       status: "draft",
       storage_key: PDF_KEY,
@@ -209,7 +219,40 @@ describe("createDocument", () => {
   });
 });
 
+describe("createDocument issuer and year", () => {
+  it("saves who issued it and the year", async () => {
+    const d = deps();
+    await createDocument({ ...created, issuerAr: " الأمم المتحدة ", issuerEn: "United Nations", year: 2023 }, d);
+    expect(d.store.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ issuer_ar: "الأمم المتحدة", issuer_en: "United Nations", year: 2023 }),
+    );
+  });
+
+  it.each([
+    ["a year before 1950", { year: 1949 }],
+    ["a year after 2100", { year: 2101 }],
+    ["a year with a fraction", { year: 2020.5 }],
+    ["a year as text", { year: "2020" }],
+    ["an empty issuer", { issuerEn: "  " }],
+    ["an issuer over 200 characters", { issuerAr: "a".repeat(201) }],
+  ])("refuses %s", async (_label, extra) => {
+    const d = deps();
+    const result = await createDocument({ ...created, ...extra }, d);
+    expect(result.status).toBe(400);
+    expect(d.store.insert).not.toHaveBeenCalled();
+  });
+});
+
 describe("updateDocument", () => {
+  it("sets and clears the issuer and the year, and audits their names", async () => {
+    const d = deps();
+    await updateDocument({ id: DOC_ID, issuerEn: "UNFPA", year: 2022 }, d);
+    expect(d.store.rows.get(DOC_ID)).toMatchObject({ issuer_en: "UNFPA", year: 2022 });
+    expect(d.audit).toHaveBeenCalledWith(expect.objectContaining({ metadata: { fields: ["issuerEn", "year"] } }));
+    await updateDocument({ id: DOC_ID, issuerEn: null, year: null }, d);
+    expect(d.store.rows.get(DOC_ID)).toMatchObject({ issuer_en: null, year: null });
+  });
+
   it("edits the titles, category, access mode and status, audits the field names and refreshes the list", async () => {
     const d = deps();
     const result = await updateDocument(

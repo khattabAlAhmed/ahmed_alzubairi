@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync } from "node:fs";
-import { FOOTER_GROUPS, FOOTER_NAV, isActivePath, MAIN_NAV, MENU_NAV } from "./nav-items";
+import {
+  CONTACT_NAV,
+  FOOTER_GROUPS,
+  FOOTER_NAV,
+  isActivePath,
+  MAIN_NAV,
+  MENU_NAV,
+  OPTIONAL_SECTIONS,
+  shownLinks,
+} from "./nav-items";
 
 describe("isActivePath", () => {
   it("matches home only on the exact path", () => {
@@ -21,19 +30,25 @@ describe("isActivePath", () => {
 describe("nav links", () => {
   const menuAndFooter = new Set<string>([...MENU_NAV, ...FOOTER_NAV].map((item) => item.href));
 
-  it("has the Header board's seven sections inline, and the MobileMenu board's nine in the menu", () => {
-    expect(MAIN_NAV.map((item) => item.href)).toEqual(["/", "/about", "/expertise", "/services", "/projects", "/blog", "/documents"]);
+  it("has four sections inline (contact is the header's own link), and the menu's index", () => {
+    expect(MAIN_NAV.map((item) => item.href)).toEqual(["/about", "/expertise", "/projects", "/documents"]);
+    expect(CONTACT_NAV.href).toBe("/contact");
     expect(MENU_NAV.map((item) => item.href)).toEqual([
       "/",
       "/about",
       "/expertise",
-      "/services",
       "/projects",
+      "/documents",
       "/training",
       "/blog",
-      "/documents",
       "/contact",
     ]);
+  });
+
+  it("shows a link to an optional section only once it is filled", () => {
+    expect(shownLinks(MENU_NAV, []).map((item) => item.href)).toEqual(["/", "/about", "/expertise", "/projects", "/contact"]);
+    expect(shownLinks(MENU_NAV, ["documents"]).map((item) => item.href)).toContain("/documents");
+    expect(shownLinks(MENU_NAV, [...OPTIONAL_SECTIONS])).toEqual([...MENU_NAV]);
   });
 
   it("splits the footer into the site and what he shares, as on the Footer board", () => {

@@ -240,7 +240,7 @@ describe("home page", () => {
     expect(shownSections()).toEqual(["contact", "hero", "partners", "expertise"]);
   });
 
-  it("composes every section as the mockup: stats in the hero, media in «Speaking and writing»", async () => {
+  it("composes every section as the mockup: stats as milestones in the dashboard's order, media in «Speaking and writing»", async () => {
     seedLike();
     content.sections = ALL.map((key, index) => section(key, index + 1));
     for (const locale of ["ar", "en"]) {
@@ -249,6 +249,7 @@ describe("home page", () => {
       expect(shownSections()).toEqual([
         "hero",
         "letter",
+        "stats",
         "expertise",
         "audiences",
         "services",
@@ -259,9 +260,11 @@ describe("home page", () => {
         "newsletter",
         "contact",
       ]);
-      // The ledger is inside the hero; the media item leads the reading section.
+      // The milestones are their own block, never the hero's ledger; the media item leads the reading section.
       const hero = document.querySelector('[data-section="hero"]') as HTMLElement;
-      expect(within(hero).getByText("Projects")).toBeTruthy();
+      expect(within(hero).queryByText("Projects")).toBeNull();
+      const stats = document.querySelector('[data-section="stats"]') as HTMLElement;
+      expect(within(stats).getByText("Projects")).toBeTruthy();
       const reading = document.querySelector('[data-section="latest"]') as HTMLElement;
       expect(within(reading).getByRole("heading", { level: 3, name: "Talk" })).toBeTruthy();
       const hrefs = [...document.querySelectorAll("a[href]")].map((link) => link.getAttribute("href") ?? "");
@@ -277,6 +280,28 @@ describe("home page", () => {
     expect(shownSections()).toEqual(["stats", "media"]);
   });
 
+  it("features the newest appearance with a photo over a newer one without", async () => {
+    seedLike();
+    content.media = [
+      { id: "m1", category: "events", title: "Juror", outlet: null, date: null, imageUrl: null, url: null, videoUrl: null },
+      {
+        id: "m2",
+        category: "events",
+        title: "Consultation in Aden",
+        outlet: null,
+        date: null,
+        imageUrl: "https://example.com/aden.jpg",
+        url: null,
+        videoUrl: null,
+      },
+    ];
+    content.sections = [section("media", 1)];
+    await renderPage();
+    const media = document.querySelector('[data-section="media"]') as HTMLElement;
+    expect(within(media).getByRole("heading", { level: 3, name: "Consultation in Aden" })).toBeTruthy();
+    expect(within(media).queryByRole("heading", { name: "Juror" })).toBeNull();
+  });
+
   it("follows the dashboard's toggles: a hidden stats or media section stays out of its partner", async () => {
     seedLike();
     content.sections = [section("hero", 1), section("latest", 2)];
@@ -285,8 +310,9 @@ describe("home page", () => {
     expect(within(hero).queryByText("Projects")).toBeNull();
     const reading = document.querySelector('[data-section="latest"]') as HTMLElement;
     expect(within(reading).queryByRole("heading", { level: 3, name: "Talk" })).toBeNull();
-    // The stats are read with the sections either way (T36); the media block's own read never runs.
+    // Hidden sections' own reads never run.
     expect(content.calls).not.toContain("media");
+    expect(content.calls).not.toContain("stats");
   });
 
   it("shows the placeholder letter with its tag and no date; hidden, it leaves no trace", async () => {
@@ -315,7 +341,7 @@ describe("home page", () => {
     expect(within(block).getByRole("heading", { level: 2, name: "newsletter heading" })).toBeTruthy();
     expect(within(block).getByLabelText("email")).toBeTruthy();
     expect(within(block).getByRole("button", { name: "subscribe" })).toBeTruthy();
-    expect(content.calls.sort()).toEqual(["letterDate", "sections", "stats"]);
+    expect(content.calls.sort()).toEqual(["letterDate", "sections"]);
   });
 
   it("leaves out sections with nothing to show", async () => {
@@ -347,12 +373,12 @@ describe("home page", () => {
   it("reads only what the visible sections need, besides the opening reads", async () => {
     content.sections = [section("hero", 1), section("expertise", 2)];
     await renderPage();
-    // The stats and the letter date always run with the sections (T36);
+    // The letter date always runs with the sections (T36);
     // hidden sections' own block reads never run.
-    expect(content.calls.sort()).toEqual(["areas", "letterDate", "sections", "stats"]);
+    expect(content.calls.sort()).toEqual(["areas", "letterDate", "sections"]);
   });
 
-  it("starts the opening reads with the sections, not after them", async () => {
+  it("starts the opening read with the sections, not after them", async () => {
     let release = () => {};
     content.sectionsGate = new Promise<void>((resolve) => {
       release = resolve;
@@ -360,28 +386,27 @@ describe("home page", () => {
     content.sections = [section("hero", 1), section("stats", 2), section("letter", 3)];
     const page = HomePage({ params: Promise.resolve({ locale: "en" }) });
     await vi.waitFor(() => expect(content.calls).toContain("sections"));
-    // getHomeSections hasn't returned yet, and the stats and the date are already on their way.
-    expect(content.calls.sort()).toEqual(["letterDate", "sections", "stats"]);
+    // getHomeSections hasn't returned yet, and the date is already on its way.
+    expect(content.calls.sort()).toEqual(["letterDate", "sections"]);
     release();
     await page;
   });
 
-  it("keeps the hero and the letter when the stats or the date fail: only the ledger or the date goes", async () => {
+  it("keeps the hero and the letter when the stats or the date fail: only the milestones or the date go", async () => {
     content.writtenAt = "2026-03-10T08:00:00Z";
     const placeholder = section("letter", 3) as Extract<HomeSection, { key: "letter" }>;
     const signed = { ...placeholder, content: { ...placeholder.content, isPlaceholder: false } };
     content.sections = [section("hero", 1), section("stats", 2), signed];
     await renderPage();
-    const hero = () => document.querySelector('[data-section="hero"]') as HTMLElement;
-    expect(within(hero()).getByText("Projects")).toBeTruthy();
+    expect(document.querySelector('[data-section="stats"]')?.textContent).toContain("Projects");
     expect(document.querySelector('[data-section="letter"]')?.textContent).toContain("letterWritten");
     cleanup();
 
     content.failing = new Set(["stats", "letterDate"]);
     await renderPage();
-    expect(shownSections()).toEqual(["hero", "letter"]);
-    expect(within(hero()).getByRole("heading", { level: 1, name: "Example Name" })).toBeTruthy();
-    expect(within(hero()).queryByText("Projects")).toBeNull();
+    const hero = document.querySelector('[data-section="hero"]') as HTMLElement;
+    expect(within(hero).getByRole("heading", { level: 1, name: "Example Name" })).toBeTruthy();
+    expect(document.body.textContent).not.toContain("Projects");
     const letter = document.querySelector('[data-section="letter"]') as HTMLElement;
     expect(within(letter).getByRole("heading", { level: 2, name: "A letter" })).toBeTruthy();
     expect(letter.textContent).not.toContain("letterWritten");
@@ -398,11 +423,11 @@ describe("home page", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("links the hero to the about page and the consultation flow", async () => {
+  it("links the hero to the about page only: no request button (Ahmed's review, 2026-12-06)", async () => {
     content.sections = [section("hero", 1)];
     await renderPage("ar");
     expect(screen.getByRole("link", { name: "aboutCta" }).getAttribute("href")).toBe("/about");
-    expect(screen.getByRole("button", { name: "requestConsultation" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "requestConsultation" })).toBeNull();
   });
 
   it("refuses an unknown locale", async () => {

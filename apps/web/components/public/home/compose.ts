@@ -6,8 +6,8 @@ type Section<Key extends HomeSection["key"]> = Extract<HomeSection, { key: Key }
  * One block of the home page, in the dashboard's order (§6.2). Most blocks
  * are one section. Two pairs read together, as in the approved mockup:
  *
- * - The quick stats are the ledger inside the hero (the dossier, plan.md
- *   Phase 8). They stand as a band of their own only when the hero is hidden.
+ * - The quick stats are «محطات وإنجازات», a section of their own in the
+ *   dashboard's order (Ahmed's review, 2026-12-06), never the hero's ledger.
  * - The latest media item is the featured video of «أتحدث وأكتب» (`latest`).
  *   It stands on its own only when `latest` is hidden.
  *
@@ -29,17 +29,16 @@ type PlainBlock = { [Key in Plain]: { key: Key; section: Section<Key> } }[Plain]
 /** The home page's blocks, from its visible, published sections in order. */
 export function composeHome(sections: readonly HomeSection[]): HomeBlock[] {
   const has = (key: HomeSection["key"]) => sections.some((section) => section.key === key);
-  const hero = has("hero");
   const latest = has("latest");
 
   return sections.flatMap((section): HomeBlock[] => {
     switch (section.key) {
       case "hero":
-        return [{ key: "hero", section, withStats: has("stats") }];
+        return [{ key: "hero", section, withStats: false }];
       case "letter":
         return [{ key: "letter", section }];
       case "stats":
-        return hero ? [] : [{ key: "stats", section }];
+        return [{ key: "stats", section }];
       case "latest":
         return [{ key: "reading", section, withMedia: has("media") }];
       case "media":

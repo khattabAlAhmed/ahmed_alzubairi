@@ -114,7 +114,7 @@ async function ShellBlock({ locale }: Props) {
 
 async function ChatBlock({ locale }: Props) {
   const t = await getTranslations({ locale, namespace: "DesignSystemWorkspace" });
-  const day = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-arab" : "en-GB", {
+  const day = new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -368,7 +368,7 @@ async function StatsBlock({ locale }: Props) {
   const t = await getTranslations({ locale, namespace: "DesignSystemWorkspace" });
   const n = (value: number) => formatCount(value, locale);
   const months = Array.from({ length: 12 }, (_, index) =>
-    new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-arab" : "en-GB", { month: "short", timeZone: "UTC" }).format(
+    new Intl.DateTimeFormat(locale === "ar" ? "ar-u-nu-latn" : "en-GB", { month: "short", timeZone: "UTC" }).format(
       new Date(Date.UTC(2025, 3 + index, 1)),
     ),
   );

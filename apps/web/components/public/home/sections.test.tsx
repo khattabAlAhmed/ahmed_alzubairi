@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MediaItem, Post, Project, Resource } from "@/lib/content";
 import { ContactSection } from "./contact";
 import { formatDate, formatMonth, metaSeparator, whatsappHref } from "./format";
-import { SIGNATURE_PLACEHOLDER } from "@/components/voice/signature";
 import { LetterSection } from "./letter";
+import { pickFeaturedMedia } from "./media";
 import { ReadingSection } from "./reading";
 import { SectionBoundary } from "./section-boundary";
 import { ProjectsSection, selectHomeProjects } from "./projects";
@@ -100,6 +100,35 @@ describe("selectHomeProjects", () => {
   });
 });
 
+describe("pickFeaturedMedia", () => {
+  const item = (id: string, extra: Partial<MediaItem> = {}): MediaItem => ({
+    id,
+    category: "events",
+    title: id,
+    outlet: null,
+    date: null,
+    imageUrl: null,
+    url: null,
+    videoUrl: null,
+    ...extra,
+  });
+
+  it("features the newest item with a photo or a playable video, never an empty frame", () => {
+    expect(pickFeaturedMedia([item("bare"), item("photo", { imageUrl: "https://example.com/a.jpg" })])?.id).toBe("photo");
+    expect(
+      pickFeaturedMedia([
+        item("file", { videoUrl: "https://example.com/talk.mp4" }),
+        item("youtube", { videoUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw" }),
+      ])?.id,
+    ).toBe("youtube");
+  });
+
+  it("falls back to the newest item, and to nothing when there are none", () => {
+    expect(pickFeaturedMedia([item("first"), item("second")])?.id).toBe("first");
+    expect(pickFeaturedMedia([])).toBeNull();
+  });
+});
+
 describe("ProjectsSection", () => {
   it("shows three projects: the first as a full record, then two story rows", () => {
     render(
@@ -127,36 +156,33 @@ describe("ProjectsSection", () => {
 });
 
 describe("ContactSection", () => {
-  it("closes with an invitation: the consultation, each channel set, and three steps", () => {
+  it("closes with one quiet line: the heading, a link to the contact page and the email", () => {
     render(
       <ContactSection
-        heading="Tell me what you're facing."
+        heading="If you want to talk, his door is open."
         intro="Own intro"
         locale="en"
         settings={{ contactEmail: "contact@example.com", whatsappNumber: "+967700000000" }}
       />,
     );
-    expect(screen.getByRole("complementary", { name: "Tell me what you're facing." })).toBeTruthy();
+    expect(screen.getByRole("complementary", { name: "If you want to talk, his door is open." })).toBeTruthy();
     expect(screen.getByText("Own intro")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "requestConsultation" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /ctaLink/ }).getAttribute("href")).toBe("/contact");
+    // No request button, steps or photo (Ahmed's review, 2026-12-06).
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("list")).toBeNull();
+    expect(document.querySelector("img")).toBeNull();
 
-    const email = screen.getByRole("link", { name: "contact@example.com" });
+    const email = screen.getByRole("link", { name: /contact@example\.com/ });
     expect(email.getAttribute("href")).toBe("mailto:contact@example.com");
     expect(email.getAttribute("target")).toBeNull();
     expect(email.getAttribute("dir")).toBe("ltr");
-
-    const whatsapp = screen.getByRole("link", { name: /\+967700000000/ });
-    expect(whatsapp.getAttribute("href")).toBe("https://wa.me/967700000000");
-    expect(whatsapp.getAttribute("target")).toBe("_blank");
-    expect(whatsapp.getAttribute("rel")).toBe("noopener noreferrer");
-
-    expect(within(screen.getByRole("list", { name: "ctaStepsLabel" })).getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("leaves out channels that aren't set", () => {
-    render(<ContactSection heading="Contact" locale="en" settings={{ contactEmail: null, whatsappNumber: "+967700000000" }} />);
+  it("leaves out the email when it isn't set", () => {
+    render(<ContactSection heading="Contact" settings={{ contactEmail: null, whatsappNumber: "+967700000000" }} />);
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /\+967700000000/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /ctaLink/ })).toBeTruthy();
   });
 });
 
@@ -218,15 +244,25 @@ describe("LetterSection", () => {
     signatureDarkUrl: null,
   };
 
-  it("tags the placeholder text and signature, with no date", () => {
+  it("tags the placeholder text, with no date, no photo and no signature without a scan", () => {
     render(<LetterSection content={letter} writtenAt="2026-03-10T08:00:00Z" locale="en" />);
     expect(screen.getByText("placeholderTag")).toBeTruthy();
     expect(screen.queryByText("letterWritten")).toBeNull();
-    // The placeholder signature stands in until the scans are uploaded.
-    expect(document.querySelector('[data-signature="ink"]')?.getAttribute("src")).toBe(SIGNATURE_PLACEHOLDER.ink);
-    expect(document.querySelector('[data-signature="light"]')?.getAttribute("src")).toBe(SIGNATURE_PLACEHOLDER.light);
-    // The photo is decorative.
-    expect(document.querySelector(`img[src*="hands-notes"]`)?.getAttribute("alt")).toBe("");
+    // His name stands as text; no drawn signature stands in (Ahmed's review, 2026-12-06).
+    expect(screen.getByText("Ahmed Alzubairi")).toBeTruthy();
+    expect(document.querySelector("[data-signature]")).toBeNull();
+    expect(document.querySelector("img")).toBeNull();
+  });
+
+  it("shows the signature once the scans are uploaded", () => {
+    render(
+      <LetterSection
+        content={{ ...letter, signatureUrl: "https://example.com/ink.png", signatureDarkUrl: "https://example.com/light.png" }}
+        writtenAt={null}
+        locale="en"
+      />,
+    );
+    expect(document.querySelector('[data-signature="ink"]')?.getAttribute("src")).toBe("https://example.com/ink.png");
   });
 
   it("says when Ahmed's own letter was written, in the page's digits", () => {
@@ -237,7 +273,7 @@ describe("LetterSection", () => {
     expect(screen.getByText("letterWritten")).toBeTruthy();
     expect(screen.getByText("March 2026")).toBeTruthy();
     rerender(<LetterSection content={{ ...letter, isPlaceholder: false }} writtenAt="2026-03-10T08:00:00Z" locale="ar" />);
-    expect(screen.getByText("مارس ٢٠٢٦")).toBeTruthy();
+    expect(screen.getByText("مارس 2026")).toBeTruthy();
   });
 });
 
@@ -277,14 +313,14 @@ describe("format helpers", () => {
   });
 
   it("shows a date-only value on its own day, in the page's language", () => {
-    // Day, month, year (the Numbers board), and Arabic-Indic digits in Arabic.
+    // Day, month, year (the Numbers board), and Western digits in Arabic.
     expect(formatDate("2026-09-20", "en")).toBe("20 September 2026");
-    expect(formatDate("2026-09-20", "ar")).toBe("٢٠ سبتمبر ٢٠٢٦");
+    expect(formatDate("2026-09-20", "ar")).toBe("20 سبتمبر 2026");
     expect(formatDate("2026-09-20", "ar")).toContain("سبتمبر");
   });
 
   it("gives a month and year for the letter, in UTC", () => {
     expect(formatMonth("2026-03-31T23:30:00Z", "en")).toBe("March 2026");
-    expect(formatMonth("2026-03-31T23:30:00Z", "ar")).toBe("مارس ٢٠٢٦");
+    expect(formatMonth("2026-03-31T23:30:00Z", "ar")).toBe("مارس 2026");
   });
 });

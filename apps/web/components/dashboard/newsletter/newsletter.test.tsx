@@ -59,8 +59,8 @@ describe("SubscriberList", () => {
     expect(times).toHaveLength(2);
     expect(times[0]?.getAttribute("datetime")).toBe("2026-11-01T07:59:00.000Z");
     expect(times[0]?.textContent).toBe(formatDateTime("2026-11-01T07:59:00.000Z", locale));
-    // Arabic-Indic digits in Arabic (DESIGN.md "Numbers").
-    expect(times[0]?.textContent).toMatch(locale === "ar" ? /٢٠٢٦/ : /2026/);
+    // Western digits in Arabic (DESIGN.md "Numbers").
+    expect(times[0]?.textContent).toMatch(locale === "ar" ? /2026/ : /2026/);
     expect(within(items[1]!).getByText(m.statuses.pending)).toBeTruthy();
     expect(within(items[1]!).getByText(m.row.none)).toBeTruthy();
     expect(within(items[2]!).getByText(m.statuses.unsubscribed)).toBeTruthy();

@@ -52,8 +52,8 @@ function imageOrigins(pdf: PDFDocument, pageIndex: number): Array<{ x: number; y
 describe("watermarkText", () => {
   it("joins the full name and the view date in the viewer's language and zone", () => {
     expect(watermarkText("Sara Ahmed", AT, "en", "Asia/Aden")).toBe("Sara Ahmed · 14 November 2026");
-    // Arabic-Indic digits: the bundled IBM Plex Sans Arabic draws them.
-    expect(watermarkText("  سارة أحمد ", AT, "ar", "Asia/Aden")).toBe("سارة أحمد · ١٤ نوفمبر ٢٠٢٦");
+    // Western digits: the bundled IBM Plex Sans Arabic draws them.
+    expect(watermarkText("  سارة أحمد ", AT, "ar", "Asia/Aden")).toBe("سارة أحمد · 14 نوفمبر 2026");
   });
 
   it("uses the viewer's time zone for the date", () => {

@@ -20,7 +20,7 @@ export function ServicesSection({
       sectionKey="services"
       heading={heading}
       intro={intro}
-      action={{ href: "/services", label: t("allServices") }}
+      action={{ href: "/expertise", label: t("allServices") }}
     >
       <ServiceRows services={services} openId={services[0]?.id} />
     </HomeSectionShell>

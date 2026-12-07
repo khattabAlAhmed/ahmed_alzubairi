@@ -42,21 +42,22 @@ describe("formatStatValue", () => {
 });
 
 describe("localizeStatValue", () => {
-  it("puts the value in Arabic-Indic digits on an Arabic page", () => {
-    expect(localizeStatValue("1,200", "ar")).toBe("١٬٢٠٠");
-    expect(localizeStatValue("15+", "ar")).toBe("١٥+");
-    expect(localizeStatValue("4.5", "ar")).toBe("٤٫٥");
-    expect(localizeStatValue("14 سنة", "ar")).toBe("١٤ سنة");
+  it("keeps Western digits on an Arabic page, and turns Arabic-Indic ones Western", () => {
+    expect(localizeStatValue("1,200")).toBe("1,200");
+    expect(localizeStatValue("١٬٢٠٠")).toBe("1,200");
+    expect(localizeStatValue("15+")).toBe("15+");
+    expect(localizeStatValue("4.5")).toBe("4.5");
+    expect(localizeStatValue("14 سنة")).toBe("14 سنة");
   });
 
   it("puts it in Western digits on an English page", () => {
-    expect(localizeStatValue("١٬٢٠٠", "en")).toBe("1,200");
-    expect(localizeStatValue("٤٫٥", "en")).toBe("4.5");
-    expect(localizeStatValue("15+", "en")).toBe("15+");
+    expect(localizeStatValue("1,200")).toBe("1,200");
+    expect(localizeStatValue("٤٫٥")).toBe("4.5");
+    expect(localizeStatValue("15+")).toBe("15+");
   });
 
   it("leaves text and values with no number as written", () => {
-    expect(localizeStatValue("many, varied", "ar")).toBe("many, varied");
-    expect(localizeStatValue("  38 ", "en")).toBe("38");
+    expect(localizeStatValue("many, varied")).toBe("many, varied");
+    expect(localizeStatValue("  38 ")).toBe("38");
   });
 });

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ConsultationButton } from "@/components/consultation-button";
 import { CONTAINER } from "@/components/public/parts";
 import { PhotoMissing } from "@/components/public/listing/parts";
 import { StatLedger } from "@/components/public/pages/identity";
@@ -12,10 +11,11 @@ type HeroContent = Extract<HomeSection, { key: "hero" }>["content"];
 
 /**
  * §6.2 #1, the dossier (Ahmed's choice, plan.md Phase 8; the Hero board): his
- * name (the page's h1) and title, then his statement and the two actions on
- * the start side; on the end side the 4:5 portrait, with the quick stats as a
- * quiet ledger beside it. Never a centred title with two buttons, no frame
- * around the photo, nothing counting up.
+ * name (the page's h1) and title, then his statement and one action, to learn
+ * about him, on the start side (no request button: Ahmed's review,
+ * 2026-12-06); on the end side the 4:5 portrait, with the quick stats as a
+ * quiet ledger beside it when they're passed. No frame around the photo,
+ * nothing counting up.
  *
  * On phones it reads down as the mockup: the name, the statement, the
  * buttons, the photo at full width, then the ledger.
@@ -66,7 +66,6 @@ export function HeroSection({
           <ButtonLink href="/about" size="lg">
             {t("aboutCta")}
           </ButtonLink>
-          <ConsultationButton size="lg" variant="secondary" />
         </div>
         <figure className="relative aspect-[4/5] w-full self-end bg-surface [grid-area:photo] max-lg:max-w-[420px]">
           {photo ? (
