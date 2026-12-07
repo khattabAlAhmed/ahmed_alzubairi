@@ -56,7 +56,6 @@ function memoryStore(rows: Row[] = []) {
       return true;
     },
     putPublic: async (key, bytes, mime) => void media.set(key, { bytes, mime }),
-    removeLibrary: async (keys) => keys.forEach((key) => library.delete(key)),
     removePublic: async (key) => void media.delete(key),
   };
   return { store, library, media, inserted };
@@ -176,13 +175,25 @@ describe("createLibraryPhoto", () => {
     expect(result.status).toBe(404);
   });
 
-  it("refuses bytes that aren't an image, records nothing, and removes the upload", async () => {
-    const memory = memoryStore();
-    const broken: LibraryImages = { ...fakeImages, thumbnail: async () => Promise.reject(new Error("bad")) };
+  it("refuses bytes it can't read as an image, records nothing, and keeps the upload", async () => {
+    // sharp can fail for want of memory too, while another request records
+    // the same file: removing it here could take it from under that row.
+    const rows: Row[] = [];
+    const memory = memoryStore(rows);
+    const broken: LibraryImages = {
+      ...fakeImages,
+      thumbnail: async () => {
+        rows.push(row()); // the other request's row lands meanwhile
+        throw new Error("out of memory");
+      },
+    };
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const result = await createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store, broken).deps);
     expect(result.status).toBe(415);
     expect(memory.inserted).toEqual([]);
-    expect(memory.library.size).toBe(0);
+    expect(memory.library.get(KEY)).toEqual(BYTES);
+    expect(String(logged.mock.calls[0]?.[0])).toContain(KEY);
+    logged.mockRestore();
   });
 
   it("keeps the upload, and logs its key, when the row can't be written", async () => {
@@ -226,17 +237,6 @@ describe("createLibraryPhoto", () => {
     expect(memory.library.has(KEY)).toBe(true);
     expect(audits).toHaveLength(1);
     expect(String(logged.mock.calls[0]?.[0])).toContain(THUMB);
-    logged.mockRestore();
-  });
-
-  it("still answers 415 when removing an unreadable upload fails", async () => {
-    const memory = memoryStore();
-    const broken: LibraryImages = { ...fakeImages, thumbnail: async () => Promise.reject(new Error("bad")) };
-    memory.store.removeLibrary = async () => Promise.reject(new Error("remove failed"));
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    const result = await createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store, broken).deps);
-    expect(result.status).toBe(415);
-    expect(String(logged.mock.calls[0]?.[0])).toContain(KEY);
     logged.mockRestore();
   });
 });

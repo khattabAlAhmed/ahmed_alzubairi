@@ -55,8 +55,6 @@ export type LibraryStore = {
   setAlbum: (id: string, album: string | null) => Promise<boolean>;
   /** Writes a new file into `public-media`. */
   putPublic: (key: string, bytes: Uint8Array, mime: LibraryMime) => Promise<void>;
-  /** Removes files from the library bucket. */
-  removeLibrary: (keys: string[]) => Promise<void>;
   /** Removes a file from `public-media`. */
   removePublic: (key: string) => Promise<void>;
 };
@@ -135,8 +133,10 @@ export async function listLibraryPhotos({ store }: LibraryDeps): Promise<Result<
  * makes its thumbnail. Only a key at the bucket's root, which only `finalize`
  * can write, and only once.
  *
- * The row is written before the thumbnail: the key is unique, so the request
- * whose row lands owns the files, and no other request ever removes them.
+ * It removes no library file. Before its row lands, another request may
+ * still record the same key; after, the files are the row's. The key is
+ * unique, so a request whose insert loses answers 409. A file left without a
+ * row is logged with its key, to remove by hand.
  */
 export async function createLibraryPhoto(
   body: unknown,
@@ -153,10 +153,10 @@ export async function createLibraryPhoto(
   let thumb: Uint8Array;
   try {
     thumb = await images.thumbnail(bytes);
-  } catch {
-    // Not an image: every request for these bytes fails here, so none can
-    // have recorded them, and the upload can go.
-    await cleanUp("unreadable upload", [key], () => store.removeLibrary([key]));
+  } catch (error) {
+    // Usually bytes that aren't an image, but sharp can also fail for want of
+    // memory, while another request records the same file: so it stays.
+    console.error(`library: ${key} couldn't be read as an image and was not recorded`, error);
     return adminError("file_type_not_allowed", 415, "fileTypeNotAllowed", locale);
   }
 

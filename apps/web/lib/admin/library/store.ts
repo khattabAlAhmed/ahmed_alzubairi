@@ -137,10 +137,6 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
       return data.length > 0;
     },
 
-    async removeLibrary(keys) {
-      const { error } = await files().remove(keys);
-      if (error) fail("remove", error);
-    },
     async removePublic(key) {
       const { error } = await service.storage.from(MEDIA).remove([key]);
       if (error) fail("public remove", error);
