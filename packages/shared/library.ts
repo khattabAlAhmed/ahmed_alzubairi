@@ -10,6 +10,9 @@ import { MAX_ATTACHMENT_BYTES } from "./limits";
 
 export const LIBRARY_ALBUM_MAX_LENGTH = 200;
 
+/** How long the list's signed URLs last. The dashboard refreshes the list before then. */
+export const LIBRARY_URL_SECONDS = 600;
+
 /** A library file's key: made by the server, at the bucket's root. */
 export const LIBRARY_KEY_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png)$/;

@@ -222,7 +222,7 @@
       },
       "library": {
         "upload": "Added a photo to the library",
-        "move": "Moved a photo to an album",
+        "move": "Changed a photo's album",
         "use": "Used a library photo"
       }
     },

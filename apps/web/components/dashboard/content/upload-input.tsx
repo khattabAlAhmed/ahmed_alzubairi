@@ -16,6 +16,7 @@ function UploadButton({
   describedBy,
   onUploaded,
   onError,
+  onBusyChange,
 }: {
   target: Parameters<typeof uploadFile>[1];
   image: boolean;
@@ -23,6 +24,8 @@ function UploadButton({
   describedBy?: string;
   onUploaded: (key: string) => void;
   onError: (message: string | null) => void;
+  /** Lets the field hold back the library picker while a file uploads. */
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const { t } = useFieldText();
   const input = useRef<HTMLInputElement>(null);
@@ -31,6 +34,7 @@ function UploadButton({
   async function onPick(file: File | undefined) {
     if (!file) return;
     setBusy(true);
+    onBusyChange?.(true);
     onError(null);
     try {
       onUploaded(await uploadFile(file, target));
@@ -42,6 +46,7 @@ function UploadButton({
       );
     } finally {
       setBusy(false);
+      onBusyChange?.(false);
       if (input.current) input.current.value = "";
     }
   }
@@ -87,6 +92,7 @@ export function UploadInput({ field, name, ctx }: FieldRendererProps) {
   const text = useFieldText();
   const id = useId();
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   if (field.kind !== "image" && field.kind !== "file") return null;
 
   const value = typeof ctx.values[name] === "string" ? (ctx.values[name] as string) : "";
@@ -123,9 +129,18 @@ export function UploadInput({ field, name, ctx }: FieldRendererProps) {
           label={value !== "" || hasSavedFile ? text.t("upload.replace") : text.t("upload.choose")}
           onUploaded={(key) => ctx.setValue(name, key)}
           onError={setUploadError}
+          onBusyChange={setUploading}
         />
         {/* Public images only: the picker copies to public-media (§6.27). */}
-        {isImage && field.target === "media" && <LibraryPicker onPicked={(key) => ctx.setValue(name, key)} />}
+        {isImage && field.target === "media" && (
+          <LibraryPicker
+            disabled={uploading}
+            onPicked={(key) => {
+              setUploadError(null);
+              ctx.setValue(name, key);
+            }}
+          />
+        )}
         {removable && (
           <Button variant="quiet" size="sm" onClick={() => ctx.setValue(name, "")}>
             {text.t("upload.remove")}
@@ -150,6 +165,9 @@ export function ImagesInput({
 }: FieldRendererProps & { images: ImageValue[] }) {
   const text = useFieldText();
   const [uploadError, setUploadError] = useState<string | null>(null);
+  // While a file uploads, the picker waits: both add to the same list, and
+  // the second to finish would drop the first one's photo.
+  const [uploading, setUploading] = useState(false);
   if (field.kind !== "images") return null;
   const error = uploadError ?? text.error(ctx, name);
 
@@ -206,9 +224,16 @@ export function ImagesInput({
           label={text.t("upload.add")}
           onUploaded={(key) => ctx.setValue(name, [...images, { key, altAr: "", altEn: "" }])}
           onError={setUploadError}
+          onBusyChange={setUploading}
         />
         {field.target === "media" && (
-          <LibraryPicker onPicked={(key) => ctx.setValue(name, [...images, { key, altAr: "", altEn: "" }])} />
+          <LibraryPicker
+            disabled={uploading}
+            onPicked={(key) => {
+              setUploadError(null);
+              ctx.setValue(name, [...images, { key, altAr: "", altEn: "" }]);
+            }}
+          />
         )}
       </div>
       {error && (

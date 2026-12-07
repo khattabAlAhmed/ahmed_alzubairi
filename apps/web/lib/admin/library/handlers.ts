@@ -2,6 +2,7 @@ import {
   createLibraryPhotoSchema,
   LIBRARY_KEY_PATTERN,
   libraryThumbKey,
+  LIBRARY_URL_SECONDS,
   updateLibraryPhotoSchema,
   uuidSchema,
   type AdminLibraryListResponse,
@@ -13,9 +14,6 @@ import {
 } from "@repo/shared";
 import type { AuditEntry } from "../audit";
 import { adminError, baseError, type AdminError } from "../permissions";
-
-/** How long the dashboard's signed library URLs last (§6.27). */
-export const LIBRARY_URL_SECONDS = 600;
 
 /** A library row as the user client returns it: never its storage key (§9). */
 export type LibraryRow = {
@@ -56,7 +54,24 @@ export type LibraryStore = {
   setAlbum: (id: string, album: string | null) => Promise<boolean>;
   /** Writes a new file into `public-media`. */
   putPublic: (key: string, bytes: Uint8Array, mime: LibraryMime) => Promise<void>;
+  /** Removes files from the library bucket. */
+  removeLibrary: (keys: string[]) => Promise<void>;
+  /** Removes a file from `public-media`. */
+  removePublic: (key: string) => Promise<void>;
 };
+
+/**
+ * Undoes a write after a later step failed. A cleanup that fails too is
+ * logged with its keys, so they can be removed by hand; the first error is
+ * the one the route reports.
+ */
+async function cleanUp(what: string, keys: string[], remove: () => Promise<void>): Promise<void> {
+  try {
+    await remove();
+  } catch (error) {
+    console.error(`library: removing ${what} ${keys.join(", ")} failed`, error);
+  }
+}
 
 /** Image work, behind an interface so tests don't need sharp. */
 export type LibraryImages = {
@@ -131,22 +146,37 @@ export async function createLibraryPhoto(
   const bytes = await store.read(key);
   if (!bytes) return adminError("not_found", 404, "uploadNotFound", locale);
 
+  const thumbKey = libraryThumbKey(key);
+  // Files no row records are removed, unless another request recorded the
+  // same key in the meantime: then they're that row's.
+  const removeUnrecorded = async () => {
+    if (await store.isRecorded(key).catch(() => true)) return;
+    await cleanUp("unrecorded library files", [key, thumbKey], () => store.removeLibrary([key, thumbKey]));
+  };
+
   let thumb: Uint8Array;
   try {
     thumb = await images.thumbnail(bytes);
   } catch {
+    await removeUnrecorded();
     return adminError("file_type_not_allowed", 415, "fileTypeNotAllowed", locale);
   }
-  await store.putThumb(libraryThumbKey(key), thumb);
 
-  const id = await store.insert({
-    storage_key: key,
-    mime: mimeOfKey(key),
-    size_bytes: bytes.byteLength,
-    file_name: fileName,
-    album: album ?? null,
-    uploaded_by: userId,
-  });
+  let id: string;
+  try {
+    await store.putThumb(thumbKey, thumb);
+    id = await store.insert({
+      storage_key: key,
+      mime: mimeOfKey(key),
+      size_bytes: bytes.byteLength,
+      file_name: fileName,
+      album: album ?? null,
+      uploaded_by: userId,
+    });
+  } catch (error) {
+    await removeUnrecorded();
+    throw error;
+  }
   await audit({ actorId: userId, action: "library.upload", entity: "library_photos", entityId: id });
   return { status: 200, body: { id } };
 }
@@ -183,11 +213,17 @@ export async function copyLibraryPhotoToPublic(
   const mime = mimeOfKey(key);
   const publicKey = `${newUuid()}.${extensionOf(mime)}`;
   await store.putPublic(publicKey, await images.clean(bytes, mime), mime);
-  await audit({
-    actorId: userId,
-    action: "library.use",
-    entity: "library_photos",
-    entityId: id.data,
-  });
+  try {
+    await audit({
+      actorId: userId,
+      action: "library.use",
+      entity: "library_photos",
+      entityId: id.data,
+    });
+  } catch (error) {
+    // No key goes back, so no item would ever hold this copy: take it down.
+    await cleanUp("public copy", [publicKey], () => store.removePublic(publicKey));
+    throw error;
+  }
   return { status: 200, body: { key: publicKey } };
 }

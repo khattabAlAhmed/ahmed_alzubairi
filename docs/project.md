@@ -516,8 +516,8 @@ The team uploads photos once and picks them for pages and items later. Ahmed's d
 | Where | Dashboard → Content → «مكتبة الصور». Needs `content.manage`. |
 | Upload | Many photos at once, JPEG or PNG, up to 10 MB each, into an optional album (e.g. «قمة نيروبي 2023»). They go to the private `library` bucket through `upload-url` and `finalize` (target `library`), then `POST /api/admin/library` records each one and makes a small thumbnail. |
 | Browse | A grid by album, newest first, with an album filter. The grid shows thumbnails; the preview shows the photo. Both are signed URLs that last 10 minutes. |
-| Organize | Move a photo to another album or out of every album. Delete through `DELETE /api/admin/library_photos/:id` (`data.delete`, asked twice). Deleting removes the photo and its thumbnail; copies already used stay where they are. |
-| Use | Every image field in the dashboard has «اختر من المكتبة» beside «اختر ملفاً». Picking a photo copies it to `public-media` as a new file, without its metadata (location, camera), and fills the field. Saving the item publishes it as usual. |
+| Organize | Move a photo to another album or out of every album. Delete through `DELETE /api/admin/library_photos/:id` (`data.delete` and `content.manage`, asked twice). Deleting removes the photo and its thumbnail; copies already used stay where they are. |
+| Use | Every image field in the dashboard has «اختر من المكتبة» beside «اختر ملفاً». Picking a photo copies it to `public-media` at once, as a new file without its metadata (location, camera), and fills the field. The picker says so. Saving the item publishes it as usual. |
 | Done when | A photo uploaded to the library has no public URL. A photo picked for an item shows on the public page once the item is published, with no EXIF data. A client and the public role read nothing from the library. |
 
 ---
@@ -664,7 +664,7 @@ Rules that must hold under concurrency run in Postgres functions only `service_r
 | `PATCH /api/admin/settings`, `/api/admin/email-templates` | `team.manage` |
 | `PATCH /api/admin/messages` | `messages.view`. Body `{ id, read: boolean }`: marks a contact message read or unread. |
 | `GET /api/admin/newsletter/export` | `content.manage` |
-| `DELETE /api/admin/:type/:id` | `data.delete`. Body `{ confirm: <row id> }`, checked against `:id`. The dashboard asks twice, and the second step needs a typed word. There is no token route. `:type` is a shared list: the content types except `home_sections` and `pages`, plus `documents`, `courses`, `consultations`, `library_photos`. Never a log table, `profiles`, `email_outbox` or `roles`. Writes `audit_log`. |
+| `DELETE /api/admin/:type/:id` | `data.delete`. Body `{ confirm: <row id> }`, checked against `:id`. The dashboard asks twice, and the second step needs a typed word. There is no token route. `:type` is a shared list: the content types except `home_sections` and `pages`, plus `documents`, `courses`, `consultations`, `library_photos` (which also needs `content.manage`). Never a log table, `profiles`, `email_outbox` or `roles`. Writes `audit_log`. |
 
 ### System
 
@@ -687,7 +687,7 @@ Every PR must follow these.
 | --- | --- |
 | Permission bypass | Permissions are read on the server in every gated action. Never from the client. |
 | Client data leak | User reads use the user client, so RLS scopes them. Never the service client with a manual user filter. Service-client writes happen only after the route checks identity and permission. |
-| Photo library | The `library` bucket is private, and a photo reaches `public-media` only when someone picks it for an item, as a copy without metadata (§6.27). |
+| Photo library | The `library` bucket is private, and a photo reaches `public-media` only when someone picks it for an item, as a copy without metadata (§6.27). Every library route, delete included, needs `content.manage`. |
 | Public content leak | Public reads go only through `lib/content`, with explicit columns. `letter_path`, `org_name_*` of a hidden project, and unapproved testimonials and logos must never reach the browser. |
 | Database API | The Data API is public. Every table has RLS on, with policies and grants in its migration; `anon` gets nothing; TRUNCATE is revoked from API roles. Functions: SECURITY INVOKER (DEFINER only for the RLS helpers), `search_path = ''`, EXECUTE revoked from `PUBLIC`/`anon`/`authenticated` unless a role needs it. Never turn on PostgREST aggregates project-wide. |
 | Protected documents | Never a public URL. Originals are never sent to clients. Every open goes through the grant check, the log and the watermark. Signed URLs last 60 seconds. |

@@ -1,9 +1,13 @@
 import {
   adminLibraryListResponseSchema,
+  LIBRARY_URL_SECONDS,
   UPLOAD_TARGET_RULES,
   type AdminLibraryPhoto,
   type FileMime,
+  type IdResponse,
+  type UseLibraryPhotoResponse,
 } from "@repo/shared";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { sendJson, type SendResult } from "../documents/send";
 import { uploadFile, UploadError } from "../content/upload";
 
@@ -39,14 +43,14 @@ export async function uploadToLibrary(
   file: File,
   album: string | null,
   fetchImpl: typeof fetch = fetch,
-): Promise<SendResult<{ id: string }>> {
+): Promise<SendResult<IdResponse>> {
   let key: string;
   try {
     key = await uploadFile(file, "library", fetchImpl);
   } catch (error) {
     return { ok: false, message: error instanceof UploadError ? error.serverMessage : null };
   }
-  return sendJson<{ id: string }>("POST", "/api/admin/library", { key, fileName: file.name, album }, fetchImpl);
+  return sendJson<IdResponse>("POST", "/api/admin/library", { key, fileName: file.name, album }, fetchImpl);
 }
 
 /** `PATCH /api/admin/library`: another album, or none. */
@@ -56,10 +60,10 @@ export function movePhoto(id: string, album: string | null, fetchImpl?: typeof f
 
 /** `POST /api/admin/library/:id/use`: a public copy's key for an image field. */
 export function copyPhotoForUse(id: string, fetchImpl?: typeof fetch) {
-  return sendJson<{ key: string }>("POST", `/api/admin/library/${encodeURIComponent(id)}/use`, {}, fetchImpl);
+  return sendJson<UseLibraryPhotoResponse>("POST", `/api/admin/library/${encodeURIComponent(id)}/use`, {}, fetchImpl);
 }
 
-/** `DELETE /api/admin/library_photos/:id` (`data.delete`), confirmed with the id (§8). */
+/** `DELETE /api/admin/library_photos/:id` (`data.delete` and `content.manage`), confirmed with the id (§8). */
 export function deletePhoto(id: string, fetchImpl?: typeof fetch) {
   return sendJson("DELETE", `/api/admin/library_photos/${encodeURIComponent(id)}`, { confirm: id }, fetchImpl);
 }
@@ -77,4 +81,48 @@ export function filterByAlbum(photos: readonly AdminLibraryPhoto[], album: strin
   if (album === "") return [...photos];
   if (album === NO_ALBUM) return photos.filter((photo) => photo.album === null);
   return photos.filter((photo) => photo.album === album);
+}
+
+/** The album to show: the one chosen, or every album once no photo is left in it. */
+export function shownAlbum(photos: readonly AdminLibraryPhoto[], album: string): string {
+  return album === "" || filterByAlbum(photos, album).length > 0 ? album : "";
+}
+
+export type LibraryLoad =
+  | { state: "loading" }
+  | { state: "failed" }
+  | { state: "ready"; photos: AdminLibraryPhoto[] };
+
+/** Refresh a little before the signed URLs expire, so thumbnails and links keep working. */
+export const LIBRARY_REFRESH_MS = (LIBRARY_URL_SECONDS - 120) * 1000;
+
+/**
+ * The library list, loaded on mount and refreshed before its URLs expire.
+ * `reload` after a change. Only the latest request's answer is applied, so a
+ * slow first load can't replace a newer list.
+ */
+export function useLibraryPhotos(): { load: LibraryLoad; reload: () => Promise<void> } {
+  const [load, setLoad] = useState<LibraryLoad>({ state: "loading" });
+  const latest = useRef(0);
+
+  const reload = useCallback(async () => {
+    const request = ++latest.current;
+    const photos = await fetchLibrary();
+    if (request === latest.current) setLoad(photos ? { state: "ready", photos } : { state: "failed" });
+  }, []);
+
+  useEffect(() => {
+    const request = ++latest.current;
+    void fetchLibrary().then((photos) => {
+      if (request === latest.current) setLoad(photos ? { state: "ready", photos } : { state: "failed" });
+    });
+    const timer = setInterval(() => void reload(), LIBRARY_REFRESH_MS);
+    return () => {
+      clearInterval(timer);
+      // Answers still on their way after unmount are ignored.
+      latest.current += 1;
+    };
+  }, [reload]);
+
+  return { load, reload };
 }

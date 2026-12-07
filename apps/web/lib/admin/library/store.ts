@@ -12,6 +12,14 @@ const MEDIA = UPLOAD_TARGET_RULES.media.bucket;
 
 /** The columns the list reads. Never `storage_key`: authenticated has no grant on it. */
 const LIST_COLUMNS = "id, mime, size_bytes, file_name, album, created_at";
+const LIST_PAGE = 500;
+const BATCH = 100;
+
+function batches<T>(items: readonly T[]): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += BATCH) out.push(items.slice(i, i + BATCH));
+  return out;
+}
 
 function fail(what: string, error: { code?: string; message?: string }): never {
   throw new Error(`library ${what} failed: ${error.code ?? error.message ?? "error"}`);
@@ -27,12 +35,21 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
 
   return {
     async list() {
-      const { data, error } = await user
-        .from("library_photos")
-        .select(LIST_COLUMNS)
-        .order("created_at", { ascending: false });
-      if (error) fail("read", error);
-      return data.map(
+      // The Data API caps one answer (`max_rows`, 1,000 by default, maybe
+      // less), so read page after page until one comes back empty.
+      const rows = [];
+      for (;;) {
+        const { data, error } = await user
+          .from("library_photos")
+          .select(LIST_COLUMNS)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(rows.length, rows.length + LIST_PAGE - 1);
+        if (error) fail("read", error);
+        if (data.length === 0) break;
+        rows.push(...data);
+      }
+      return rows.map(
         (row): LibraryRow => ({
           id: row.id,
           mime: row.mime,
@@ -45,16 +62,24 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
     },
 
     async keysOf(ids) {
-      const { data, error } = await service.from("library_photos").select("id, storage_key").in("id", ids);
-      if (error) fail("key read", error);
-      return new Map(data.map((row) => [row.id, row.storage_key]));
+      const keys = new Map<string, string>();
+      // In batches: every id goes in the request's URL.
+      for (const batch of batches(ids)) {
+        const { data, error } = await service.from("library_photos").select("id, storage_key").in("id", batch);
+        if (error) fail("key read", error);
+        for (const row of data) keys.set(row.id, row.storage_key);
+      }
+      return keys;
     },
 
     async sign(keys, seconds) {
-      if (keys.length === 0) return [];
-      const { data, error } = await files().createSignedUrls(keys, seconds);
-      if (error) fail("sign", error);
-      return keys.map((key) => data.find((item) => item.path === key)?.signedUrl ?? null);
+      const urls = new Map<string, string>();
+      for (const batch of batches(keys)) {
+        const { data, error } = await files().createSignedUrls(batch, seconds);
+        if (error) fail("sign", error);
+        for (const item of data) if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+      }
+      return keys.map((key) => urls.get(key) ?? null);
     },
 
     async isRecorded(key) {
@@ -100,6 +125,14 @@ export function createLibraryStore(user: Client, service: Client): LibraryStore 
       return data.length > 0;
     },
 
+    async removeLibrary(keys) {
+      const { error } = await files().remove(keys);
+      if (error) fail("remove", error);
+    },
+    async removePublic(key) {
+      const { error } = await service.storage.from(MEDIA).remove([key]);
+      if (error) fail("public remove", error);
+    },
     async putPublic(key, bytes, mime) {
       // No upsert: a new key every time, so a used photo never replaces another.
       const { error } = await service.storage.from(MEDIA).upload(key, bytes, { contentType: mime });

@@ -24,6 +24,8 @@ export const FILE_NAME_MAX_LENGTH = 255;
 /** The same sizes as the dashboard's upload (lib/admin/library/store.ts). */
 export const MAX_EDGE = 2560;
 export const THUMB_MAX_EDGE = 480;
+/** Rows per read of the existing library. */
+const READ_PAGE = 500;
 
 const EXTENSIONS: Record<string, "image/jpeg" | "image/png"> = {
   ".jpg": "image/jpeg",
@@ -64,14 +66,15 @@ export function albumOf(relativePath: string): string | null {
 
 /**
  * Sorts the files under the root into photos to import and files to skip.
- * `relativePaths` use the platform separator. Hidden files are left out.
+ * `relativePaths` use the platform separator. Hidden files, and everything
+ * in a hidden folder (`.trash/a.jpg`), are left out.
  */
 export function planImport(relativePaths: readonly string[]): { planned: Planned[]; skipped: Skipped[] } {
   const planned: Planned[] = [];
   const skipped: Skipped[] = [];
   for (const path of [...relativePaths].toSorted()) {
     const name = basename(path);
-    if (name.startsWith(".")) continue;
+    if (path.split(sep).some((part) => part.startsWith("."))) continue;
     const mime = EXTENSIONS[extname(name).toLowerCase()];
     if (!mime) {
       skipped.push({ path, reason: "not a JPG or PNG" });
@@ -122,9 +125,20 @@ async function main() {
   const client = createClient(readEnv("NEXT_PUBLIC_SUPABASE_URL"), readEnv("SUPABASE_SECRET_KEY"), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: existing, error: readError } = await client.from("library_photos").select("file_name, album");
-  if (readError) throw new Error(`Couldn't read the library: ${readError.message}`);
-  const known = new Set(existing.map((row) => identity(row.file_name, row.album)));
+  const known = new Set<string>();
+  // The Data API caps one answer (`max_rows`), so read page after page,
+  // in a stable order, until one comes back empty.
+  for (let from = 0; ; ) {
+    const { data, error } = await client
+      .from("library_photos")
+      .select("file_name, album")
+      .order("id")
+      .range(from, from + READ_PAGE - 1);
+    if (error) throw new Error(`Couldn't read the library: ${error.message}`);
+    if (data.length === 0) break;
+    for (const row of data) known.add(identity(row.file_name, row.album));
+    from += data.length;
+  }
 
   let added = 0;
   let failed = 0;
@@ -136,6 +150,8 @@ async function main() {
       continue;
     }
     if (!options.apply) {
+      // The same name twice in one album: the apply run adds the first only.
+      known.add(identity(file.fileName, file.album));
       would += 1;
       console.log(`would ${label}`);
       continue;
@@ -160,8 +176,11 @@ async function main() {
             album: file.album,
           });
       if (row.error) {
-        await files.remove([key, thumbKey]);
-        throw new Error(row.error.message);
+        const cleanup = await files.remove([key, thumbKey]);
+        const note = cleanup.error
+          ? `; removing ${key} and ${thumbKey} failed too (${cleanup.error.message}), remove them by hand`
+          : "";
+        throw new Error(`${row.error.message}${note}`);
       }
       known.add(identity(file.fileName, file.album));
       added += 1;

@@ -2,10 +2,10 @@
 
 import type { AdminLibraryPhoto } from "@repo/shared";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Dialog } from "@/components/feedback/dialog";
 import { Button } from "@/components/ui";
-import { copyPhotoForUse, fetchLibrary, filterByAlbum } from "./api";
+import { copyPhotoForUse, filterByAlbum, shownAlbum, useLibraryPhotos } from "./api";
 import { AlbumFilter, PhotoGrid } from "./photo-grid";
 
 /**
@@ -13,12 +13,19 @@ import { AlbumFilter, PhotoGrid } from "./photo-grid";
  * copies it to public media without its metadata, and hands the new key to
  * the field. The route checks `content.manage` again.
  */
-export function LibraryPicker({ onPicked }: { onPicked: (key: string) => void }) {
+export function LibraryPicker({
+  onPicked,
+  disabled = false,
+}: {
+  onPicked: (key: string) => void;
+  /** True while the field's own upload runs. The open dialog is modal, so the reverse can't happen. */
+  disabled?: boolean;
+}) {
   const t = useTranslations("DashboardLibrary.picker");
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="secondary" size="sm" disabled={disabled} onClick={() => setOpen(true)}>
         {t("open")}
       </Button>
       {open && (
@@ -34,8 +41,6 @@ export function LibraryPicker({ onPicked }: { onPicked: (key: string) => void })
   );
 }
 
-type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; photos: AdminLibraryPhoto[] };
-
 /** Mounted only while open, so each opening starts fresh. */
 function PickerDialog({
   onClose,
@@ -45,20 +50,10 @@ function PickerDialog({
   onPicked: (key: string) => void;
 }) {
   const t = useTranslations("DashboardLibrary");
-  const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [album, setAlbum] = useState("");
+  const { load } = useLibraryPhotos();
+  const [chosenAlbum, setAlbum] = useState("");
   const [using, setUsing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    void fetchLibrary().then((photos) => {
-      if (live) setLoad(photos ? { state: "ready", photos } : { state: "failed" });
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
 
   async function use(photo: AdminLibraryPhoto) {
     setUsing(photo.id);
@@ -73,6 +68,7 @@ function PickerDialog({
   }
 
   const photos = load.state === "ready" ? load.photos : [];
+  const album = shownAlbum(photos, chosenAlbum);
 
   return (
     <Dialog

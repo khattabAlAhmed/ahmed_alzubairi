@@ -2,21 +2,20 @@
 
 import type { AdminLibraryPhoto } from "@repo/shared";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Button, Card, FileInput, TextField } from "@/components/ui";
 import { ConfirmTwice } from "@/components/workspace";
 import {
   deletePhoto,
-  fetchLibrary,
   filterByAlbum,
   LIBRARY_ACCEPT,
   libraryFileProblem,
   movePhoto,
+  shownAlbum,
   uploadToLibrary,
+  useLibraryPhotos,
 } from "./api";
 import { AlbumFilter, PhotoGrid } from "./photo-grid";
-
-type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; photos: AdminLibraryPhoto[] };
 
 /**
  * «مكتبة الصور» (§6.27): add photos into an album, browse by album, move a
@@ -24,25 +23,11 @@ type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; photo
  */
 export function LibraryManager({ canDelete }: { canDelete: boolean }) {
   const t = useTranslations("DashboardLibrary");
-  const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [album, setAlbum] = useState("");
-
-  const reload = useCallback(async () => {
-    const photos = await fetchLibrary();
-    setLoad(photos ? { state: "ready", photos } : { state: "failed" });
-  }, []);
-
-  useEffect(() => {
-    let live = true;
-    void fetchLibrary().then((photos) => {
-      if (live) setLoad(photos ? { state: "ready", photos } : { state: "failed" });
-    });
-    return () => {
-      live = false;
-    };
-  }, []);
+  const { load, reload } = useLibraryPhotos();
+  const [chosenAlbum, setAlbum] = useState("");
 
   const photos = load.state === "ready" ? load.photos : [];
+  const album = shownAlbum(photos, chosenAlbum);
   const shown = filterByAlbum(photos, album);
 
   return (

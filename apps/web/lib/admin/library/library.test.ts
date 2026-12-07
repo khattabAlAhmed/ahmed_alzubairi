@@ -53,6 +53,8 @@ function memoryStore(rows: Row[] = []) {
       return true;
     },
     putPublic: async (key, bytes, mime) => void media.set(key, { bytes, mime }),
+    removeLibrary: async (keys) => keys.forEach((key) => library.delete(key)),
+    removePublic: async (key) => void media.delete(key),
   };
   return { store, library, media, inserted };
 }
@@ -171,12 +173,46 @@ describe("createLibraryPhoto", () => {
     expect(result.status).toBe(404);
   });
 
-  it("refuses bytes that aren't an image, and records nothing", async () => {
+  it("refuses bytes that aren't an image, records nothing, and removes the upload", async () => {
     const memory = memoryStore();
     const broken: LibraryImages = { ...fakeImages, thumbnail: async () => Promise.reject(new Error("bad")) };
     const result = await createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store, broken).deps);
     expect(result.status).toBe(415);
     expect(memory.inserted).toEqual([]);
+    expect(memory.library.size).toBe(0);
+  });
+
+  it("removes the photo and its thumbnail when the row can't be written", async () => {
+    const memory = memoryStore();
+    memory.store.insert = async () => Promise.reject(new Error("insert failed"));
+    await expect(createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store).deps)).rejects.toThrow(
+      "insert failed",
+    );
+    expect(memory.library.size).toBe(0);
+  });
+
+  it("leaves the files alone when another request recorded the same key meanwhile", async () => {
+    const rows: Row[] = [];
+    const memory = memoryStore(rows);
+    memory.store.insert = async () => {
+      rows.push(row());
+      throw new Error("duplicate key");
+    };
+    await expect(createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store).deps)).rejects.toThrow();
+    expect(memory.library.has(KEY)).toBe(true);
+    expect(memory.library.has("thumbs/3f8a7c1e-2b4d-4e6f-8a9b-0c1d2e3f4a5b.jpg")).toBe(true);
+  });
+
+  it("still reports the first error when the cleanup fails too", async () => {
+    const memory = memoryStore();
+    memory.store.insert = async () => Promise.reject(new Error("insert failed"));
+    memory.store.removeLibrary = async () => Promise.reject(new Error("remove failed"));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(createLibraryPhoto({ key: KEY, fileName: "a.jpg" }, deps(memory.store).deps)).rejects.toThrow(
+      "insert failed",
+    );
+    expect(String(logged.mock.calls[0]?.[0])).toContain(KEY);
+    logged.mockRestore();
   });
 });
 
@@ -216,6 +252,13 @@ describe("copyLibraryPhotoToPublic", () => {
     memory.library.set(pngKey, BYTES);
     const result = await copyLibraryPhotoToPublic(ID, deps(memory.store).deps);
     expect(result.body).toEqual({ key: `${NEW_UUID}.png` });
+  });
+
+  it("takes the public copy down when the audit entry can't be written", async () => {
+    const memory = memoryStore([row()]);
+    const d = { ...deps(memory.store).deps, audit: async () => Promise.reject(new Error("audit failed")) };
+    await expect(copyLibraryPhotoToPublic(ID, d)).rejects.toThrow("audit failed");
+    expect(memory.media.size).toBe(0);
   });
 
   it.each([["not-a-uuid"], ["223e4567-e89b-42d3-a456-426614174000"]])("answers 404 for %s", async (id) => {

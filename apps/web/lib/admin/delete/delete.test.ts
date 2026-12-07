@@ -309,6 +309,24 @@ describe("the route", () => {
     expect(w.removed).toEqual([{ bucket: "attachments", key: "k" }]);
   });
 
+  it.each([
+    ["data.delete alone", [PERMISSIONS.DATA_DELETE], 403],
+    ["content.manage alone", [PERMISSIONS.CONTENT_MANAGE], 403],
+    ["both", [PERMISSIONS.DATA_DELETE, PERMISSIONS.CONTENT_MANAGE], 200],
+  ] as const)("a library photo needs content.manage too: %s is %d", async (_, granted, status) => {
+    const { w, routeDeps } = deps(ADMIN, [...granted]);
+    add(w, "library_photos", ID, [{ bucket: "library", key: "k.jpg" }]);
+    const libraryRequest = new Request(`http://localhost/api/admin/library_photos/${ID}`, {
+      method: "DELETE",
+      headers: { referer: "http://localhost/en/dashboard" },
+      body: JSON.stringify({ confirm: ID }),
+    });
+    const response = await handleDeleteRequest(libraryRequest, "library_photos", ID, routeDeps);
+    expect(response.status).toBe(status);
+    expect(w.rows.get("library_photos")!.has(ID)).toBe(status !== 200);
+    if (status !== 200) expect(routeDeps.createStore).not.toHaveBeenCalled();
+  });
+
   it("answers 500 without details when the store throws", async () => {
     const { w, routeDeps } = deps(ADMIN, [PERMISSIONS.DATA_DELETE]);
     (w.store.exists as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("db down"));

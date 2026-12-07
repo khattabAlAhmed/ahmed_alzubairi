@@ -53,7 +53,7 @@
   "picker": {
     "open": "Choose from library",
     "title": "Choose a photo",
-    "intro": "The photo is copied to the public site, without its location or camera data, when you save this item.",
+    "intro": "Choosing a photo copies it to the site's public files right away, as a new file without its location or camera data. It shows on the site once this item is saved and published.",
     "choose": "Use",
     "cancel": "Cancel",
     "using": "Copying the photo…",

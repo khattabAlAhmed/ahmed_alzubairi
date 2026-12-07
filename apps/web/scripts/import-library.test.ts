@@ -53,6 +53,8 @@ describe("planImport", () => {
       "clip.mp4",
       "scan.pdf",
       join("Aden", ".DS_Store"),
+      join(".trash", "old.jpg"),
+      join("Aden", ".cache", "c.jpg"),
     ]);
     expect(planned).toEqual([
       { path: join("Aden", "a.png"), fileName: "a.png", album: "Aden", mime: "image/png" },
