@@ -25,7 +25,7 @@ describe("buildSitemap", () => {
         expect(entry(`/${locale}${path}`)?.alternates?.languages).toEqual({
           ar: url(`/ar${path}`),
           en: url(`/en${path}`),
-          "x-default": url(`/ar${path}`),
+          "x-default": url(`/en${path}`),
         });
       }
     }
@@ -47,7 +47,7 @@ describe("buildSitemap", () => {
         languages: {
           ar: url("/ar/services/both"),
           en: url("/en/services/both"),
-          "x-default": url("/ar/services/both"),
+          "x-default": url("/en/services/both"),
         },
       },
     });

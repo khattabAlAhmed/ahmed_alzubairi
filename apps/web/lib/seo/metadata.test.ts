@@ -46,12 +46,12 @@ describe("pageMetadata", () => {
     });
   });
 
-  it("lists hreflang only for the languages given, x-default → Arabic when both exist", () => {
+  it("lists hreflang only for the languages given, x-default → English when both exist", () => {
     const both = pageMetadata({ locale: "en", path: "/about", title: "About", languages: ["ar", "en"] });
     expect(both.alternates?.languages).toEqual({
       ar: "https://site.example/ar/about",
       en: "https://site.example/en/about",
-      "x-default": "https://site.example/ar/about",
+      "x-default": "https://site.example/en/about",
     });
     expect(both.openGraph).toMatchObject({ alternateLocale: ["ar_SA"] });
     expect(both.title).toEqual({ absolute: `About | ${SITE_NAME}` });
@@ -114,7 +114,7 @@ describe("pageMetadata", () => {
       languages: {
         ar: "https://site.example/ar/blog/arabic-slug",
         en: "https://site.example/en/blog/english-slug",
-        "x-default": "https://site.example/ar/blog/arabic-slug",
+        "x-default": "https://site.example/en/blog/english-slug",
       },
     });
     expect(both.openGraph).toMatchObject({ type: "article", publishedTime: "2026-01-01T00:00:00Z" });

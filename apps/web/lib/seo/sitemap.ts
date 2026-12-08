@@ -2,6 +2,7 @@ import { LOCALES, type Locale } from "@repo/shared";
 import type { MetadataRoute } from "next";
 import { localizedUrl } from "./metadata";
 import { STATIC_PAGES } from "./paths";
+import { routing } from "@/i18n/routing";
 
 /** The DB-backed static pages: listed only in the languages they're published in. */
 const CONTENT_PAGES = ["about", "privacy", "terms"] as const;
@@ -25,7 +26,7 @@ function entries(
   const locales = LOCALES.filter((locale) => paths[locale] !== undefined);
   const urls = Object.fromEntries(locales.map((locale) => [locale, localizedUrl(locale, paths[locale]!)]));
   const languages =
-    locales.length > 1 ? { ...urls, "x-default": urls["ar"] ?? urls[locales[0]!] } : undefined;
+    locales.length > 1 ? { ...urls, "x-default": urls[routing.defaultLocale] ?? urls[locales[0]!] } : undefined;
   return locales.map((locale) => ({
     url: urls[locale]!,
     ...(lastModified ? { lastModified } : {}),

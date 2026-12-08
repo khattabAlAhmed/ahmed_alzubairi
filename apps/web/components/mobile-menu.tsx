@@ -4,6 +4,7 @@ import { siteName, type Locale } from "@repo/shared";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { cx, FOCUS_RING } from "./ui/cx";
+import { ConsultationButton } from "./consultation-button";
 import { CloseIcon, MenuIcon } from "./icons";
 import { LanguageSwitch } from "./language-switch";
 import { MENU_NAV, OPTIONAL_SECTIONS, shownLinks, type OptionalSection } from "./nav-items";
@@ -140,8 +141,8 @@ export function MobileMenu({
 }
 
 /**
- * What the menu holds, from his name and the close button down to the
- * sign-in link. The design-system page shows it in place, open.
+ * What the menu holds, from his name and the close button down to «اطلب
+ * استشارة». The design-system page shows it in place, open.
  */
 export function MenuPanel({
   closeRef,
@@ -197,6 +198,9 @@ export function MenuPanel({
         <ThemeSwitch withText />
       </div>
       {extra && <div className="shrink-0 border-b border-line px-2 py-1">{extra}</div>}
+      <div className="shrink-0 p-4">
+        <ConsultationButton block />
+      </div>
     </>
   );
 }

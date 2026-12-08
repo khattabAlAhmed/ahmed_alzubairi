@@ -106,13 +106,13 @@ describe.each(routes)("%s detail page", (section, route) => {
       return route.generateMetadata(params(locale));
     };
 
-    it("lists both languages and x-default → Arabic when the item has both", async () => {
+    it("lists both languages and x-default → English when the item has both", async () => {
       expect((await meta("en")).alternates).toEqual({
         canonical: `https://site.example/en/${section}/x`,
         languages: {
           ar: `https://site.example/ar/${section}/x`,
           en: `https://site.example/en/${section}/x`,
-          "x-default": `https://site.example/ar/${section}/x`,
+          "x-default": `https://site.example/en/${section}/x`,
         },
       });
     });

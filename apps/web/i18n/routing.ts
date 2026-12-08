@@ -3,8 +3,8 @@ import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
   locales: LOCALES,
-  defaultLocale: "ar",
-  // `/` always goes to Arabic, whatever the browser asks for.
+  defaultLocale: "en",
+  // `/` always goes to English, whatever the browser asks for.
   localeDetection: false,
   // No cookie: public pages stay cacheable, and the URL alone sets the language.
   localeCookie: false,

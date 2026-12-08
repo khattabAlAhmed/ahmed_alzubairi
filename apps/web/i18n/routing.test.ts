@@ -14,12 +14,12 @@ function keyPaths(value: object, prefix = ""): string[] {
 }
 
 describe("routing", () => {
-  it("serves Arabic and English, with Arabic as the default", () => {
+  it("serves Arabic and English, with English as the default", () => {
     expect(routing.locales).toEqual(["ar", "en"]);
-    expect(routing.defaultLocale).toBe("ar");
+    expect(routing.defaultLocale).toBe("en");
   });
 
-  it("ignores the browser language, so / always goes to /ar", () => {
+  it("ignores the browser language, so / always goes to /en", () => {
     expect(routing.localeDetection).toBe(false);
   });
 

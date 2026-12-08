@@ -15,6 +15,7 @@ vi.mock("./nav-link", () => ({
 }));
 vi.mock("./language-switch", () => ({ LanguageSwitch: () => <button type="button">language</button> }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => <button type="button">theme</button> }));
+vi.mock("./consultation-button", () => ({ ConsultationButton: () => <button type="button">consult</button> }));
 
 // jsdom has no matchMedia: a stub whose width the tests can change.
 const media = vi.hoisted(() => ({ matches: false, listeners: new Set<() => void>() }));
@@ -58,9 +59,9 @@ describe("MobileMenu", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     const links = within(within(dialog).getByRole("navigation")).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(MENU_NAV.map((item) => item.href));
-    // Language and theme sit under the index; no request button (Ahmed's review).
+    // Language, theme and the request button sit under the index.
     expect(within(dialog).getByRole("button", { name: "theme" })).toBeTruthy();
-    expect(within(dialog).queryByRole("button", { name: "consult" })).toBeNull();
+    expect(within(dialog).getByRole("button", { name: "consult" })).toBeTruthy();
   });
 
   it("puts focus on the close button when it opens", () => {
@@ -115,7 +116,7 @@ describe("MobileMenu", () => {
     open();
     const dialog = screen.getByRole("dialog");
     const close = screen.getByRole("button", { name: "closeMenu" });
-    const last = within(dialog).getByRole("button", { name: "theme" });
+    const last = within(dialog).getByRole("button", { name: "consult" });
 
     last.focus();
     fireEvent.keyDown(document, { key: "Tab" });

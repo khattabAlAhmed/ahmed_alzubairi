@@ -62,7 +62,7 @@ export function switchTarget(
 }
 
 const SWITCH = cx(
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2.5 text-ink no-underline transition-state hover:bg-surface-hover",
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-1.5 text-ink sm:px-2.5 no-underline transition-state hover:bg-surface-hover",
   FOCUS_RING,
 );
 

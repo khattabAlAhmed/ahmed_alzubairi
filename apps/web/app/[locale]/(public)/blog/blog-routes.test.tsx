@@ -100,7 +100,7 @@ describe("/blog/[slug]", () => {
     expect(mocks.article).not.toHaveBeenCalled();
   });
 
-  it("links a post's two languages by their own slugs, with x-default → Arabic", async () => {
+  it("links a post's two languages by their own slugs, with x-default → English", async () => {
     mocks.getPost.mockResolvedValue(post());
     vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://site.example");
     const meta = await article.generateMetadata(params("en"));
@@ -111,7 +111,7 @@ describe("/blog/[slug]", () => {
       languages: {
         ar: "https://site.example/ar/blog/%D9%85%D9%82%D8%A7%D9%84",
         en: "https://site.example/en/blog/first-post",
-        "x-default": "https://site.example/ar/blog/%D9%85%D9%82%D8%A7%D9%84",
+        "x-default": "https://site.example/en/blog/first-post",
       },
     });
     expect(meta.openGraph).toMatchObject({
