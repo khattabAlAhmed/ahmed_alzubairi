@@ -92,15 +92,15 @@ afterEach(() => {
 const rewrittenTo = (response: Response) => response.headers.get("x-middleware-rewrite");
 
 describe("language routing", () => {
-  it("redirects / to /ar, whatever the browser asks for", async () => {
-    const response = await request("/", { "accept-language": "en-US" });
+  it("redirects / to /en, whatever the browser asks for", async () => {
+    const response = await request("/", { "accept-language": "ar-YE" });
     expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/ar`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/en`);
   });
 
-  it("sends a path with no language to the Arabic one", async () => {
+  it("sends a path with no language to the English one", async () => {
     const response = await request("/about");
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/ar/about`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/en/about`);
   });
 
   it.each(["/ar", "/en", "/en/about"])("serves %s as it is", async (path) => {

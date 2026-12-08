@@ -153,6 +153,16 @@ describe("UntranslatedSwitch note position", () => {
     expect(note().className).toMatch(/\bstart-0\b/);
     expect(note().className).not.toMatch(/\bend-0\b/);
   });
+
+  it("anchors the header's note to the bar on phones, so it stays on the screen", () => {
+    const { unmount } = render(<UntranslatedSwitch href="/services" initiallyOpen />);
+    expect(note().className).toContain("max-md:end-page-margin");
+    expect(note().parentElement?.className).toContain("max-md:static");
+    unmount();
+    // The menu's note stays under its own switch.
+    render(<UntranslatedSwitch href="/services" long initiallyOpen />);
+    expect(note().parentElement?.className).toBe("relative");
+  });
 });
 
 describe("UntranslatedSwitch Escape", () => {

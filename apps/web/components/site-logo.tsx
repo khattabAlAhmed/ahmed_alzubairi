@@ -37,11 +37,11 @@ export function SiteLogo({ fields = false, className }: { fields?: boolean; clas
   return (
     <Link
       href="/"
-      className={cx("flex min-w-0 items-center gap-2.5 py-3.5 text-ink no-underline", FOCUS_RING, className)}
+      className={cx("flex min-w-0 items-center gap-2 py-3.5 sm:gap-2.5 text-ink no-underline", FOCUS_RING, className)}
     >
-      <LogoMark className="h-[22px] w-[37px] md:h-[26px] md:w-[44px]" />
+      <LogoMark className="h-[20px] w-[34px] sm:h-[22px] sm:w-[37px] md:h-[26px] md:w-[44px]" />
       <span className="flex min-w-0 flex-col justify-center">
-        <span className="text-[17px] leading-[1.4] font-semibold md:text-[19px]">{siteName(locale)}</span>
+        <span className="text-[15px] leading-[1.4] font-semibold sm:text-[17px] md:text-[19px]">{siteName(locale)}</span>
         {fields && <span className="hidden text-xs leading-[1.4] text-ink-2 lg:block">{t("fields")}</span>}
       </span>
     </Link>

@@ -50,7 +50,7 @@ export function LanguageAndThemeSample() {
       </div>
       {/* Tall enough for the open note under the switch. The switch sits at
           the end, as in the header, so the note opens back across its column. */}
-      <div className="flex min-h-56 flex-col items-start gap-2">
+      <div className="relative flex min-h-56 flex-col items-start gap-2">
         <DsCode>{t("untranslated")}</DsCode>
         <div className="self-end">
           <UntranslatedSwitch href="/blog" initiallyOpen />

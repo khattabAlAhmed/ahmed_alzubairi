@@ -52,7 +52,7 @@ The whole product in one flow. When this works end to end, the product is done.
 | Layer | Tool | Notes |
 | --- | --- | --- |
 | App | Next.js (App Router) + TypeScript + Tailwind | Public site, account and dashboard under `/[locale]/*`, API routes under `/api/*` |
-| Languages | `next-intl` | `/ar` (default, RTL) and `/en` (LTR). UI strings in `apps/web/messages/{ar,en}.json`. |
+| Languages | `next-intl` | `/ar` (RTL) and `/en` (LTR, the default: a path without a language, `/` included, goes to `/en`). UI strings in `apps/web/messages/{ar,en}.json`. |
 | Theme | `next-themes` | Follows the device by default and saves the visitor's choice |
 | Database | Supabase Postgres | Two projects: dev (shared by developers and Vercel previews) and production. The app talks to it only through `supabase-js` and the Data API (§7). |
 | Data access | `supabase-js`, Postgres functions (`rpc()`) | User client (the user's Clerk token, RLS applies) and a server-only service client (secret key). Rules that must hold under concurrency run inside Postgres functions. |
@@ -134,7 +134,7 @@ Priority marks from the PRD: 🔴 required for launch, 🟡 important, 🟢 extr
 
 | Item | Detail |
 | --- | --- |
-| Always present | A quiet «تواصل» link to the contact page, language switch, dark/light switch. No floating contact button and no request button in the header (Ahmed's review, 2026-12-06). |
+| Always present | A quiet «تواصل» link to the contact page, language switch, dark/light switch. No floating contact button and no request button in the header (Ahmed's review, 2026-12-06). On phones the header keeps his name, the language switch, «تواصل» and the menu button; «اطلب استشارة» sits at the bottom of the menu. |
 | Navigation | Five links: عن أحمد, المجالات, المشاريع, الوثائق, تواصل. A link to an optional section (documents, blog, training, resources, media, clients, FAQ) shows only once that section has published content, in the header, the menu and the footer. |
 | Voice | The site speaks of Ahmed in the third person. Only the signed letter and the hero phrase are in his voice. |
 | Numbers | Western digits (0–9) in both languages, prose included (Ahmed's review, 2026-12-06). |
@@ -492,7 +492,7 @@ Statistics page, read from our own database and PostHog:
 
 ### 6.24 SEO 🟡
 
-Titles and descriptions per page and per language, `hreflang` only for languages the page really has, `sitemap.xml`, `robots.txt`, Open Graph images. Drafts, previews, account and dashboard are `noindex`.
+Titles and descriptions per page and per language, `hreflang` only for languages the page really has (`x-default` → English when both exist), `sitemap.xml`, `robots.txt`, Open Graph images. Drafts, previews, account and dashboard are `noindex`.
 
 ### 6.25 Legal pages 🔴
 

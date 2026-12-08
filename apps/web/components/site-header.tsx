@@ -35,7 +35,8 @@ async function FilledHeaderBar({ className }: { className?: string }) {
  * contact link on the end side. No request button and no floating contact
  * tab (Ahmed's review, 2026-12-06): the site introduces him first. It stays
  * at the top while the page scrolls, opened by the 2px rule. Below 1280 px it
- * keeps his name, the contact link and the menu.
+ * keeps his name, the language, the contact link and the menu; below 768 px
+ * the theme and sign-in move into the menu, with «اطلب استشارة».
  */
 /** The header stays at the top while the page scrolls. */
 export const HEADER_STICKY = "sticky top-0 z-40";
@@ -68,8 +69,8 @@ export function HeaderBar({
 
   return (
     <header className={cx("border-t-2 border-b border-t-rule border-b-line bg-bg text-ink", className)}>
-      <div className={cx(CONTAINER, "flex min-h-14 items-stretch justify-between gap-6")}>
-        {/* From 640 px the name never wraps (the line of fields under it may). */}
+      <div className={cx(CONTAINER, "relative flex min-h-14 items-stretch justify-between gap-2 sm:gap-6")}>
+        {/* The name fits on one line from 375 px and never wraps from 640 px (the line of fields under it may). */}
         <SiteLogo fields className="sm:[&>span>span:first-child]:whitespace-nowrap" />
         <nav aria-label={t("mainLabel")} className="hidden min-[80rem]:flex">
           <ul className="flex">
@@ -90,9 +91,10 @@ export function HeaderBar({
             ))}
           </ul>
         </nav>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center sm:gap-1">
+          {/* The language is one tap away at every width; the theme and sign-in move into the menu on phones. */}
+          <LanguageSwitch />
           <div className="hidden items-center gap-1 md:flex">
-            <LanguageSwitch />
             <ThemeSwitch />
             <AuthLink signedInAs={signedInAs} />
           </div>
@@ -100,7 +102,7 @@ export function HeaderBar({
           <NavLink
             href={CONTACT_NAV.href}
             className={cx(
-              "inline-flex min-h-11 items-center px-3 text-[15px] whitespace-nowrap text-ink underline decoration-line underline-offset-5 transition-state hover:decoration-ink",
+              "inline-flex min-h-11 items-center px-1.5 text-[15px] sm:px-3 whitespace-nowrap text-ink underline decoration-line underline-offset-5 transition-state hover:decoration-ink",
               "aria-[current=page]:decoration-accent",
               FOCUS_RING,
             )}

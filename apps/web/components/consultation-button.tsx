@@ -18,6 +18,7 @@ export function ConsultationButton({
   size = "sm",
   variant = "primary",
   block = false,
+  onClick,
   className,
 }: {
   size?: ButtonSize;
@@ -25,6 +26,8 @@ export function ConsultationButton({
   variant?: ButtonVariant;
   /** Full width, as at the bottom of the phone menu. */
   block?: boolean;
+  /** Runs when the link is chosen, as when the phone menu closes behind it. */
+  onClick?: () => void;
   className?: string;
 }) {
   const t = useTranslations("Nav");
@@ -43,6 +46,7 @@ export function ConsultationButton({
   return (
     <Link
       href={href}
+      onClick={onClick}
       onPointerEnter={requestClerk}
       onFocus={requestClerk}
       className={buttonClasses({ variant, size, className: cx("no-underline", block && "flex w-full", className) })}

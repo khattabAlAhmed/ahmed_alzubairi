@@ -62,7 +62,7 @@ export function switchTarget(
 }
 
 const SWITCH = cx(
-  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2.5 text-ink no-underline transition-state hover:bg-surface-hover",
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-1.5 text-ink sm:px-2.5 no-underline transition-state hover:bg-surface-hover",
   FOCUS_RING,
 );
 
@@ -111,8 +111,10 @@ export function UntranslatedSwitch({
     // the note or on its switch. It's marked handled (preventDefault), so the
     // phone menu around it ignores it and stays open; React listens on the
     // document too, so stopping propagation alone can't keep it from the menu.
+    // On phones the header's switch sits mid-bar, so the note anchors to the
+    // bar (its positioned row) instead and stays on the screen.
     <div
-      className="relative"
+      className={long ? "relative" : "relative max-md:static"}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
         event.preventDefault();
@@ -146,7 +148,8 @@ export function UntranslatedSwitch({
           "absolute top-full z-50 mt-1 w-[300px] max-w-[calc(100vw-2rem)] border-t-2 border-rule bg-bg shadow-overlay",
           // The header's switch sits at the end of the bar; the menu's is its
           // row's first cell. Either way the note opens back across the screen.
-          long ? "start-0" : "end-0",
+          // On phones the header's note lines up with the page margin.
+          long ? "start-0" : "end-0 max-md:end-page-margin",
         )}
       >
         {/* The note is in the other language. Its direction sits on this inner

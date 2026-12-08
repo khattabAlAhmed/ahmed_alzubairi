@@ -1,6 +1,7 @@
 import { SITE_NAME, type Locale } from "@repo/shared";
 import type { Metadata } from "next";
 import { siteUrl } from "./site-url";
+import { routing } from "@/i18n/routing";
 
 /** Open Graph locale codes for each site language. */
 export const OG_LOCALES = { ar: "ar_SA", en: "en_US" } as const satisfies Record<Locale, string>;
@@ -59,7 +60,7 @@ export type PageMetadataInput = {
 
 /**
  * A page's metadata (§6.24): absolute canonical, `hreflang` only for the
- * languages the page has (`x-default` → Arabic only when both exist), Open
+ * languages the page has (`x-default` → English, the default language, only when both exist), Open
  * Graph and a large Twitter card. `noindex` keeps drafts and private pages out.
  */
 export function pageMetadata({
@@ -89,7 +90,7 @@ export function pageMetadata({
       const languagePath = pathIn(language);
       if (languagePath !== undefined) hreflang[language] = localizedUrl(language, languagePath);
     }
-    if (hreflang["ar"] && hreflang["en"]) hreflang["x-default"] = hreflang["ar"];
+    if (hreflang["ar"] && hreflang["en"]) hreflang["x-default"] = hreflang[routing.defaultLocale];
   }
 
   const images = [image ?? defaultOgImage(locale)];

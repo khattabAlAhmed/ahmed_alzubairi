@@ -13,7 +13,8 @@ vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key, getLocale: async () => "en" }));
 vi.mock("@/lib/content", () => ({ getFilledSections: async () => [] }));
 vi.mock("./auth-link", () => ({ AuthLink: () => null }));
-vi.mock("./language-switch", () => ({ LanguageSwitch: () => null }));
+vi.mock("./language-switch", () => ({ LanguageSwitch: () => <button type="button">language</button> }));
+vi.mock("./consultation-button", () => ({ ConsultationButton: () => <button type="button">consult</button> }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => null }));
 vi.mock("./site-logo", () => ({
   SiteLogo: ({ className }: { className?: string }) => (
@@ -65,7 +66,14 @@ describe("SiteHeader", () => {
     expect(hrefs(menu)).toEqual(MENU_NAV.map((item) => item.href));
   });
 
-  it("always shows a quiet contact link, even on phones, and no request button", () => {
+  it("shows the language switch at every width, even on phones", () => {
+    render(<SiteHeader />);
+    const header = screen.getByRole("banner");
+    const [language] = within(header).getAllByRole("button", { name: "language" });
+    expect(language?.closest(".hidden")).toBeNull();
+  });
+
+  it("always shows a quiet contact link, even on phones, and keeps the request button in the menu", () => {
     render(<SiteHeader />);
     const header = screen.getByRole("banner");
     const contact = within(header).getAllByRole("link", { name: "contact" })[0];
