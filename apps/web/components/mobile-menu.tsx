@@ -199,7 +199,8 @@ export function MenuPanel({
       </div>
       {extra && <div className="shrink-0 border-b border-line px-2 py-1">{extra}</div>}
       <div className="shrink-0 p-4">
-        <ConsultationButton block />
+        {/* Closes the menu like the links above: on a page that keeps the header (sign-up → sign-in) it would stay open. */}
+        <ConsultationButton block onClick={() => onClose(false)} />
       </div>
     </>
   );

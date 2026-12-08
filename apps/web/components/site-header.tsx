@@ -69,7 +69,7 @@ export function HeaderBar({
 
   return (
     <header className={cx("border-t-2 border-b border-t-rule border-b-line bg-bg text-ink", className)}>
-      <div className={cx(CONTAINER, "flex min-h-14 items-stretch justify-between gap-2 sm:gap-6")}>
+      <div className={cx(CONTAINER, "relative flex min-h-14 items-stretch justify-between gap-2 sm:gap-6")}>
         {/* The name fits on one line from 375 px and never wraps from 640 px (the line of fields under it may). */}
         <SiteLogo fields className="sm:[&>span>span:first-child]:whitespace-nowrap" />
         <nav aria-label={t("mainLabel")} className="hidden min-[80rem]:flex">

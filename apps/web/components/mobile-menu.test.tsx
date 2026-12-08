@@ -15,7 +15,13 @@ vi.mock("./nav-link", () => ({
 }));
 vi.mock("./language-switch", () => ({ LanguageSwitch: () => <button type="button">language</button> }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => <button type="button">theme</button> }));
-vi.mock("./consultation-button", () => ({ ConsultationButton: () => <button type="button">consult</button> }));
+vi.mock("./consultation-button", () => ({
+  ConsultationButton: ({ onClick }: { onClick?: () => void }) => (
+    <button type="button" onClick={onClick}>
+      consult
+    </button>
+  ),
+}));
 
 // jsdom has no matchMedia: a stub whose width the tests can change.
 const media = vi.hoisted(() => ({ matches: false, listeners: new Set<() => void>() }));
@@ -102,6 +108,15 @@ describe("MobileMenu", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe("");
     expect(media.listeners.size).toBe(0);
+  });
+
+  it("closes when the request button is chosen, even where the header stays mounted", () => {
+    render(<MobileMenu />);
+    const button = open();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "consult" }));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
   });
 
   it("closes from its close button, giving focus back", () => {
