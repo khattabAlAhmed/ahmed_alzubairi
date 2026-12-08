@@ -32,7 +32,8 @@ type OutboxRow = {
   event: EmailEvent;
   to_email: string;
   locale: Locale;
-  payload: Json;
+  /** Never null: the column is `not null`, and every payload schema is an object. */
+  payload: NonNullable<Json>;
   status: "pending";
 };
 
@@ -48,13 +49,13 @@ function reasonOf(error: unknown): string {
 }
 
 /** The payload as its schema reads it, or null when the schema refuses it. */
-function checkedPayload(event: EmailEvent, payload: unknown): Json | null {
+function checkedPayload(event: EmailEvent, payload: unknown): NonNullable<Json> | null {
   const parsed = EMAIL_PAYLOADS[event].safeParse(payload);
   if (!parsed.success) {
     logFailure(event, "invalid_payload");
     return null;
   }
-  return parsed.data as Json;
+  return parsed.data as NonNullable<Json>;
 }
 
 /**
