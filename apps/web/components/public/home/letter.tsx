@@ -1,7 +1,7 @@
 import type { Locale } from "@repo/shared";
 import { useTranslations } from "next-intl";
 import { CONTAINER } from "@/components/public/parts";
-import { cx } from "@/components/ui/cx";
+import { ACCENT_BAND_INNER, cx, ON_ACCENT_SCOPE } from "@/components/ui/cx";
 import { Letter, type LetterContent } from "@/components/voice/letter";
 import { formatMonth } from "./format";
 
@@ -27,8 +27,11 @@ export function LetterSection({
     !content.isPlaceholder && writtenAt ? [{ term: t("letterWritten"), value: formatMonth(writtenAt, locale) }] : undefined;
 
   return (
-    <div data-section="letter" className={cx(CONTAINER, "mt-section")}>
-      <Letter content={content} meta={meta} />
+    // Portrait: a cobalt band across the page, his words large.
+    <div data-section="letter" className={cx(ON_ACCENT_SCOPE, "mt-section")}>
+      <div className={cx(CONTAINER, ACCENT_BAND_INNER)}>
+        <Letter content={content} meta={meta} large />
+      </div>
     </div>
   );
 }

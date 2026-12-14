@@ -15,6 +15,12 @@ const BODY = cx(
   "[&:lang(en)]:leading-[1.7] @3xl:[&:lang(en)]:text-[18px]",
 );
 
+// The home page's band: the serif in English, a larger Plex in Arabic.
+const BODY_LARGE = cx(
+  "max-w-[30em] font-serif text-[24px] leading-[1.3] @3xl:text-[30px]",
+  "[&:lang(ar)]:font-sans [&:lang(ar)]:text-[19px] [&:lang(ar)]:leading-[2] @3xl:[&:lang(ar)]:text-[22px]",
+);
+
 /**
  * The Letter board: the site's most important moment of his voice. A record
  * opened by the heavy rule. The label column holds the heading, an optional
@@ -34,6 +40,7 @@ export function Letter({
   meta,
   photo,
   theme,
+  large = false,
   className,
 }: {
   content: LetterContent;
@@ -43,6 +50,8 @@ export function Letter({
   photo?: { src: string; alt: string; caption?: string };
   /** Forces the signature's theme, for a themed panel (the design-system page). */
   theme?: "light" | "dark";
+  /** The home page's cobalt band: larger reading lines and no top rule. */
+  large?: boolean;
   className?: string;
 }) {
   const t = useTranslations("Voice");
@@ -52,10 +61,13 @@ export function Letter({
     <div className={cx("@container", className)}>
       <article
         aria-labelledby={headingId}
-        className="grid gap-x-8 gap-y-6 border-t-2 border-rule pt-7 pb-9 @3xl:grid-cols-12"
+        className={cx(
+          "grid gap-x-8 gap-y-6 @3xl:grid-cols-12",
+          large ? "py-16 @3xl:py-24" : "border-t-2 border-rule pt-7 pb-9",
+        )}
       >
         <div className="flex flex-col gap-3.5 @3xl:col-span-3">
-          <h2 id={headingId} className="text-ink-2 type-small">
+          <h2 id={headingId} className={large ? "display-face text-[34px] @3xl:text-[44px]" : "text-ink-2 type-small"}>
             {content.heading}
           </h2>
           {meta && meta.length > 0 && (
@@ -75,10 +87,10 @@ export function Letter({
           )}
         </div>
 
-        <div className="flex flex-col gap-5.5 @3xl:col-span-6">
-          <p className={cx(BODY, "text-ink-2")}>{content.salutation}</p>
+        <div className={cx("flex flex-col gap-5.5", large ? "@3xl:col-span-8 @3xl:col-start-5" : "@3xl:col-span-6")}>
+          <p className={cx(large ? BODY_LARGE : BODY, "text-ink-2")}>{content.salutation}</p>
           {content.paragraphs.map((paragraph, index) => (
-            <p key={index} className={cx(BODY, "whitespace-pre-line text-pretty")}>
+            <p key={index} className={cx(large ? BODY_LARGE : BODY, "whitespace-pre-line text-pretty")}>
               {paragraph}
             </p>
           ))}

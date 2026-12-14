@@ -10,15 +10,15 @@ import type { HomeSection, HomeStat } from "@/lib/content";
 type HeroContent = Extract<HomeSection, { key: "hero" }>["content"];
 
 /**
- * §6.2 #1, the dossier (Ahmed's choice, plan.md Phase 8; the Hero board): his
- * name (the page's h1) and title, then his statement and one action, to learn
- * about him, on the start side (no request button: Ahmed's review,
- * 2026-12-06); on the end side the 4:5 portrait, with the quick stats as a
- * quiet ledger beside it when they're passed. No frame around the photo,
- * nothing counting up.
+ * §6.2 #1 (Portrait, 2026-12-14): his name as the page's h1, set huge in the
+ * display face, the first word in ink behind the 4:5 portrait and the last in
+ * the accent over it. His statement sits on the start side, his title and the
+ * one action (to learn about him) on the end side. No request button
+ * (Ahmed's review, 2026-12-06). The quick stats, when passed, follow as the
+ * quiet ledger.
  *
- * On phones it reads down as the mockup: the name, the statement, the
- * buttons, the photo at full width, then the ledger.
+ * On phones it reads down: the name around the photo, then the statement,
+ * the title and the button.
  */
 export function HeroSection({
   content,
@@ -35,46 +35,45 @@ export function HeroSection({
   const titleId = sample ? `${sample}-title` : "home-hero-title";
   const Title = sample ? "p" : "h1";
   const photo = content.photoUrl;
-  const hasStats = stats.length > 0;
+  const [first, ...rest] = content.name.split(" ");
+  const last = rest.join(" ");
 
   return (
     <section
       aria-labelledby={titleId}
       data-section={sample ? undefined : "hero"}
-      // A sample sits inside the design-system page's own column.
-      className={cx(!sample && CONTAINER, !sample && "mt-8 md:mt-12")}
+      className={cx("relative overflow-x-clip", !sample && "pt-2 lg:pt-4")}
     >
+      {/*
+        One measure drives the layout: --mega (the name's size), --lh (its line
+        height), --pw (the photo's width), --pt (the photo's top). The photo
+        sits under the first word, and the last word lands over its lower edge.
+      */}
       <div
         className={cx(
-          "grid gap-x-gutter gap-y-6 border-t-2 border-rule pt-7 settle",
-          "[grid-template-areas:'id'_'title'_'actions'_'photo'_'stats']",
-          hasStats
-            ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)_150px] lg:[grid-template-areas:'id_photo_stats'_'title_photo_stats'_'actions_photo_stats']"
-            : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:[grid-template-areas:'id_photo'_'title_photo'_'actions_photo']",
-          "lg:grid-rows-[auto_auto_1fr]",
+          CONTAINER,
+          "relative [--lh:0.8] [--mega:clamp(58px,16vw,232px)] [--pt:calc(var(--mega)*var(--lh)*0.62)] [--pw:min(74vw,340px)]",
+          "lg:[--pw:clamp(280px,29vw,430px)]",
+          "[&:lang(ar)]:[--lh:1.05] [&:lang(ar)]:[--mega:clamp(72px,13vw,196px)]",
         )}
       >
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] text-ink-2 [grid-area:id]">
-          {/* The page's one h1 is his name, small: the statement under it carries the size. */}
-          <Title id={titleId} className="text-[17px] font-semibold text-ink">
-            {content.name}
-          </Title>
-          <p>{content.title}</p>
-        </div>
-        <p className="type-display max-w-[14em] text-balance [grid-area:title] settle settle-2">{content.valueStatement}</p>
-        <div className="flex flex-wrap items-center gap-4 self-end pb-2 [grid-area:actions] settle settle-3">
-          <ButtonLink href="/about" size="lg">
-            {t("aboutCta")}
-          </ButtonLink>
-        </div>
-        <figure className="relative aspect-[4/5] w-full self-end bg-surface [grid-area:photo] max-lg:max-w-[420px]">
+        <Title id={titleId} className="display-face text-center text-[length:var(--mega)] leading-(--lh)">
+          <span className="relative z-0 block settle">{first}</span>{" "}
+          {last && (
+            <span className="relative z-20 mt-[calc(var(--pt)+var(--pw)*1.25-var(--mega)*var(--lh)*1.62)] block text-accent settle settle-2">
+              {last}
+            </span>
+          )}
+        </Title>
+
+        <figure className="absolute start-1/2 top-(--pt) z-10 aspect-[4/5] w-(--pw) -translate-x-1/2 overflow-hidden rounded-card bg-surface settle settle-2 rtl:translate-x-1/2">
           {photo ? (
             <Image
               src={photo}
               alt={t("photoAlt", { name: content.name })}
               fill
               priority={!sample}
-              sizes="(min-width: 1280px) 26rem, (min-width: 1024px) 30vw, 420px"
+              sizes="(min-width: 1024px) 30vw, 340px"
               className="object-cover"
             />
           ) : (
@@ -82,8 +81,25 @@ export function HeroSection({
             <PhotoMissing label={tWork("gallery.missing")} className="absolute inset-0" />
           )}
         </figure>
-        {hasStats && <StatLedger stats={stats} className="self-end [grid-area:stats]" />}
+
+        <div className="mt-8 grid gap-6 pb-4 lg:pointer-events-none lg:absolute lg:inset-x-page-margin lg:top-[calc(var(--pt)+var(--pw)*0.3)] lg:mt-0 lg:grid-cols-[minmax(0,1fr)_var(--pw)_minmax(0,1fr)] lg:gap-gutter">
+          <p className="type-statement max-w-[13em] settle settle-3 lg:pointer-events-auto lg:pe-4 lg:text-[clamp(26px,2.3vw,36px)] lg:[&:lang(ar)]:text-[clamp(20px,1.7vw,26px)]">
+            {content.valueStatement}
+          </p>
+          <div className="hidden lg:block" />
+          <div className="flex flex-col items-start gap-4 settle settle-3 lg:pointer-events-auto lg:items-end lg:text-end">
+            <p className="type-small max-w-[18em] text-ink-2">{content.title}</p>
+            <ButtonLink href="/about" size="lg">
+              {t("aboutCta")}
+            </ButtonLink>
+          </div>
+        </div>
       </div>
+      {stats.length > 0 && (
+        <div className={cx(CONTAINER, "mt-12")}>
+          <StatLedger stats={stats} />
+        </div>
+      )}
     </section>
   );
 }

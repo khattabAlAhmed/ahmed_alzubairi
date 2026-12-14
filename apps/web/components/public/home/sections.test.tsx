@@ -130,11 +130,10 @@ describe("pickFeaturedMedia", () => {
 });
 
 describe("ProjectsSection", () => {
-  it("shows three projects: the first as a full record, then two story rows", () => {
+  it("shows three project cards, each linking to its project, with what changed", () => {
     render(
       <ProjectsSection
         heading="Selected projects"
-       
         projects={[
           project("1", { isFeatured: true, organization: "An international organization", keyResult: "30% faster" }),
           project("2", { isFeatured: true }),
@@ -143,14 +142,12 @@ describe("ProjectsSection", () => {
         ]}
       />,
     );
-    const featured = screen.getByRole("article");
-    const rows = screen.getAllByRole("listitem");
-    expect(rows).toHaveLength(2);
-    expect(within(featured).getByText("An international organization")).toBeTruthy();
-    expect(within(featured).getByText("30% faster")).toBeTruthy();
-    expect(within(featured).getByText("whatChanged")).toBeTruthy();
-    expect(within(rows[0]).queryByText("whatChangedLead")).toBeNull();
-    expect(within(featured).getByRole("link", { name: "Project 1" }).getAttribute("href")).toBe("/projects/project-1");
+    const cards = screen.getAllByRole("article");
+    expect(cards).toHaveLength(3);
+    expect(within(cards[0]).getByText("An international organization")).toBeTruthy();
+    expect(within(cards[0]).getByText("30% faster")).toBeTruthy();
+    expect(within(cards[0]).getByText("whatChanged")).toBeTruthy();
+    expect(within(cards[0]).getByRole("link", { name: "Project 1" }).getAttribute("href")).toBe("/projects/project-1");
     expect(screen.queryByText("Project 4")).toBeNull();
   });
 });

@@ -24,22 +24,10 @@ type AccountLabel = keyof Messages["Account"];
 
 // Only sections with a page (nav-items.test.ts checks each one).
 
-/**
- * The header's inline navigation on wide screens: four sections, then the
- * quiet contact link (the header draws it, see CONTACT_NAV). His name links
- * home.
- */
-export const MAIN_NAV = [
-  { href: "/about", label: "about" },
-  { href: "/expertise", label: "expertise" },
-  { href: "/projects", label: "projects" },
-  { href: "/documents", label: "documentsShort", section: "documents" },
-] as const satisfies readonly NavItem<NavLabel>[];
-
-/** The contact link, last in the header and the menu. */
+/** The contact link, last in the menu and the footer. */
 export const CONTACT_NAV = { href: "/contact", label: "contact" } as const satisfies NavItem<NavLabel>;
 
-/** The phone menu's index of sections (the MobileMenu board). */
+/** The menu's index of sections (Portrait: the menu at every width). */
 export const MENU_NAV = [
   { href: "/", label: "home" },
   { href: "/about", label: "about" },
@@ -48,6 +36,7 @@ export const MENU_NAV = [
   { href: "/documents", label: "documents", section: "documents" },
   { href: "/training", label: "training", section: "training" },
   { href: "/blog", label: "blog", section: "blog" },
+  { href: "/media", label: "media", section: "media" },
   CONTACT_NAV,
 ] as const satisfies readonly NavItem<NavLabel>[];
 

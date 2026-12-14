@@ -7,8 +7,8 @@ export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 /*
- * The Button board (DESIGN.md "The record"): square corners, no shadow, 200ms
- * color changes only. Primary is the one accent action on a screen and turns
+ * The Button board (DESIGN.md "Portrait"): the control radius, no shadow,
+ * 200ms color changes only. Primary is the one accent action on a screen and turns
  * ink on hover; secondary is an ink outline; quiet is an accent underline;
  * danger is a danger outline, for deletes behind a confirmation.
  */
@@ -46,7 +46,8 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cx(
-    "inline-flex cursor-pointer items-center justify-center border leading-tight font-medium whitespace-nowrap transition-state",
+    "inline-flex cursor-pointer items-center justify-center border leading-tight font-semibold whitespace-nowrap transition-state",
+    variant === "quiet" ? undefined : "rounded-control",
     "focus-ring",
     VARIANTS[variant],
     variant === "quiet" ? cx(QUIET_SIZE, size === "sm" ? "text-sm" : "text-base") : SIZES[size],

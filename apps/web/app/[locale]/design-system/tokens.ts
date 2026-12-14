@@ -3,21 +3,21 @@
  * the site uses live in app/globals.css; a test checks the two agree.
  */
 export const COLOR_ROLES = [
-  { key: "bg", token: "--bg", light: "#ffffff", dark: "#101213" },
-  { key: "surface", token: "--surface", light: "#f3f4f4", dark: "#181b1c" },
-  { key: "surfaceHover", token: "--surface-hover", light: "#eef0f0", dark: "#1f2324" },
-  { key: "accentWash", token: "--accent-wash", light: "#e6f0f0", dark: "#142a2b" },
-  { key: "ink", token: "--ink", light: "#1a1c1e", dark: "#e6e8e9" },
-  { key: "ink2", token: "--ink-2", light: "#50555a", dark: "#9da3a7" },
-  { key: "line", token: "--line", light: "#d5d8da", dark: "#2a2e30" },
-  { key: "lineStrong", token: "--line-strong", light: "#7a8086", dark: "#6b7377" },
-  { key: "rule", token: "--rule", light: "#1a1c1e", dark: "#e6e8e9" },
-  { key: "accent", token: "--accent", light: "#0e5c61", dark: "#74c7c7" },
-  { key: "onAccent", token: "--on-accent", light: "#ffffff", dark: "#101213" },
-  { key: "success", token: "--success", light: "#2f6b45", dark: "#7fc19a" },
-  { key: "warning", token: "--warning", light: "#8a5a00", dark: "#e0b45c" },
+  { key: "bg", token: "--bg", light: "#eeede8", dark: "#0e1013" },
+  { key: "surface", token: "--surface", light: "#f7f6f2", dark: "#16191e" },
+  { key: "surfaceHover", token: "--surface-hover", light: "#e4e3dc", dark: "#1d2127" },
+  { key: "accentWash", token: "--accent-wash", light: "#dcdef2", dark: "#1b2048" },
+  { key: "ink", token: "--ink", light: "#14171a", dark: "#eeede8" },
+  { key: "ink2", token: "--ink-2", light: "#53575a", dark: "#a4a7a2" },
+  { key: "line", token: "--line", light: "#c9c7be", dark: "#2a2e35" },
+  { key: "lineStrong", token: "--line-strong", light: "#7c7b74", dark: "#6e727a" },
+  { key: "rule", token: "--rule", light: "#14171a", dark: "#eeede8" },
+  { key: "accent", token: "--accent", light: "#3346ff", dark: "#8f99ff" },
+  { key: "onAccent", token: "--on-accent", light: "#ffffff", dark: "#0e1013" },
+  { key: "success", token: "--success", light: "#2c6541", dark: "#7fc19a" },
+  { key: "warning", token: "--warning", light: "#7a5000", dark: "#e0b45c" },
   { key: "danger", token: "--danger", light: "#a3322a", dark: "#f0928a" },
-  { key: "info", token: "--info", light: "#2c5a8a", dark: "#8db8e6" },
+  { key: "info", token: "--info", light: "#2a5585", dark: "#8db8e6" },
 ] as const;
 
 export type ColorKey = (typeof COLOR_ROLES)[number]["key"];

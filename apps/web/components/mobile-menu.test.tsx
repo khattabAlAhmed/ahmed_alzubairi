@@ -15,13 +15,10 @@ vi.mock("./nav-link", () => ({
 }));
 vi.mock("./language-switch", () => ({ LanguageSwitch: () => <button type="button">language</button> }));
 vi.mock("./theme-switch", () => ({ ThemeSwitch: () => <button type="button">theme</button> }));
-vi.mock("./consultation-button", () => ({
-  ConsultationButton: ({ onClick }: { onClick?: () => void }) => (
-    <button type="button" onClick={onClick}>
-      consult
-    </button>
-  ),
-}));
+vi.mock("./site-logo", () => ({ SiteLogo: () => <a href="#logo">logo</a> }));
+
+// The header passes the sign-in link as `extra`.
+const signIn = <a href="#sign-in">signIn</a>;
 
 // jsdom has no matchMedia: a stub whose width the tests can change.
 const media = vi.hoisted(() => ({ matches: false, listeners: new Set<() => void>() }));
@@ -65,9 +62,9 @@ describe("MobileMenu", () => {
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     const links = within(within(dialog).getByRole("navigation")).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(MENU_NAV.map((item) => item.href));
-    // Language, theme and the request button sit under the index.
+    // Language and theme sit under the index; no request button (Ahmed's review, 2026-12-14).
     expect(within(dialog).getByRole("button", { name: "theme" })).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "consult" })).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: "consult" })).toBeNull();
   });
 
   it("puts focus on the close button when it opens", () => {
@@ -96,24 +93,18 @@ describe("MobileMenu", () => {
     expect(button.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("closes when the window widens to xl, where the button hides", () => {
+  it("is the menu at every width: it keeps no width listener", () => {
     render(<MobileMenu />);
     const button = open();
     expect(document.body.style.overflow).toBe("hidden");
-    act(() => {
-      media.matches = true;
-      media.listeners.forEach((listener) => listener());
-    });
-    expect(button.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.body.style.overflow).toBe("");
     expect(media.listeners.size).toBe(0);
+    expect(button.textContent).toBe("menuLabel");
   });
 
-  it("closes when the request button is chosen, even where the header stays mounted", () => {
-    render(<MobileMenu />);
+  it("closes when sign-in is chosen, even where the header stays mounted", () => {
+    render(<MobileMenu extra={signIn} />);
     const button = open();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "consult" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "signIn" }));
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe("");
@@ -127,15 +118,15 @@ describe("MobileMenu", () => {
   });
 
   it("keeps Tab inside the panel: from the last control to the first, and back", () => {
-    render(<MobileMenu />);
+    render(<MobileMenu extra={signIn} />);
     open();
     const dialog = screen.getByRole("dialog");
-    const close = screen.getByRole("button", { name: "closeMenu" });
-    const last = within(dialog).getByRole("button", { name: "consult" });
+    const first = within(dialog).getByRole("link", { name: "logo" });
+    const last = within(dialog).getByRole("link", { name: "signIn" });
 
     last.focus();
     fireEvent.keyDown(document, { key: "Tab" });
-    expect(document.activeElement).toBe(close);
+    expect(document.activeElement).toBe(first);
 
     fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
     expect(document.activeElement).toBe(last);
