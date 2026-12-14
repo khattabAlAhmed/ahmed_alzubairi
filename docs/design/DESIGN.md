@@ -1,39 +1,39 @@
 ---
-name: "Ahmed · The record"
-version: 1
+name: "Ahmed · Portrait"
+version: 2
 source: "https://claude.ai/artifact/SzbYLxMUnJ5HRR2m6UXqNs"
 themes: [light, dark]
 colors:
   light:
-    bg: "#FFFFFF"
-    surface: "#F3F4F4"
-    surface-hover: "#EEF0F0"
-    accent-wash: "#E6F0F0"
-    ink: "#1A1C1E"
-    ink-2: "#50555A"
-    line: "#D5D8DA"
-    line-strong: "#7A8086"
+    bg: "#EEEDE8"
+    surface: "#F7F6F2"
+    surface-hover: "#E4E3DC"
+    accent-wash: "#DCDEF2"
+    ink: "#14171A"
+    ink-2: "#53575A"
+    line: "#C9C7BE"
+    line-strong: "#7C7B74"
     rule: "{colors.light.ink}"
-    accent: "#0E5C61"
+    accent: "#3346FF"
     on-accent: "#FFFFFF"
     focus: "{colors.light.accent}"
-    success: "#2F6B45"
-    warning: "#8A5A00"
+    success: "#2C6541"
+    warning: "#7A5000"
     danger: "#A3322A"
-    info: "#2C5A8A"
+    info: "#2A5585"
     scrim: "rgba(16, 18, 19, 0.55)"
   dark:
-    bg: "#101213"
-    surface: "#181B1C"
-    surface-hover: "#1F2324"
-    accent-wash: "#142A2B"
-    ink: "#E6E8E9"
-    ink-2: "#9DA3A7"
-    line: "#2A2E30"
-    line-strong: "#6B7377"
+    bg: "#0E1013"
+    surface: "#16191E"
+    surface-hover: "#1D2127"
+    accent-wash: "#1B2048"
+    ink: "#EEEDE8"
+    ink-2: "#A4A7A2"
+    line: "#2A2E35"
+    line-strong: "#6E727A"
     rule: "{colors.dark.ink}"
-    accent: "#74C7C7"
-    on-accent: "#101213"
+    accent: "#8F99FF"
+    on-accent: "#0E1013"
     focus: "{colors.dark.accent}"
     success: "#7FC19A"
     warning: "#E0B45C"
@@ -42,7 +42,9 @@ colors:
     scrim: "rgba(0, 0, 0, 0.66)"
 typography:
   families:
-    sans: "\"Alexandria\", \"Noto Sans Arabic\", system-ui, sans-serif"
+    sans: "\"Bricolage Grotesque\", \"IBM Plex Sans Arabic\", \"Noto Sans Arabic\", system-ui, sans-serif"
+    display: "\"Bricolage Grotesque\" (wdth 75, opsz 96, 800, uppercase), \"Noto Kufi Arabic\" (800)"
+    serif: "\"Instrument Serif\" (the accent word and the letter, English only)"
     mono: "\"IBM Plex Mono\", ui-monospace, \"SFMono-Regular\", monospace"
   arabic:
     ar-display: { fontFamily: sans, fontSize: 56px, lineHeight: 1.45, fontWeight: 500 }
@@ -67,6 +69,9 @@ typography:
     mono-figure: { fontFamily: mono, fontSize: 15px, lineHeight: 1.4, fontWeight: 500 }
 rounded:
   radius-0: "0"
+  radius-control: "10px"
+  radius-card: "16px"
+  radius-panel: "28px"
   radius-round: "999px"
 spacing:
   space-1: 4px
@@ -100,7 +105,7 @@ components:
     Numbers: "How digits, dates and times read in each language."
     Photography: "Documentary photos at four crops, with a data line underneath."
   primitives:
-    Button: "Actions: primary, secondary, quiet and danger, square-cornered."
+    Button: "Actions: primary, secondary, quiet and danger, with the control radius."
     Choice: "Checkbox, radio and switch, plus the consent checkbox."
     Divider: "The heavy rule that opens, the hairline that separates, the dated rule."
     FileInput: "The drop zone and file rows: uploading, attached, refused, failed."
@@ -115,10 +120,10 @@ components:
     TextField: "Text, email, phone, select and textarea fields with label, hint and error."
   site-shell:
     ConsultationCta: "The closing invitation on public pages."
-    Footer: "Footer: a short line in his voice, the index, newsletter, channels, legal."
-    Header: "Site header: name and fields, navigation, language, theme, sign in, \"اطلب استشارة\"."
+    Footer: "Footer: a cobalt band with the index, newsletter, channels, his name across the bottom, legal."
+    Header: "Site header: the A monogram and his name, the language, and the Menu button at every width."
     LanguageAndTheme: "The language switch (with the untranslated case) and the three-way theme switch."
-    MobileMenu: "The phone menu: a numbered index of sections, opened over the page."
+    MobileMenu: "The menu at every width: a full-screen cobalt panel, sections in the display face, then language, theme, sign in."
     PageHeader: "The top of every main page: title, one sentence of his, the page's facts."
     QuickContact: "Quick contact: WhatsApp and email always within reach."
     SectionShell: "The frame every home section uses: rule, title, his intro, \"see all\"."
@@ -137,7 +142,7 @@ components:
     DocumentItem: "The public document list: title and category, select several, request access."
     ExpertiseArea: "The three areas as chapters: title, his line, what it covers, real counts."
     FAQ: "Questions grouped by category, opened one at a time."
-    Hero: "The home opening as a dossier: name, statement, actions, portrait and quiet ledger."
+    Hero: "The home opening: his name huge around the 4:5 portrait, his statement, his title and one action."
     MediaFrame: "Image with caption, the contact-sheet gallery, and video before it loads."
     MediaItem: "Media and events as a press log, with one featured video."
     OrganizationLogos: "Approved organization logos as a calm register, low on the page."
@@ -174,7 +179,17 @@ components:
     StatTile: "Dashboard home: what needs attention first, then the monthly chart."
 ---
 
-# DESIGN.md: The record
+# DESIGN.md: Portrait
+
+**Portrait replaces "The record" (the product owner, 2026-12-14).** The sections below still describe The record where Portrait doesn't change them; these rules win where they differ.
+
+- **Colour.** A warm cream ground, near-black ink, one cobalt accent (`#3346FF`). Cobalt also fills whole bands: the letter, the menu, the footer. A dark ink band holds the areas of work. The dark theme is Claude's proposal (no design has one yet): ink ground `#0E1013`, cream text, a lighter cobalt `#8F99FF` with dark text on it.
+- **Type.** The display face is Bricolage Grotesque, condensed (`wdth` 75), heavy and uppercase, for names and section titles (`display-face`, `type-mega`, `type-section`). In Arabic it is Noto Kufi Arabic, heavy, never uppercase. The body is Bricolage for Latin and IBM Plex Sans Arabic for Arabic, in one stack. Instrument Serif, in italic, sets the one accent word in an English display line and the letter (`accent-word`, `type-statement`). In Arabic the accent word is the accent color instead: still no italics in Arabic.
+- **Shape.** Controls take a 10px radius, cards and photos 16px, bands 28px. No shadows on the page.
+- **Logo.** The A monogram (`docs/design/brand/logo-a.svg`) beside his name, in `currentColor`. It replaces the hat mark.
+- **Shell.** The header holds only the logo, the other language and the Menu button. The menu opens full screen in cobalt at every width. No sign-in and no request button in the bar.
+
+
 
 Ahmed chose this direction ("The record") on 2026-11-20. The live design system, with a preview and guidelines for every component in light and dark, is the source: https://claude.ai/artifact/SzbYLxMUnJ5HRR2m6UXqNs. The reference stylesheet and compiled tokens are in `docs/design/system/`. `docs/design/SOUL.md` sets the feeling; this file sets the look. Where they seem to disagree, `SOUL.md` wins and you ask the product owner.
 
