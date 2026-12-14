@@ -92,6 +92,22 @@ describe("launch content seed", () => {
     expect(hidden.map((row) => row.key)).toEqual(["latest", "newsletter"]);
   });
 
+  it("keeps the bachelor's degree, and anything that gives away his age, off the site (Ahmed, 2026-12-14)", async () => {
+    const { rows } = await db.owner.query<{ status: string }>(
+      "select status from public.timeline_items where id = 'a4ed0000-0000-4000-8000-000000000310'",
+    );
+    expect(rows[0]?.status).toBe("draft");
+    const { rows: shown } = await db.owner.query<{ row: string }>(`
+      select t::text as row from public.timeline_items t where status = 'published'
+      union all select t::text from public.home_stats t where status = 'published'
+      union all select t::text from public.home_sections t where status = 'published'
+      union all select t::text from public.pages t where status = 'published'
+      union all select t::text from public.site_settings t`);
+    for (const { row } of shown) {
+      expect(row).not.toMatch(/بكالوريوس|bachelor|\bBA in\b|العمر|عمره|مواليد|تاريخ الميلاد|years old|date of birth|\bborn\b/i);
+    }
+  });
+
   it("gives every site setting a value the app's schema accepts", async () => {
     const { rows } = await db.owner.query<{ key: SettingKey; value: unknown }>("select key, value from public.site_settings");
     for (const row of rows) {
