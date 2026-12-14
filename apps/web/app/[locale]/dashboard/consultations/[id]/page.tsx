@@ -16,7 +16,6 @@ import { Refusal } from "@/components/dashboard/refusal";
 import { LocalTime } from "@/components/dashboard/team/local-time";
 import { ButtonLink, Card } from "@/components/ui";
 import { StatusPill, type FileChipData } from "@/components/workspace";
-import { Link } from "@/i18n/navigation";
 import { requireTeamMember } from "@/lib/auth/gates";
 import { getServices } from "@/lib/content";
 
@@ -156,14 +155,6 @@ export default async function ConsultationPage({ params }: { params: Params }) {
               <p dir="auto" className="text-start leading-relaxed whitespace-pre-wrap wrap-anywhere">
                 {consultation.description}
               </p>
-              {view.documentRequestId && (
-                <Link
-                  href={`/dashboard/document-requests?request=${view.documentRequestId}`}
-                  className="inline-block text-sm font-semibold underline-offset-2 hover:underline"
-                >
-                  {t("detail.documentRequest")}
-                </Link>
-              )}
             </Card>
 
             <section aria-labelledby="meetings-heading" className="space-y-3">

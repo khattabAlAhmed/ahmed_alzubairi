@@ -5,7 +5,6 @@ import { resetMailerWarning } from "@/lib/email/resend";
 import { createServiceClient } from "@/lib/supabase/service";
 import { fakeCronService } from "./fake-db";
 import { CONSULTATION_JOBS } from "./consultation-jobs";
-import { DOCUMENT_JOBS } from "./document-jobs";
 import { HOURLY_JOBS, OUTBOX_BATCH_SIZE, retryOutbox, runJobs, type CronJob } from "./jobs";
 
 const { resendSend } = vi.hoisted(() => ({ resendSend: vi.fn() }));
@@ -170,11 +169,10 @@ describe("runJobs", () => {
 });
 
 describe("HOURLY_JOBS", () => {
-  it("runs the outbox retry, then every consultation and document job", () => {
+  it("runs the outbox retry, then every consultation job", () => {
     expect(HOURLY_JOBS.map((job) => job.name)).toEqual([
       "retryOutbox",
       ...CONSULTATION_JOBS.map((job) => job.name),
-      ...DOCUMENT_JOBS.map((job) => job.name),
     ]);
   });
 

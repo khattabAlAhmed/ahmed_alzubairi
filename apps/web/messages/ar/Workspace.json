@@ -59,23 +59,6 @@
     "join": "الانضمام إلى الاجتماع",
     "joinLabel": "الانضمام إلى الاجتماع على {platform} (يفتح في نافذة جديدة)"
   },
-  "document": {
-    "category": "التصنيف",
-    "access": "طريقة الاطلاع",
-    "categories": {
-      "course_certificate": "شهادة دورة",
-      "qualification_certificate": "شهادة مؤهل",
-      "thank_you_letter": "خطاب شكر",
-      "recommendation_letter": "خطاب توصية",
-      "experience_certificate": "شهادة خبرة",
-      "project_photo": "صورة مشروع",
-      "event_photo": "صورة فعالية"
-    },
-    "accessModes": {
-      "view": "عرض فقط",
-      "view_download": "عرض وتحميل"
-    }
-  },
   "confirm": {
     "continue": "متابعة",
     "cancel": "إلغاء",

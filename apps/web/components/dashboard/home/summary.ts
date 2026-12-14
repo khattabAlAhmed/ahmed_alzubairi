@@ -13,7 +13,6 @@ type Client = SupabaseClient<Database>;
 export const SUMMARY_KEYS = [
   "newRequests",
   "activeConsultations",
-  "documentRequests",
   "unreadMessages",
   "registrations",
   "newSubscribers",
@@ -37,9 +36,6 @@ export type SummaryItem = {
 
 /** Consultation statuses still being worked on: every one but `closed`. */
 export const OPEN_CONSULTATION_STATUSES = ["new", "in_review", "in_progress", "scheduled"] as const;
-
-/** Document requests awaiting the admin's decision (§6.18). */
-export const OPEN_DOCUMENT_REQUEST_STATUSES = ["pending_review", "in_contact"] as const;
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -95,19 +91,6 @@ const DEFINITIONS: readonly Definition[] = [
           .select("id", { count: "exact", head: true })
           .eq("kind", "consultation")
           .in("status", [...OPEN_CONSULTATION_STATUSES]),
-      ),
-  },
-  {
-    key: "documentRequests",
-    permissions: [PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND],
-    href: "/dashboard/document-requests",
-    count: (client) =>
-      exact(
-        "open document requests",
-        client
-          .from("document_requests")
-          .select("id", { count: "exact", head: true })
-          .in("status", [...OPEN_DOCUMENT_REQUEST_STATUSES]),
       ),
   },
   {

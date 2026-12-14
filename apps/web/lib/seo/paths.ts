@@ -12,7 +12,6 @@ export const STATIC_PAGES = {
   resources: "/resources",
   media: "/media",
   clients: "/clients",
-  documents: "/documents",
   faq: "/faq",
   contact: "/contact",
   privacy: "/privacy",

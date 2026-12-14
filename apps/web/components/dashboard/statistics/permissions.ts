@@ -4,7 +4,6 @@ import { PERMISSIONS, type Permission } from "@repo/shared";
 export const KPI_KEYS = [
   "consultations",
   "firstReply",
-  "documentRequests",
   "registrations",
   "newsletter",
   "downloads",
@@ -17,7 +16,6 @@ export type KpiKey = (typeof KPI_KEYS)[number];
 export const KPI_PERMISSIONS: Record<KpiKey, Permission> = {
   consultations: PERMISSIONS.CONSULTATIONS_VIEW_ALL,
   firstReply: PERMISSIONS.CONSULTATIONS_VIEW_ALL,
-  documentRequests: PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
   registrations: PERMISSIONS.TRAINING_MANAGE,
   newsletter: PERMISSIONS.CONTENT_MANAGE,
   downloads: PERMISSIONS.CONTENT_MANAGE,

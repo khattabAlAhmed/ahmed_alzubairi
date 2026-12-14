@@ -187,7 +187,7 @@ describe("EmptyState", () => {
 
 describe("ListSkeleton", () => {
   it("marks its rows busy and announces loading from outside them", () => {
-    const { container } = render(<ListSkeleton kind="documents" rows={2} label="Loading" />);
+    const { container } = render(<ListSkeleton kind="courses" rows={2} label="Loading" />);
     const busy = container.querySelector('[aria-busy="true"]');
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("Loading");

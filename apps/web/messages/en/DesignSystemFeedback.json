@@ -78,7 +78,6 @@
     "articles": "Blog",
     "resources": "Free resources",
     "courses": "Training",
-    "documents": "Documents",
     "projectsEmpty": "No projects match this choice",
     "projectsEmptyText": "Development with a company: I haven't worked on a project like that yet.",
     "projectsFailed": "The projects didn't load",
@@ -95,10 +94,6 @@
     "coursesEmptyText": "I announce upcoming courses in the newsletter first. If your team needs training, ask for a custom one.",
     "coursesFailed": "The registration didn't go through",
     "coursesFailedText": "No seat was booked for you. Try again.",
-    "documentsEmpty": "No documents are open to you yet",
-    "documentsEmptyText": "When I open a document you requested, you'll find it here.",
-    "documentsFailed": "The request wasn't sent",
-    "documentsFailedText": "The documents you chose are still selected.",
     "note": "Every list on the site has three states besides its content: empty, loading and error. The text is in his voice, always with a next step."
   },
   "notFound": {

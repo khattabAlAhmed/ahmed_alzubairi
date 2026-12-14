@@ -25,10 +25,6 @@
       "chartNote": "By the month the request came in. Months with no replied request are left out.",
       "cappedNote": "By the month the request came in, from the latest {count, number} replied requests: older months may be missing or incomplete."
     },
-    "documentRequests": {
-      "label": "Document requests this month",
-      "chart": "Document requests per month"
-    },
     "registrations": {
       "label": "Course registrations this month",
       "chart": "Course registrations per month"

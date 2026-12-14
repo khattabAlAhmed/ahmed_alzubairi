@@ -40,12 +40,12 @@ describe("StatisticsView", () => {
     await show([
       { key: "downloads", unavailable: true },
       { key: "signupShare", unavailable: true },
-      { key: "documentRequests", months: months(1) },
+      { key: "registrations", months: months(1) },
     ]);
     expect(screen.getAllByText(en.unavailable)).toHaveLength(2);
     expect(screen.queryByText(en.kpis.downloads.chart)).toBeNull();
     expect(screen.queryByText(en.kpis.signupShare.chart)).toBeNull();
-    expect(screen.getByText(en.kpis.documentRequests.chart)).toBeTruthy();
+    expect(screen.getByText(en.kpis.registrations.chart)).toBeTruthy();
   });
 
   it("shows a chart's empty state for twelve months of nothing", async () => {

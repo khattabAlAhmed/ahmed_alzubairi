@@ -6,10 +6,10 @@ import type { SummaryItem } from "./summary";
  * The dashboard home's numbers (§6.20), as stat tiles like the statistics
  * page. Each tile links to its section; its label and number make the link's
  * name. Nothing shows when no count came back. What waits on the team (new
- * requests, document requests, unread messages) comes with its number in the
+ * requests, unread messages) comes with its number in the
  * accent when it's above zero (the StatTile board).
  */
-const NEEDS_ACTION = new Set(["newRequests", "documentRequests", "unreadMessages"]);
+const NEEDS_ACTION = new Set(["newRequests", "unreadMessages"]);
 export async function SummaryList({ items }: { items: readonly SummaryItem[] }) {
   if (items.length === 0) return null;
   const t = await getTranslations("DashboardSummary");

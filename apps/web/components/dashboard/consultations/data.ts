@@ -14,7 +14,7 @@ import {
 } from "@repo/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { grantedPermissions } from "@/components/dashboard/access";
-import { profileNames } from "@/components/dashboard/documents/data";
+import { profileNames } from "@/components/dashboard/profile-names";
 import { readConsultation } from "@/lib/consultations/handlers";
 import { createConsultationStore } from "@/lib/consultations/store";
 import { searchPattern } from "@/lib/admin/team/store";
@@ -184,8 +184,6 @@ export type { Assignee } from "./types";
 export type ConsultationView = ConsultationDetailResponse & {
   client: ClientContact;
   assigneeName: string | null;
-  /** The document request this consultation came from, when RLS shows it. */
-  documentRequestId: string | null;
 };
 
 /**
@@ -210,15 +208,11 @@ export async function loadConsultation(
   const detail = result.body;
   const { clientId, assignedTo } = detail.consultation;
 
-  const [contact, names, request] = await Promise.all([
+  const [contact, names] = await Promise.all([
     user.from("profiles").select("full_name, email, phone, org_name").eq("clerk_user_id", clientId).maybeSingle(),
     profileNames([clientId, ...(assignedTo ? [assignedTo] : [])], service),
-    detail.consultation.kind === "document_request"
-      ? user.from("document_requests").select("id").eq("consultation_id", id).limit(1)
-      : Promise.resolve({ data: [] as { id: string }[], error: null }),
   ]);
   if (contact.error) throw new Error(`client contact read failed: ${contact.error.code}`);
-  if (request.error) throw new Error(`document request read failed: ${request.error.code}`);
 
   return {
     ...detail,
@@ -229,7 +223,6 @@ export async function loadConsultation(
       orgName: contact.data?.org_name ?? null,
     },
     assigneeName: assignedTo ? (names.get(assignedTo) ?? "") : null,
-    documentRequestId: request.data?.[0]?.id ?? null,
   };
 }
 
