@@ -53,7 +53,8 @@ export function SiteHeader() {
  * never passes it.
  */
 export function HeaderBar({
-  className,
+  // Positioned either way: sticky on the site, relative on the design-system page.
+  className = "relative",
   signedInAs,
   filled = OPTIONAL_SECTIONS,
 }: {
@@ -62,12 +63,16 @@ export function HeaderBar({
   filled?: readonly OptionalSection[];
 }) {
   return (
-    <header
-      className={cx(
-        "bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] text-ink backdrop-blur-md",
-        className,
-      )}
-    >
+    <header className={cx("text-ink", className)}>
+      {/*
+       * The frosted glass is its own layer, beside the bar's content and not
+       * on the header: a backdrop-filter on an ancestor would trap the menu's
+       * full-screen panel inside the header's box.
+       */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md"
+      />
       <div className={cx(CONTAINER, "relative flex min-h-[76px] items-center justify-between gap-3 sm:min-h-[88px]")}>
         <SiteLogo fields />
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">

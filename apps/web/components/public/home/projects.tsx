@@ -3,6 +3,7 @@ import type { Project } from "@/lib/content";
 import Image from "next/image";
 import { cx } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
+import { LogoMark } from "@/components/site-logo";
 import { HomeSectionShell } from "./section";
 
 /** §6.2 #6: three projects. */
@@ -52,10 +53,14 @@ export function ProjectsSection({
             <li key={project.id} className="flex">
               <article
                 className={cx(
-                  "group relative flex min-h-[440px] w-full flex-col justify-end overflow-hidden rounded-card md:min-h-[520px]",
-                  cover ? "text-white" : "border border-line bg-surface text-ink",
+                  "group relative flex w-full flex-col justify-end overflow-hidden rounded-card",
+                  cover ? "min-h-[440px] text-white md:min-h-[520px]" : "min-h-[300px] bg-accent-wash text-ink md:min-h-[520px]",
                 )}
               >
+                {/* No cover yet: the monogram, large and faint, instead of an empty panel. */}
+                {!cover && (
+                  <LogoMark className="absolute -end-[12%] -top-[6%] h-[70%] w-auto text-accent opacity-15 transition-transform duration-700 ease-settle group-hover:scale-[1.04]" />
+                )}
                 {cover && (
                   <>
                     <Image

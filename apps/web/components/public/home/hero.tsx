@@ -52,15 +52,15 @@ export function HeroSection({
       <div
         className={cx(
           CONTAINER,
-          "relative [--lh:0.8] [--mega:clamp(58px,16vw,232px)] [--pt:calc(var(--mega)*var(--lh)*0.62)] [--pw:min(74vw,340px)]",
+          "relative [--lh:0.8] [--mega:clamp(58px,16vw,232px)] [--pt:calc(var(--mega)*var(--lh)*var(--ptf))] [--ptf:0.74] [--pw:min(74vw,340px)]",
           "lg:[--pw:clamp(280px,29vw,430px)]",
-          "[&:lang(ar)]:[--lh:1.05] [&:lang(ar)]:[--mega:clamp(72px,13vw,196px)]",
+          "[&:lang(ar)]:[--lh:1.05] [&:lang(ar)]:[--mega:clamp(72px,13vw,196px)] [&:lang(ar)]:[--ptf:0.9]",
         )}
       >
         <Title id={titleId} className="display-face text-center text-[length:var(--mega)] leading-(--lh)">
           <span className="relative z-0 block settle">{first}</span>{" "}
           {last && (
-            <span className="relative z-20 mt-[calc(var(--pt)+var(--pw)*1.25-var(--mega)*var(--lh)*1.62)] block text-accent settle settle-2">
+            <span className="relative z-20 mt-[calc(var(--pt)+var(--pw)*1.25-var(--mega)*var(--lh)*1.6)] block text-accent settle settle-2">
               {last}
             </span>
           )}

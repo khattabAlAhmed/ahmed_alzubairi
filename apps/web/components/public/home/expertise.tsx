@@ -50,18 +50,18 @@ export function ExpertiseSection({
               <Link
                 href={`/expertise/${area.slug}`}
                 className={cx(
-                  "group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-card px-3 py-6 text-ink no-underline md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,22rem)_auto] md:gap-x-gutter md:px-5 md:py-8",
+                  "group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-card px-3 py-6 text-ink no-underline md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,20rem)_auto] md:gap-x-gutter md:px-5 md:py-8",
                   "transition-state hover:bg-(--band-cobalt) hover:text-(--band-on-cobalt) focus-visible:bg-(--band-cobalt) focus-visible:text-(--band-on-cobalt)",
                   FOCUS_RING,
                 )}
               >
-                <span aria-hidden="true" className="font-mono text-[13px] opacity-70">
+                <span aria-hidden="true" className="col-start-1 row-start-1 font-mono text-[13px] opacity-70">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="display-face text-[clamp(34px,5.4vw,84px)] [&:lang(ar)]:text-[clamp(28px,3.8vw,54px)]">
+                <h3 className="col-start-2 row-start-1 display-face text-[clamp(34px,5.4vw,84px)] [&:lang(ar)]:text-[clamp(28px,3.8vw,54px)]">
                   {area.title}
                 </h3>
-                <p className="type-small col-span-2 col-start-2 text-pretty opacity-80 md:col-span-1 md:col-start-auto md:row-start-1 md:[grid-column:3]">
+                <p className="col-start-2 row-start-2 type-small text-pretty opacity-80 md:col-start-3 md:row-start-1">
                   {area.summary}
                 </p>
                 <ArrowForwardIcon
