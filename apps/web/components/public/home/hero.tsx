@@ -52,9 +52,10 @@ export function HeroSection({
       <div
         className={cx(
           CONTAINER,
-          "relative [--lh:0.8] [--mega:clamp(58px,16vw,232px)] [--pt:calc(var(--mega)*var(--lh)*var(--ptf))] [--ptf:0.74] [--pw:min(74vw,340px)]",
-          "lg:[--pw:clamp(280px,29vw,430px)]",
-          "[&:lang(ar)]:[--lh:1.05] [&:lang(ar)]:[--mega:clamp(72px,13vw,196px)] [&:lang(ar)]:[--ptf:0.9]",
+          "relative [--lh:0.8] [--mega:clamp(58px,16vw,232px)] [--pt:calc(var(--mega)*var(--lh)*var(--ptf))] [--ptf:1] [--pw:min(74vw,340px)]",
+          // On a wide screen the portrait overlaps the first word; on a phone it sits under it, so the word stays whole.
+          "lg:[--ptf:0.74] lg:[--pw:clamp(280px,29vw,430px)]",
+          "[&:lang(ar)]:[--lh:1.05] [&:lang(ar)]:[--mega:clamp(72px,13vw,196px)] [&:lang(ar)]:[--ptf:1.05]",
         )}
       >
         <Title id={titleId} className="display-face text-center text-[length:var(--mega)] leading-(--lh)">
