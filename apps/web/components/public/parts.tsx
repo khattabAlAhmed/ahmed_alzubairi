@@ -179,10 +179,16 @@ export function SectionHead({
       <h2 id={id} className="display-face type-section md:col-span-7">
         {title}
       </h2>
-      {intro && <p className="type-body max-w-[30em] text-pretty text-ink-2 md:col-span-3 md:pb-2">{intro}</p>}
-      {more && (
-        <div className={cx("md:justify-self-end md:pb-2", intro ? "md:col-span-2" : "md:col-span-5")}>
-          <MoreLink href={more.href} label={more.label} count={more.count} />
+      {/* The intro and the link share the end column, the link under the
+          intro, so a long label ("What Ahmed means by …") keeps its width. */}
+      {(intro || more) && (
+        <div className={cx("grid gap-3 md:col-span-5 md:pb-2", !intro && "md:justify-items-end")}>
+          {intro && <p className="type-body max-w-[30em] text-pretty text-ink-2">{intro}</p>}
+          {more && (
+            <div>
+              <MoreLink href={more.href} label={more.label} count={more.count} />
+            </div>
+          )}
         </div>
       )}
     </div>
