@@ -58,14 +58,14 @@ export function ResourcesList({
         {resources.length === 0 ? (
           filtered ? (
             <EmptyState
+              variant="page"
               level={2}
-              outline={false}
               title={t("noResultsState.title")}
               text={t("noResultsState.text")}
               action={<MoreLink href={RESOURCES_PATH} label={t("noResultsState.action")} />}
             />
           ) : (
-            <EmptyState level={2} title={t("emptyState.title")} text={t("emptyState.text")} />
+            <EmptyState variant="page" level={2} title={t("emptyState.title")} text={t("emptyState.text")} />
           )
         ) : (
           <ResourceList>

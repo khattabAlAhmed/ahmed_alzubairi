@@ -7,7 +7,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ListSkeleton } from "@/components/feedback/list-skeletons";
 import { formatNumber } from "@/components/public/home/format";
-import { CONTAINER, PageHero, type PageFact } from "@/components/public/parts";
+import { CONTAINER, PageHero, PageSection, type PageFact } from "@/components/public/parts";
 import { MAIN_CONTENT_ID } from "@/components/skip-link";
 import { CourseList } from "@/components/training/course-list";
 import { CustomRequestForm } from "@/components/training/custom-request-form";
@@ -91,24 +91,16 @@ export default async function TrainingPage({ params, searchParams }: Props) {
       >
         <TrainingFromQuery locale={locale} searchParams={searchParams} />
       </Suspense>
-      <section
-        id={CUSTOM_TRAINING_ID}
-        aria-labelledby="custom-training-title"
-        className={`${CONTAINER} mt-section grid scroll-mt-24 gap-8 md:grid-cols-12 md:gap-gutter`}
-      >
-        <div className="flex flex-col gap-3 md:col-span-4">
-          <h2 id="custom-training-title" className="type-h2 text-balance">
-            {t("custom.title")}
-          </h2>
-          <p className="max-w-measure text-pretty text-ink-2 type-small">{t("custom.intro")}</p>
-        </div>
-        <div className="min-w-0 self-start md:col-span-8">
-          {/* The form is a client component: it gets only its own namespace. */}
-          <NextIntlClientProvider messages={{ Training }}>
-            <CustomRequestForm />
-          </NextIntlClientProvider>
-        </div>
-      </section>
+      <div id={CUSTOM_TRAINING_ID} className={`${CONTAINER} mt-section scroll-mt-24`}>
+        <PageSection id="custom-training-title" title={t("custom.title")} intro={t("custom.intro")}>
+          <div className="min-w-0 md:w-2/3">
+            {/* The form is a client component: it gets only its own namespace. */}
+            <NextIntlClientProvider messages={{ Training }}>
+              <CustomRequestForm />
+            </NextIntlClientProvider>
+          </div>
+        </PageSection>
+      </div>
     </main>
   );
 }

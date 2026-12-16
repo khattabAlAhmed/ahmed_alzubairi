@@ -1,12 +1,13 @@
 import { FAQ_CATEGORIES } from "@repo/shared";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/empty-state";
+import { GROUP_TITLE } from "@/components/public/parts";
 import { SectionIndex } from "@/components/public/section-index";
 import { cx } from "@/components/ui/cx";
 import type { Faq } from "@/lib/content";
 
-/** The category's small label over its questions' rule. */
-const GROUP_LABEL = "pb-3 text-ink-2 type-small";
+/** The category's title over its questions' rule. */
+const GROUP_LABEL = cx(GROUP_TITLE, "pb-4");
 
 /**
  * One question (FAQ board): the question as the summary with a plus that turns
@@ -51,7 +52,7 @@ export function FaqList({
   });
 
   if (groups.length === 0) {
-    return <EmptyState level={2} title={t("faqPage.empty.title")} text={t("faqPage.empty.text")} />;
+    return <EmptyState variant="page" level={2} title={t("faqPage.empty.title")} text={t("faqPage.empty.text")} />;
   }
 
   return (

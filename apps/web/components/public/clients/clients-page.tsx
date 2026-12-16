@@ -18,11 +18,11 @@ export function ClientsContent({ partners, testimonials }: { partners: Partner[]
   return (
     <div className={cx(CONTAINER, "flex flex-col gap-section")}>
       {partners.length === 0 && testimonials.length === 0 && (
-        <EmptyState level={2} title={t("empty.title")} text={t("empty.text")} />
+        <EmptyState variant="page" level={2} title={t("empty.title")} text={t("empty.text")} />
       )}
       {testimonials.length > 0 && (
         <section aria-labelledby="clients-testimonials">
-          <h2 id="clients-testimonials" className="mb-2 text-ink-2 type-small">
+          <h2 id="clients-testimonials" className="display-face type-section mb-8">
             {t("testimonialsTitle")}
           </h2>
           <TestimonialSet testimonials={testimonials} source={t("source")} />

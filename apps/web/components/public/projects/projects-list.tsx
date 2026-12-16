@@ -51,7 +51,7 @@ export function ProjectsList({
   const n = (value: number) => formatNumber(value, locale);
 
   if (projects.length === 0) {
-    return <EmptyState level={2} title={t("projectsPage.empty.title")} text={t("projectsPage.empty.text")} />;
+    return <EmptyState variant="page" level={2} title={t("projectsPage.empty.title")} text={t("projectsPage.empty.text")} />;
   }
 
   const areaTitles = new Map(areas.map((area) => [area.id, area.title]));
@@ -110,8 +110,8 @@ export function ProjectsList({
       <div className="mt-7 flex flex-col gap-12">
         {shown.length === 0 && (
           <EmptyState
+            variant="page"
             level={2}
-            outline={false}
             title={t("projectsPage.noResults.title")}
             text={t("projectsPage.noResults.text")}
             action={<MoreLink href="/projects" label={t("clearFilters")} />}

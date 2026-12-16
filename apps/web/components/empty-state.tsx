@@ -12,6 +12,10 @@ import { cx } from "@/components/ui/cx";
  *
  * `level` keeps the outline right: 1 when the empty state is the whole page
  * (as on the account and editor pages), 2 or 3 inside a page.
+ *
+ * `variant="page"` is the public site's (Portrait) empty state: no dashed
+ * record, a hairline, the title as a statement and the reason in body type.
+ * An empty public list reads as a sentence from him, not as a missing row.
  */
 export function EmptyState({
   title,
@@ -19,6 +23,7 @@ export function EmptyState({
   action,
   level = 1,
   outline = true,
+  variant = "record",
   className,
 }: {
   title: string;
@@ -28,9 +33,19 @@ export function EmptyState({
   action?: ReactNode;
   level?: 1 | 2 | 3;
   outline?: boolean;
+  variant?: "record" | "page";
   className?: string;
 }) {
   const Heading = `h${level}` as const;
+  if (variant === "page") {
+    return (
+      <section className={cx("flex flex-col gap-3 border-t border-rule pt-8 pb-4", className)}>
+        <Heading className="type-statement max-w-[24em] text-balance">{title}</Heading>
+        <p className="type-body max-w-measure text-pretty text-ink-2">{text}</p>
+        {action && <div className="mt-2 flex flex-wrap items-center gap-3">{action}</div>}
+      </section>
+    );
+  }
   return (
     <section className={cx("flex flex-col gap-2.5 border-t-2 border-rule py-5.5", className)}>
       {outline && (

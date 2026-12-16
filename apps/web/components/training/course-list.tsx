@@ -27,7 +27,7 @@ export function CourseList({ courses, type }: { courses: Course[]; type: CourseT
 
   return (
     <section aria-labelledby="training-schedule">
-      <h2 id="training-schedule" className="mb-2 text-ink-2 type-small">
+      <h2 id="training-schedule" className="display-face type-section mb-8">
         {t("trainingPage.scheduleTitle")}
       </h2>
       {(present.length > 1 || type !== null) && (
@@ -42,8 +42,8 @@ export function CourseList({ courses, type }: { courses: Course[]; type: CourseT
       )}
       {shown.length === 0 ? (
         <EmptyState
+          variant="page"
           level={3}
-          outline={false}
           title={type ? t("trainingPage.emptyFilteredTitle") : t("trainingPage.emptyTitle")}
           text={type ? t("emptyFiltered") : t("empty")}
         />

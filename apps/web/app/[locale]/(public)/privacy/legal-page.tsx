@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { LanguageFallback } from "@/components/language-switch";
 import { formatMonth } from "@/components/public/home/format";
-import { CONTAINER, Ledger, PAGE_TITLE } from "@/components/public/parts";
+import { CONTAINER, DETAIL_TITLE, Ledger } from "@/components/public/parts";
 import { ARTICLE_PROSE, contentHeadings, RichText } from "@/components/public/rich-text/rich-text";
 import { SectionIndex } from "@/components/public/section-index";
 import { MAIN_CONTENT_ID } from "@/components/skip-link";
@@ -57,14 +57,15 @@ export function legalPage(key: LegalKey) {
       getTranslations({ locale, namespace: "Footer" }),
     ]);
 
-    // The Legal board: one record under the rule. The start column
-    // names both legal pages; the text reads at the article measure.
+    // The Legal board: the page's name, then the start column (both legal
+    // pages under the index's own rule) beside the text at the article measure.
     return (
       <main id={MAIN_CONTENT_ID} className="flex-1">
         {/* A page with no translation sends the switch home instead (§6.1). */}
         {!page.availableIn.includes(otherLocale(locale)) && <LanguageFallback href="/" />}
-        <article className={cx(CONTAINER, "pt-8 pb-section md:pt-12")}>
-          <div className="grid gap-8 border-t border-rule pt-6 lg:grid-cols-12 lg:gap-gutter">
+        <article className={cx(CONTAINER, "pt-8 pb-section md:pt-14")}>
+          <h1 className={cx(DETAIL_TITLE, "mb-10 text-balance settle md:mb-14")}>{page.title}</h1>
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-gutter">
             <aside className="flex flex-col gap-4 self-start lg:col-span-3">
               <SectionIndex
                 label={t("indexLabel")}
@@ -88,8 +89,7 @@ export function legalPage(key: LegalKey) {
                 </nav>
               )}
             </aside>
-            <div className="flex min-w-0 flex-col gap-5 lg:col-span-6">
-              <h1 className={PAGE_TITLE}>{page.title}</h1>
+            <div className="flex min-w-0 flex-col gap-5 lg:col-span-7 lg:col-start-5">
               {/* The contents links land each part below the sticky header. */}
               <RichText doc={page.body} className={cx(ARTICLE_PROSE, "[&_[id]]:scroll-mt-24")} headingIds={PART_PREFIX} />
             </div>

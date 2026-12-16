@@ -261,9 +261,9 @@ export function splitLines(text: string): string[] {
 
 /**
  * Who a service suits and what the client gets (the Service mockup): two
- * columns, each opened by the rule at the same height. Who it suits is a
- * record row with its label; what you get is a list with a check before each
- * item when the editor wrote one per line.
+ * columns, each opened by the rule at the same height and named by a heading
+ * (no small grey label over the rule). What you get is a list with a check
+ * before each item when the editor wrote one per line.
  */
 export function ServiceFacts({ audience, deliverables }: { audience: string | null; deliverables: string | null }) {
   const t = useTranslations("Pages");
@@ -271,11 +271,8 @@ export function ServiceFacts({ audience, deliverables }: { audience: string | nu
   return (
     <div className="grid gap-x-gutter gap-y-8 md:grid-cols-2">
       {audience && (
-        <section
-          aria-labelledby="service-audience"
-          className="grid grid-cols-[var(--label-col)_minmax(0,1fr)] content-start gap-4 border-t border-b border-t-rule border-b-line py-3.5"
-        >
-          <h2 id="service-audience" className="type-small text-ink-2">
+        <section aria-labelledby="service-audience" className="flex flex-col gap-3 border-t border-rule pt-4">
+          <h2 id="service-audience" className="type-h3">
             {t("audience")}
           </h2>
           <p className="type-body whitespace-pre-line text-pretty">{audience}</p>
@@ -283,7 +280,7 @@ export function ServiceFacts({ audience, deliverables }: { audience: string | nu
       )}
       {deliverables && (
         <section aria-labelledby="service-deliverables" className="flex flex-col border-t border-rule">
-          <h2 id="service-deliverables" className="type-small py-2.5 text-ink-2">
+          <h2 id="service-deliverables" className="type-h3 pt-4 pb-3">
             {t("deliverables")}
           </h2>
           {gets.length > 1 ? (

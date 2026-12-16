@@ -27,11 +27,24 @@ export type PageFact = { label: string; value: string };
 export type LedgerFact = { label: string; value: ReactNode };
 
 /**
- * A page header's title: `type-h1`, a step smaller on phones and tablets where
- * the columns stack (28px Arabic, 26px English, the mockups' size below 900px),
- * so a three-line title reads as two. The line height stays the script's own.
+ * An article's title, set at the reading column: the statement face (the
+ * serif in English, Plex in Arabic), so writing reads as writing.
  */
-export const PAGE_TITLE = "type-h1 max-md:text-[28px] max-md:[:lang(en)_&]:text-[26px] settle";
+export const PAGE_TITLE = "type-statement text-balance settle";
+
+/**
+ * A group's title inside a section (an FAQ category): the display face a
+ * step under the section head, so a group is named, not labelled.
+ */
+export const GROUP_TITLE =
+  "display-face text-[clamp(30px,3.2vw,48px)] [&:lang(ar)]:text-[clamp(24px,2.4vw,34px)] [&:lang(ar)]:leading-[1.3]";
+
+/**
+ * A detail page's name (an area, a service, a project, a legal page): the
+ * display face, big enough to lead the page, a step smaller in Arabic.
+ */
+export const DETAIL_TITLE =
+  "display-face max-w-[16ch] text-[clamp(42px,6.6vw,104px)] [&:lang(ar)]:max-w-none [&:lang(ar)]:text-[clamp(32px,4.6vw,68px)]";
 
 /**
  * The top of every main page (Portrait, 2026-12-16). Never a centred hero.
@@ -121,9 +134,7 @@ export function PageHero({
           <h1
             className={cx(
               "text-balance settle settle-2",
-              detail
-                ? "display-face max-w-[16ch] text-[clamp(42px,6.6vw,104px)] [&:lang(ar)]:max-w-none [&:lang(ar)]:text-[clamp(32px,4.6vw,68px)]"
-                : "type-statement max-w-[22em]",
+              detail ? DETAIL_TITLE : "type-statement max-w-[22em]",
             )}
           >
             {title}
