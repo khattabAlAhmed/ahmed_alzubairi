@@ -95,7 +95,7 @@ export default async function CoursePage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-12 md:col-span-7 lg:col-span-8">
           <ProjectFacts facts={facts} />
           <section aria-labelledby="course-about">
-            <h2 id="course-about" className="mb-2 text-ink-2 type-small">
+            <h2 id="course-about" className="type-h3 mb-3">
               {t("course.about")}
             </h2>
             <div className="border-t border-rule pt-4">

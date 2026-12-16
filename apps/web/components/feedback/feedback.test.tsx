@@ -183,6 +183,18 @@ describe("EmptyState", () => {
     render(<EmptyState title="Nothing here" text="Reason." />);
     expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
   });
+
+  it("on the public site, drops the dashed record and sets the title as a statement under a hairline", () => {
+    const { container } = render(
+      <EmptyState variant="page" level={2} title="No articles yet" text="He writes in Arabic first." action={<a href="#all">All</a>} />,
+    );
+    const heading = screen.getByRole("heading", { level: 2, name: "No articles yet" });
+    expect(heading.className).toContain("type-statement");
+    expect(container.querySelector(".border-dashed")).toBeNull();
+    expect(container.querySelector("section")?.className).toContain("border-t ");
+    expect(screen.getByText("He writes in Arabic first.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "All" })).toBeTruthy();
+  });
 });
 
 describe("ListSkeleton", () => {

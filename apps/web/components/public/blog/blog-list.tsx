@@ -77,22 +77,22 @@ export function BlogList({
         {result.total === 0 ? (
           query.q ? (
             <EmptyState
+              variant="page"
               level={2}
-              outline={false}
               title={t("noSearchResults.title", { q: query.q })}
               text={t("noSearchResults.text")}
               action={allWriting(t("noSearchResults.action"))}
             />
           ) : filtered ? (
             <EmptyState
+              variant="page"
               level={2}
-              outline={false}
               title={t("noAreaResults.title")}
               text={t("noAreaResults.text")}
               action={allWriting(t("noAreaResults.action"))}
             />
           ) : (
-            <EmptyState level={2} title={t("emptyState.title")} text={t("emptyState.text")} />
+            <EmptyState variant="page" level={2} title={t("emptyState.title")} text={t("emptyState.text")} />
           )
         ) : (
           <ArticleList>

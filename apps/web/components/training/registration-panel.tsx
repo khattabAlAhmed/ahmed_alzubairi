@@ -140,7 +140,7 @@ export function RegistrationFrame({
   className?: string;
 }) {
   return (
-    <div className={cx("flex flex-col gap-3 border-t-2 border-rule bg-surface p-4.5", className)}>
+    <div className={cx("flex flex-col gap-3 border-t border-rule bg-surface p-4.5", className)}>
       {facts.length > 0 && (
         <dl className="border-t border-line">
           {facts.map((fact) => (

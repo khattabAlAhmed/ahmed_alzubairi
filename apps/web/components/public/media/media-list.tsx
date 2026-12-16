@@ -44,7 +44,7 @@ export function MediaList({ items, query }: { items: MediaItem[]; query: MediaLi
   const kept = listingQuery(query);
 
   if (items.length === 0) {
-    return <EmptyState level={2} title={t("emptyState.title")} text={t("emptyState.text")} />;
+    return <EmptyState variant="page" level={2} title={t("emptyState.title")} text={t("emptyState.text")} />;
   }
 
   const filtered = query.category !== null;
@@ -107,8 +107,8 @@ export function MediaList({ items, query }: { items: MediaItem[]; query: MediaLi
       <div className="mt-7">
         {shown.length === 0 ? (
           <EmptyState
+            variant="page"
             level={2}
-            outline={false}
             title={t("noResultsState.title")}
             text={t("noResultsState.text")}
             action={<MoreLink href={MEDIA_PATH} label={t("noResultsState.action")} />}

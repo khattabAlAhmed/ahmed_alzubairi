@@ -49,6 +49,7 @@ export function ExpertiseListPage({
       <div className={cx(CONTAINER, "grid gap-section")}>
         {empty ? (
           <EmptyState
+            variant="page"
             level={2}
             title={t("emptyExpertiseTitle")}
             text={t("emptyExpertise")}
