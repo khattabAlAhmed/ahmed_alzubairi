@@ -9,7 +9,6 @@ import { Badge, DatedDivider, LanguageTabs, MonthlyChart, StatTile, TextArea, Te
 import { cx, INLINE_LINK } from "@/components/ui/cx";
 import { ChatMessage } from "@/components/workspace/chat-message";
 import { DataTable } from "@/components/workspace/data-table";
-import { DocumentCard } from "@/components/workspace/document-card";
 import type { FileChipData } from "@/components/workspace/file-chip";
 import { MeetingCard } from "@/components/workspace/meeting-card";
 import { StatusPill } from "@/components/workspace/status-pill";
@@ -41,7 +40,6 @@ export async function WorkspaceSection({ locale }: Props) {
       <NextIntlClientProvider locale={locale} messages={{ Workspace }}>
         <ChatBlock locale={locale} />
         <MeetingBlock locale={locale} />
-        <DocumentsBlock locale={locale} />
         <TableBlock locale={locale} />
         <StatsBlock locale={locale} />
         <EditorBlock locale={locale} />
@@ -85,7 +83,6 @@ async function ShellBlock({ locale }: Props) {
           <p className="px-4.5 pt-3.5 pb-1 text-xs font-medium text-ink-2">{t("shell.work")}</p>
           {link("home")}
           {link("consultations", true, 3)}
-          {link("documents", false, 2)}
           {link("messages")}
           <p className="px-4.5 pt-3.5 pb-1 text-xs font-medium text-ink-2">{t("shell.content")}</p>
           {link("projects")}
@@ -195,78 +192,6 @@ async function MeetingBlock({ locale }: Props) {
         <InlineNotice tone="info" title={t("meeting.changed")} />
       </div>
       <DsNote className="mt-4">{t("meeting.note")}</DsNote>
-    </DsBlock>
-  );
-}
-
-/* ------------------------------------------------------------ documents -- */
-
-async function DocumentsBlock({ locale }: Props) {
-  const t = await getTranslations({ locale, namespace: "DesignSystemWorkspace" });
-  const more = (label: string) => (
-    <a href="#workspace" className="border-b border-current py-1 text-sm text-accent transition-state hover:text-ink focus-ring">
-      {label}
-    </a>
-  );
-  return (
-    <DsBlock title={t("documents.title")}>
-      <div className="grid gap-8 lg:grid-cols-[4fr_8fr]">
-        <div className="flex flex-col gap-1.5">
-          <p className="text-ink-2 type-small">{t("documents.list")}</p>
-          <div className="border-t-2 border-rule">
-            <DocumentCard
-              title={t("documents.letter")}
-              category="thank_you_letter"
-              accessMode="view"
-              status="granted"
-              note={t("documents.until")}
-              actions={more(t("documents.open"))}
-            />
-            <DocumentCard
-              title={t("documents.certificate")}
-              category="experience_certificate"
-              accessMode="view_download"
-              status="granted"
-              note={t("documents.noExpiry")}
-              actions={more(t("documents.open"))}
-            />
-            <DocumentCard
-              title={t("documents.expired")}
-              category="course_certificate"
-              accessMode="view"
-              status="expired"
-              note={t("documents.endedOn")}
-              actions={more(t("documents.requestAgain"))}
-            />
-          </div>
-        </div>
-        {/* A still picture of the viewer's frame around a watermarked page. */}
-        <div className="flex flex-col border border-line">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-b border-rule border-b-line px-3.5 py-2.5">
-            <p className="font-medium type-small">{t("documents.letter")}</p>
-            <div className="flex items-center gap-2.5">
-              <Badge>{t("documents.pageOf")}</Badge>
-            </div>
-          </div>
-          <div className="flex justify-center bg-surface px-3 py-5">
-            <div
-              aria-hidden="true"
-              className="relative flex aspect-[1/1.414] w-full max-w-75 flex-col gap-2.5 overflow-hidden border border-line bg-white p-7"
-            >
-              {["w-2/5", "w-full", "w-full", "w-4/5", "w-full", "w-3/5"].map((width, index) => (
-                <span key={index} className={cx("h-1.5 bg-[#e3e5e6]", width)} />
-              ))}
-              <span className="pointer-events-none absolute -inset-[40%] grid -rotate-30 grid-cols-2 place-content-center gap-15 text-[13px] text-[rgb(26_28_30/0.13)]">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <span key={index}>{t("documents.watermarkSample")}</span>
-                ))}
-              </span>
-            </div>
-          </div>
-          <p className="border-t border-line px-3.5 py-2.5 text-[13px] leading-[1.7] text-ink-2">{t("documents.viewerNote")}</p>
-        </div>
-      </div>
-      <DsNote className="mt-4">{t("documents.note")}</DsNote>
     </DsBlock>
   );
 }

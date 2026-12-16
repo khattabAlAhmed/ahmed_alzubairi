@@ -15,14 +15,12 @@
     "resources": "أدوات ومراجع",
     "media": "حيث تحدّث",
     "clients": "جهات عمل معها",
-    "documents": "الوثائق والشهادات",
     "faq": "الأسئلة الشائعة",
     "contact": "تواصل",
     "requestConsultation": "اطلب استشارة",
     "footerSite": "الموقع",
     "footerKnowledge": "المعرفة",
-    "footerContact": "تواصل",
-    "documentsShort": "الوثائق"
+    "footerContact": "تواصل"
   },
   "Header": {
     "openMenu": "فتح القائمة",
@@ -75,7 +73,6 @@
     "navLabel": "قائمة الحساب",
     "title": "حسابي",
     "consultations": "استشاراتي",
-    "documents": "وثائقي المتاحة",
     "courses": "دوراتي",
     "profile": "الملف الشخصي",
     "empty": "لا يوجد شيء هنا بعد.",
@@ -83,13 +80,11 @@
     "states": {
       "loading": {
         "consultations": "جارٍ تحميل استشاراتك",
-        "documents": "جارٍ تحميل وثائقك",
         "courses": "جارٍ تحميل دوراتك",
         "page": "جارٍ تحميل الصفحة"
       },
       "error": {
         "consultations": "لم تُحمَّل استشاراتك",
-        "documents": "لم تُحمَّل وثائقك",
         "courses": "لم تُحمَّل دوراتك",
         "page": "لم تُحمَّل هذه الصفحة",
         "text": "قد يكون الاتصال ضعيفاً. باقي حسابك يعمل.",

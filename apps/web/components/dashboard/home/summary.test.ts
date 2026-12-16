@@ -47,12 +47,12 @@ const NOW = new Date("2026-11-18T12:00:00Z");
 const ADMIN = set(summaryPermissions());
 
 describe("loadSummary", () => {
-  it("gives the admin all six numbers, in order, from head count queries", async () => {
+  it("gives the admin all five numbers, in order, from head count queries", async () => {
     const { client, queries } = fakeClient();
     const items = await loadSummary(ADMIN, { client, now: NOW });
     expect(items.map((item) => item.key)).toEqual([...SUMMARY_KEYS]);
     expect(items.every((item) => item.count === 3 && item.scope === undefined)).toBe(true);
-    expect(queries).toHaveLength(6);
+    expect(queries).toHaveLength(5);
     for (const query of queries) {
       expect(query.select).toEqual(["id", { count: "exact", head: true }]);
     }
@@ -67,7 +67,6 @@ describe("loadSummary", () => {
         "consultations",
         [["eq", "kind", "consultation"], ["in", "status", ["new", "in_review", "in_progress", "scheduled"]]],
       ],
-      ["document_requests", [["in", "status", ["pending_review", "in_contact"]]]],
       ["contact_messages", [["is", "read_at", null]]],
       ["course_registrations", [["gte", "created_at", "2026-11-11T12:00:00.000Z"]]],
       ["newsletter_subscribers", [["gte", "created_at", "2026-11-11T12:00:00.000Z"]]],
@@ -75,7 +74,6 @@ describe("loadSummary", () => {
     expect(Object.fromEntries(items.map((item) => [item.key, [item.href, item.days]]))).toEqual({
       newRequests: ["/dashboard/consultations?status=new&kind=consultation", undefined],
       activeConsultations: ["/dashboard/consultations?kind=consultation", undefined],
-      documentRequests: ["/dashboard/document-requests", undefined],
       unreadMessages: ["/dashboard/messages?read=unread", undefined],
       registrations: ["/dashboard/training/registrations", 7],
       newSubscribers: ["/dashboard/newsletter", 7],
@@ -96,7 +94,6 @@ describe("loadSummary", () => {
     expect(items.map((item) => [item.key, item.scope])).toEqual([
       ["newRequests", "assigned"],
       ["activeConsultations", "assigned"],
-      ["documentRequests", undefined],
       ["unreadMessages", undefined],
     ]);
     expect(queries.map((query) => query.table)).not.toContain("course_registrations");
@@ -118,7 +115,6 @@ describe("loadSummary", () => {
   // Refused cases: without the permission, no query and no line.
   it.each([
     ["consultations", ["newRequests", "activeConsultations"], [PERMISSIONS.CONSULTATIONS_VIEW_ALL, PERMISSIONS.CONSULTATIONS_REPLY]],
-    ["document_requests", ["documentRequests"], [PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND]],
     ["contact_messages", ["unreadMessages"], [PERMISSIONS.MESSAGES_VIEW]],
     ["course_registrations", ["registrations"], [PERMISSIONS.TRAINING_MANAGE]],
     ["newsletter_subscribers", ["newSubscribers"], [PERMISSIONS.CONTENT_MANAGE]],
@@ -128,7 +124,7 @@ describe("loadSummary", () => {
     const items = await loadSummary(granted, { client, now: NOW });
     expect(queries.map((query) => query.table)).not.toContain(table);
     for (const key of keys) expect(items.map((item) => item.key)).not.toContain(key);
-    expect(items).toHaveLength(6 - keys.length);
+    expect(items).toHaveLength(5 - keys.length);
   });
 
   it("queries nothing, not even a client, for a member with no summary permission", async () => {
@@ -146,7 +142,7 @@ describe("loadSummary", () => {
     );
     const items = await loadSummary(ADMIN, { client, now: NOW, log });
     expect(items.map((item) => item.key)).not.toContain("unreadMessages");
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(4);
     expect(log).toHaveBeenCalledExactlyOnceWith("dashboard: unreadMessages count failed");
   });
 
@@ -156,7 +152,7 @@ describe("loadSummary", () => {
       throw new Error("network down");
     });
     expect(await loadSummary(ADMIN, { client, now: NOW, log })).toEqual([]);
-    expect(log).toHaveBeenCalledTimes(6);
+    expect(log).toHaveBeenCalledTimes(5);
   });
 
   it("reads a null count as zero", async () => {

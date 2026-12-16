@@ -268,7 +268,6 @@ const LISTS: { kind: ListSkeletonKind; rows: number }[] = [
   { kind: "articles", rows: 3 },
   { kind: "resources", rows: 2 },
   { kind: "courses", rows: 1 },
-  { kind: "documents", rows: 2 },
 ];
 
 async function ListsBlock({ locale }: Props) {

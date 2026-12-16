@@ -36,7 +36,6 @@ describe("nav links", () => {
       "/about",
       "/expertise",
       "/projects",
-      "/documents",
       "/training",
       "/blog",
       "/media",
@@ -46,7 +45,7 @@ describe("nav links", () => {
 
   it("shows a link to an optional section only once it is filled", () => {
     expect(shownLinks(MENU_NAV, []).map((item) => item.href)).toEqual(["/", "/about", "/expertise", "/projects", "/contact"]);
-    expect(shownLinks(MENU_NAV, ["documents"]).map((item) => item.href)).toContain("/documents");
+    expect(shownLinks(MENU_NAV, ["blog"]).map((item) => item.href)).toContain("/blog");
     expect(shownLinks(MENU_NAV, [...OPTIONAL_SECTIONS])).toEqual([...MENU_NAV]);
   });
 

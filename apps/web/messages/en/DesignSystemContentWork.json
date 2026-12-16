@@ -235,25 +235,6 @@
     "seatsValue": "8 of 20",
     "seatsFull": "0 of 20"
   },
-  "document": {
-    "title": "Public document item",
-    "intro": "Title and category only, no content or preview. Choosing several documents opens one request.",
-    "samples": [
-      {
-        "category": "thank_you_letter",
-        "title": "Thank-you letter from an international organization · Protection programme"
-      },
-      {
-        "category": "experience_certificate",
-        "title": "Experience certificate · Governance consultant"
-      },
-      {
-        "category": "course_certificate",
-        "title": "Certificate in humanitarian protection"
-      }
-    ],
-    "hint": "Tick two or more documents to see the request bar."
-  },
   "faq": {
     "title": "FAQ",
     "intro": "Questions grouped by section, opened one at a time.",

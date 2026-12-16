@@ -52,7 +52,7 @@ const posthog = (overrides: Partial<Record<"enabled" | "downloads" | "signupShar
 }) as never;
 
 describe("loadStatistics", () => {
-  it("gives the admin all seven KPIs, from the user client", async () => {
+  it("gives the admin all six KPIs, from the user client", async () => {
     const { client, queries } = fakeClient((query) =>
       query.select[0] === "id, created_at, first_reply_at" ? { data: [], error: null } : { count: 2, error: null },
     );
@@ -60,8 +60,8 @@ describe("loadStatistics", () => {
     expect(kpis.map((kpi) => kpi.key)).toEqual([...KPI_KEYS]);
     expect(kpis.some((kpi) => "unavailable" in kpi)).toBe(false);
     expect(windows).toHaveLength(12);
-    // 12 head counts each for consultations, document requests, registrations; 13 for the newsletter; 1 read for first reply (empty page).
-    expect(queries).toHaveLength(12 * 3 + 13 + 1);
+    // 12 head counts each for consultations and registrations; 13 for the newsletter; 1 read for first reply (empty page).
+    expect(queries).toHaveLength(12 * 2 + 13 + 1);
     for (const query of queries.filter((q) => q.select[1])) {
       expect(query.select[1]).toEqual({ count: "exact", head: true });
     }
@@ -110,7 +110,6 @@ describe("loadStatistics", () => {
       const tables: Record<string, string> = {
         consultations: "consultations",
         firstReply: "consultations",
-        documentRequests: "document_requests",
         registrations: "course_registrations",
         newsletter: "newsletter_subscribers",
       };
@@ -146,19 +145,19 @@ describe("loadStatistics", () => {
     const ph = posthog({ enabled: () => false });
     const { kpis } = await loadStatistics(ALL, "UTC", { client, now: NOW, posthog: ph, log });
     expect(kpis.filter((kpi) => "unavailable" in kpi).map((kpi) => kpi.key)).toEqual(["downloads", "signupShare"]);
-    expect(kpis.filter((kpi) => !("unavailable" in kpi))).toHaveLength(5);
+    expect(kpis.filter((kpi) => !("unavailable" in kpi))).toHaveLength(4);
     expect(log).not.toHaveBeenCalled();
   });
 
   it("shows a tile as unavailable when its PostHog query or its DB read fails, and logs it", async () => {
     const log = vi.fn();
     const { client } = fakeClient((query) =>
-      query.table === "document_requests" ? { count: null, error: { code: "42501" } } : query.select[0] === "id, created_at, first_reply_at" ? { data: [], error: null } : { count: 1, error: null },
+      query.table === "course_registrations" ? { count: null, error: { code: "42501" } } : query.select[0] === "id, created_at, first_reply_at" ? { data: [], error: null } : { count: 1, error: null },
     );
     const ph = posthog({ downloads: vi.fn(async () => Promise.reject(new Error("posthog query failed: 500"))) });
     const { kpis } = await loadStatistics(ALL, "UTC", { client, now: NOW, posthog: ph, log });
-    expect(kpis.filter((kpi) => "unavailable" in kpi).map((kpi) => kpi.key)).toEqual(["documentRequests", "downloads"]);
-    expect(log).toHaveBeenCalledWith("statistics: documentRequests unavailable");
+    expect(kpis.filter((kpi) => "unavailable" in kpi).map((kpi) => kpi.key)).toEqual(["registrations", "downloads"]);
+    expect(log).toHaveBeenCalledWith("statistics: registrations unavailable");
     expect(log).toHaveBeenCalledWith("statistics: downloads unavailable");
   });
 

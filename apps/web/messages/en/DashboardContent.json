@@ -9,8 +9,6 @@
     "training": "Training",
     "consultations": "Consultations",
     "clients": "Clients",
-    "documentRequests": "Document requests",
-    "documents": "Documents",
     "team": "Team",
     "settings": "Settings",
     "statistics": "Statistics"
@@ -29,8 +27,6 @@
       "training": "Courses, their registrations and custom training requests.",
       "consultations": "Client consultations: chats, statuses, assignment and meetings.",
       "clients": "Client accounts: find one, disable or reactivate it.",
-      "documentRequests": "Requests to see protected documents: recommend, decide, withdraw, and the access log.",
-      "documents": "Protected certificates, letters and photos: upload, edit and publish.",
       "team": "Members, roles and permissions, and the audit log.",
       "settings": "Contact details, social links and the CV.",
       "statistics": "Monthly numbers: consultations, reply times, documents, training, newsletter and visitors."

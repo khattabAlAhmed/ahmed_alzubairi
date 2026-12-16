@@ -8,7 +8,7 @@ import {
   type UseLibraryPhotoResponse,
 } from "@repo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { sendJson, type SendResult } from "../documents/send";
+import { sendJson, type SendResult } from "../send";
 import { uploadFile, UploadError } from "../content/upload";
 
 /** The library, from `GET /api/admin/library` (`content.manage`). */

@@ -11,8 +11,6 @@
     "footer": "In the footer",
     "selected": "Service chosen · with attachments",
     "filed": "After sending · the request in your record",
-    "one": "One document",
-    "several": "Several documents",
     "signIn": "Sign in · wrong password",
     "reason": "Why an account",
     "consent": "Consent missing"
@@ -28,10 +26,6 @@
   "consultation": {
     "title": "Consultation request",
     "intro": "The service and organization, a short title, what you're facing, and attachments. Once sent, the request is a record in your account."
-  },
-  "dialog": {
-    "title": "Document request dialog",
-    "intro": "The chosen documents, the purpose, then send. The decision is Ahmed's."
   },
   "training": {
     "title": "Custom training request",
@@ -62,11 +56,6 @@
     "org": "Directorate of services",
     "consultationTitle": "Review of internal rules before approval",
     "description": "We have a 42-page draft of internal rules and need a decision before the end of the month.",
-    "purpose": "We're preparing a consultant qualification file for a tender and need to verify experience.",
-    "documents": [
-      "Thank-you letter from an international organization · Protection programme",
-      "Experience certificate · Governance consultant"
-    ],
     "trainingOrg": "A local organization",
     "topic": "Community referral for a new field team",
     "count": "25",

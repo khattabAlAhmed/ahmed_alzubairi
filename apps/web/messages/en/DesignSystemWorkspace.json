@@ -8,7 +8,6 @@
     "content": "Content",
     "home": "Home",
     "consultations": "Consultations",
-    "documents": "Document requests",
     "messages": "Messages",
     "projects": "Projects",
     "articles": "Articles",
@@ -41,23 +40,6 @@
     "title": "Meeting card",
     "changed": "The meeting link changed. We've emailed you the new details.",
     "note": "Times are in the reader's zone, and the zone is always named."
-  },
-  "documents": {
-    "title": "Documents and viewer",
-    "list": "My documents",
-    "letter": "Thank-you letter · protection programme",
-    "certificate": "Experience certificate · governance advisor",
-    "expired": "Certificate in humanitarian protection",
-    "until": "until 30 April",
-    "noExpiry": "no expiry",
-    "endedOn": "ended on 1 March",
-    "open": "Open",
-    "requestAgain": "Request it again",
-    "pageOf": "Page 1 of 2",
-    "close": "Close the viewer",
-    "watermarkSample": "Layla M. · 16/03/2026",
-    "viewerNote": "Every opening is logged. The watermark with your name and the date is on every page. The link lasts 60 seconds.",
-    "note": "Only the viewer's frame changed: the watermark, the 60-second signed link and the opening log are as they were."
   },
   "table": {
     "title": "Tables",

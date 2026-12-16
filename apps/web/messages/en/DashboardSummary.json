@@ -4,7 +4,6 @@
   "items": {
     "newRequests": "New consultation requests",
     "activeConsultations": "Open consultations",
-    "documentRequests": "Open document requests, awaiting a decision",
     "unreadMessages": "Unread contact messages",
     "registrations": "Course registrations in the last {days} days",
     "newSubscribers": "New newsletter subscribers in the last {days} days"

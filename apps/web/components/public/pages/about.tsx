@@ -95,8 +95,6 @@ export function AboutPage({
         <PageSection
           id="about-qualifications"
           title={t("qualificationsAndMethod")}
-          intro={t("qualificationsIntro")}
-          more={{ href: "/documents", label: t("documentsLink") }}
         >
           <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             {(qualifications.length > 0 || cvUrl) && (

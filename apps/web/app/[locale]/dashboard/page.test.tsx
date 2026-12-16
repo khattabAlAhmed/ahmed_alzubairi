@@ -96,7 +96,6 @@ describe("dashboard home summary", () => {
       expect.arrayContaining([
         PERMISSIONS.CONSULTATIONS_VIEW_ALL,
         PERMISSIONS.CONSULTATIONS_REPLY,
-        PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
         PERMISSIONS.MESSAGES_VIEW,
         PERMISSIONS.TRAINING_MANAGE,
         PERMISSIONS.CONTENT_MANAGE,
@@ -105,13 +104,12 @@ describe("dashboard home summary", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("shows the admin six numbers", async () => {
+  it("shows the admin five numbers", async () => {
     grant(Object.values(PERMISSIONS));
     const { keys, summary } = await render();
     expect(keys).toEqual([
       "newRequests",
       "activeConsultations",
-      "documentRequests",
       "unreadMessages",
       "registrations",
       "newSubscribers",
@@ -123,7 +121,7 @@ describe("dashboard home summary", () => {
     expect(summary).not.toContain("DashboardSummary.assigned");
   });
 
-  it("shows an assistant consultant only assigned consultations, document requests and messages", async () => {
+  it("shows an assistant consultant only assigned consultations and messages", async () => {
     grant([
       PERMISSIONS.CONSULTATIONS_REPLY,
       PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
@@ -131,7 +129,7 @@ describe("dashboard home summary", () => {
       PERMISSIONS.MESSAGES_VIEW,
     ]);
     const { keys, summary } = await render();
-    expect(keys).toEqual(["newRequests", "activeConsultations", "documentRequests", "unreadMessages"]);
+    expect(keys).toEqual(["newRequests", "activeConsultations", "unreadMessages"]);
     expect(summary).toContain("DashboardSummary.assigned.newRequests");
     expect(summary).toContain("DashboardSummary.assigned.activeConsultations");
     expect(mocks.loadNewRegistrationCount).not.toHaveBeenCalled();

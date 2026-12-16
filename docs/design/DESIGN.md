@@ -174,7 +174,6 @@ components:
     ChatThread: "A consultation as correspondence: status on top, messages by day, the composer."
     ContentEditor: "The content editor: Arabic and English tabs, draft or published, preview."
     DataTable: "Dashboard tables: sort, filter, select, row actions; stacked on phones."
-    DocumentViewer: "The client's documents and the viewer around a watermarked page."
     MeetingCard: "A meeting: day block, title, local time with the zone named, platform link."
     StatTile: "Dashboard home: what needs attention first, then the monthly chart."
 ---
@@ -374,6 +373,5 @@ Every item in `docs/design/components.md` has a card in the design system. Each 
 - **ChatThread**: A consultation as correspondence: status on top, messages by day, the composer.
 - **ContentEditor**: The content editor: Arabic and English tabs, draft or published, preview.
 - **DataTable**: Dashboard tables: sort, filter, select, row actions; stacked on phones.
-- **DocumentViewer**: The client's documents and the viewer around a watermarked page.
 - **MeetingCard**: A meeting: day block, title, local time with the zone named, platform link.
 - **StatTile**: Dashboard home: what needs attention first, then the monthly chart.

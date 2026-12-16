@@ -5,10 +5,9 @@ import type { Messages } from "next-intl";
  * something published in the page's language (Ahmed's review, 2026-12-06:
  * no link to an empty page). `getFilledSections` says which are filled.
  */
-export type OptionalSection = "documents" | "blog" | "training" | "resources" | "media" | "clients" | "faq";
+export type OptionalSection = "blog" | "training" | "resources" | "media" | "clients" | "faq";
 
 export const OPTIONAL_SECTIONS = [
-  "documents",
   "blog",
   "training",
   "resources",
@@ -33,7 +32,6 @@ export const MENU_NAV = [
   { href: "/about", label: "about" },
   { href: "/expertise", label: "expertise" },
   { href: "/projects", label: "projects" },
-  { href: "/documents", label: "documents", section: "documents" },
   { href: "/training", label: "training", section: "training" },
   { href: "/blog", label: "blog", section: "blog" },
   { href: "/media", label: "media", section: "media" },
@@ -54,7 +52,6 @@ const FOOTER_KNOWLEDGE = [
   { href: "/blog", label: "blog", section: "blog" },
   { href: "/resources", label: "resources", section: "resources" },
   { href: "/media", label: "media", section: "media" },
-  { href: "/documents", label: "documents", section: "documents" },
   { href: "/faq", label: "faq", section: "faq" },
 ] as const satisfies readonly NavItem<NavLabel>[];
 
@@ -83,7 +80,6 @@ export function shownLinks<Item extends { href: string }>(items: readonly Item[]
 
 export const ACCOUNT_NAV = [
   { href: "/account/consultations", label: "consultations" },
-  { href: "/account/documents", label: "documents" },
   { href: "/account/courses", label: "courses" },
   { href: "/account/profile", label: "profile" },
 ] as const satisfies readonly NavItem<AccountLabel>[];

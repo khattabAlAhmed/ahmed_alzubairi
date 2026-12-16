@@ -16,8 +16,6 @@ describe("dashboard menu", () => {
       PERMISSIONS.CONSULTATIONS_VIEW_ALL,
       PERMISSIONS.CONSULTATIONS_REPLY,
       PERMISSIONS.CLIENTS_VIEW_ALL,
-      PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
-      PERMISSIONS.DOCUMENTS_MANAGE,
       PERMISSIONS.TEAM_MANAGE,
     ]);
   });
@@ -131,7 +129,7 @@ describe("dashboard menu", () => {
     expect(keys).not.toContain("consultations");
   });
 
-  it("hides Clients and Documents from a content editor, and shows Newsletter and Document requests", () => {
+  it("hides Clients from a content editor, and shows Newsletter", () => {
     const editor = new Set<Permission>([
       PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
       PERMISSIONS.DOCUMENTS_VIEW,
@@ -142,26 +140,18 @@ describe("dashboard menu", () => {
       "content",
       "testimonials",
       "newsletter",
-      "documentRequests",
       "statistics",
     ]);
   });
 
-  it("shows Document requests only with document_requests.recommend", () => {
-    expect(
-      visibleSections(new Set([PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND])).map((s) => s.key),
-    ).toEqual(["home", "documentRequests", "statistics"]);
-    const decideOnly = visibleSections(new Set([PERMISSIONS.DOCUMENT_REQUESTS_DECIDE]));
-    expect(decideOnly.map((s) => s.key)).toEqual(["home"]);
-  });
-
-  it("shows Documents only with documents.manage", () => {
-    expect(visibleSections(new Set([PERMISSIONS.DOCUMENTS_MANAGE])).map((s) => s.key)).toEqual([
-      "home",
-      "documents",
+  it("shows no documents section, whatever the documents permissions", () => {
+    const documents = new Set<Permission>([
+      PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
+      PERMISSIONS.DOCUMENT_REQUESTS_DECIDE,
+      PERMISSIONS.DOCUMENTS_MANAGE,
+      PERMISSIONS.DOCUMENTS_VIEW,
     ]);
-    const viewOnly = visibleSections(new Set([PERMISSIONS.DOCUMENTS_VIEW])).map((s) => s.key);
-    expect(viewOnly).not.toContain("documents");
+    expect(visibleSections(documents).map((s) => s.key)).toEqual(["home"]);
   });
 
   it("hides Team, Clients and Messages from a member who holds every other permission", () => {
@@ -180,8 +170,6 @@ describe("dashboard menu", () => {
       "content",
       "testimonials",
       "newsletter",
-      "documentRequests",
-      "documents",
       "statistics",
     ]);
   });
@@ -195,8 +183,6 @@ describe("dashboard menu", () => {
         PERMISSIONS.CONSULTATIONS_VIEW_ALL,
         PERMISSIONS.CLIENTS_VIEW_ALL,
         PERMISSIONS.TRAINING_MANAGE,
-        PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
-        PERMISSIONS.DOCUMENTS_MANAGE,
         PERMISSIONS.TEAM_MANAGE,
       ]),
     ).map((s) => s.key);
@@ -209,8 +195,6 @@ describe("dashboard menu", () => {
       "training",
       "consultations",
       "clients",
-      "documentRequests",
-      "documents",
       "team",
       "settings",
       "statistics",
@@ -230,7 +214,6 @@ describe("dashboard menu", () => {
     expect([...sectionKeys(section!)].sort()).toEqual(
       [
         PERMISSIONS.CONSULTATIONS_VIEW_ALL,
-        PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
         PERMISSIONS.TRAINING_MANAGE,
         PERMISSIONS.CONTENT_MANAGE,
         PERMISSIONS.TEAM_MANAGE,
