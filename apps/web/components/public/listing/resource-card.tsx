@@ -114,7 +114,7 @@ export function ResourceCard({
   );
 }
 
-/** Resource rows under the 2px rule. */
+/** Resource rows under the rule. */
 export function ResourceList({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("border-t-2 border-rule", className)}>{children}</div>;
+  return <div className={cx("border-t border-rule", className)}>{children}</div>;
 }

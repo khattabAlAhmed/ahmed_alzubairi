@@ -28,7 +28,7 @@ export function ContactSection({
 
   return (
     <aside aria-labelledby={headingId} data-section="contact" className={cx(CONTAINER, "mt-section")}>
-      <div className="flex flex-col gap-4 border-t-2 border-rule pt-7 md:flex-row md:items-end md:justify-between md:gap-gutter">
+      <div className="flex flex-col gap-4 border-t border-rule pt-7 md:flex-row md:items-end md:justify-between md:gap-gutter">
         <div className="flex min-w-0 flex-col gap-2">
           <h2 id={headingId} className="type-h2 text-balance">
             {heading}

@@ -15,7 +15,7 @@ export function ClientsSkeleton({ label }: { label: string }) {
         {label}
       </span>
       <div aria-busy="true" className="flex flex-col gap-section">
-        <div aria-hidden="true" className="grid gap-x-gutter gap-y-10 border-t-2 border-rule pt-6 lg:grid-cols-12">
+        <div aria-hidden="true" className="grid gap-x-gutter gap-y-10 border-t border-rule pt-6 lg:grid-cols-12">
           <div className="flex flex-col gap-4 lg:col-span-7">
             <Skeleton className="h-3 w-1/4" />
             <SkeletonText lines={3} className="[&>*]:h-5" />

@@ -154,14 +154,14 @@ export function ExpertiseDetailPage({
       <div className={cx(CONTAINER, "mt-section grid gap-section")}>
         {(area.body || services.length > 0) && (
           <section aria-labelledby="area-meaning" className="grid gap-x-gutter gap-y-6 md:grid-cols-12">
-            <h2 id="area-meaning" className="type-small text-ink-2 md:col-span-3">
+            <h2 id="area-meaning" className="type-statement max-w-[22em] text-balance md:col-span-12">
               {t("areaMeaning", { area: area.title })}
             </h2>
-            {area.body && <RichText doc={area.body} className="max-w-measure md:col-span-9 lg:col-span-6" />}
+            {area.body && <RichText doc={area.body} className="max-w-measure md:col-span-9 lg:col-span-7" />}
             {services.length > 0 && (
               <nav
                 aria-labelledby="area-services"
-                className="border-t-2 border-rule md:col-span-9 md:col-start-4 lg:col-span-3 lg:col-start-10"
+                className="self-start border-t border-rule md:col-span-9 lg:col-span-4 lg:col-start-9"
               >
                 <p id="area-services" className="type-caption py-2.5 text-ink-2">
                   {t("areaServices")}

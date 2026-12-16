@@ -57,14 +57,16 @@ export function AboutPage({
       <div className={cx(CONTAINER, "mt-section grid gap-section")}>
         {(rest || stats.length > 0) && (
           <section aria-labelledby="about-in-short" className="grid gap-x-gutter gap-y-6 md:grid-cols-12">
-            <h2 id="about-in-short" className="type-small text-ink-2 md:col-span-3">
+            {/* Named for assistive tech only: a small label over the text would
+                be a kicker. The text starts at the page's edge, under the hero. */}
+            <h2 id="about-in-short" className="sr-only">
               {t("inShort")}
             </h2>
-            {rest && <RichText doc={rest} className="max-w-measure md:col-span-9 lg:col-span-6" />}
+            {rest && <RichText doc={rest} className="max-w-measure md:col-span-10 lg:col-span-7" />}
             {stats.length > 0 && (
               <StatLedger
                 stats={stats}
-                className="self-start md:col-span-9 md:col-start-4 lg:col-span-3 lg:col-start-10"
+                className="self-start md:col-span-10 lg:col-span-4 lg:col-start-9"
               />
             )}
           </section>

@@ -185,7 +185,8 @@ function FooterBody({ filled }: { filled: readonly OptionalSection[] }) {
           <p
             aria-hidden="true"
             // Sized from the viewport so the whole name fits the band at every width.
-            className="display-face text-[min(calc((100vw-4rem)/5.4),232px)] [&:lang(ar)]:text-[min(calc((100vw-4rem)/6.2),200px)] -mb-[0.06em] leading-[0.82] whitespace-nowrap select-none [&:lang(ar)]:leading-[1.1]"
+            // In Arabic, the descender of ي reaches well below the baseline: room under it keeps it off the rule.
+            className="display-face text-[min(calc((100vw-4rem)/5.4),232px)] [&:lang(ar)]:text-[min(calc((100vw-4rem)/6.2),200px)] -mb-[0.06em] leading-[0.82] whitespace-nowrap select-none [&:lang(ar)]:mb-0 [&:lang(ar)]:pb-[0.36em] [&:lang(ar)]:leading-[1.1]"
           >
             {name}
           </p>

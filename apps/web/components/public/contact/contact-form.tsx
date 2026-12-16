@@ -112,7 +112,7 @@ export function ContactForm({ defaultSubject }: { defaultSubject?: string }) {
     // ContactForm board: the sent state on the raised ground, opened by the
     // success rule. It thanks; it never promises when the reply comes.
     return (
-      <div role="status" className="flex flex-col gap-2 border-t-2 border-success bg-surface p-5">
+      <div role="status" className="flex flex-col gap-2 border-t border-success bg-surface p-5">
         <h2 ref={sentHeading} tabIndex={-1} className="flex items-center gap-2 font-medium text-success type-small focus:outline-none">
           <CheckIcon aria-hidden="true" className="size-4" />
           {t("sentTitle")}
@@ -142,7 +142,7 @@ export function ContactForm({ defaultSubject }: { defaultSubject?: string }) {
       aria-label={t("formTitle")}
       onSubmit={onSubmit}
       noValidate
-      className="grid gap-x-6 gap-y-5.5 border-t-2 border-rule pt-5.5 sm:grid-cols-2"
+      className="grid gap-x-6 gap-y-5.5 border-t border-rule pt-5.5 sm:grid-cols-2"
     >
       {formError && <InlineNotice tone="danger" title={formError} className="sm:col-span-2" />}
       <TextField

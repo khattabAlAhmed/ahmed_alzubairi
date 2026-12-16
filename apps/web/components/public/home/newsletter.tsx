@@ -27,7 +27,7 @@ export function NewsletterSection({
 
   return (
     <section aria-labelledby={headingId} data-section="newsletter" className={cx(CONTAINER, "mt-section")}>
-      <div className="grid gap-x-gutter gap-y-5 border-t-2 border-rule pt-5 md:grid-cols-12">
+      <div className="grid gap-x-gutter gap-y-5 border-t border-rule pt-5 md:grid-cols-12">
         <div className="flex flex-col gap-1.5 md:col-span-5">
           <h2 id={headingId} className="type-h2">
             {heading}

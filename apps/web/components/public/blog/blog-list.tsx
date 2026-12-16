@@ -12,7 +12,7 @@ import { articlePath, BLOG_PATH, CATEGORY_PARAM, listingQuery, type BlogQuery } 
 
 /**
  * `/blog` under its header (§6.8): the search with its result line, the area
- * tabs with their counts, the journal index (ArticleItem rows under the 2px rule) and the
+ * tabs with their counts, the journal index (ArticleItem rows under the rule) and the
  * pages. `result` holds only articles public in this language. An empty list
  * says why, in his voice, with the way back (EmptyState).
  */

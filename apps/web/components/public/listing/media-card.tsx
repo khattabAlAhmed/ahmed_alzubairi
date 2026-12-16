@@ -76,7 +76,7 @@ export function MediaCard({
     return (
       <article className={cx("flex flex-col gap-2.5", className)}>
         {media ?? <CardCover image={image} fallback={<PlayIcon className="size-10" />} sizes="(min-width: 768px) 45vw, 100vw" />}
-        <p className="flex justify-between gap-4 border-y border-line border-t-2 border-t-rule py-2.5 text-[13px] text-ink-2 tabular-nums">
+        <p className="flex justify-between gap-4 border-y border-line border-t border-t-rule py-2.5 text-[13px] text-ink-2 tabular-nums">
           <span>{[kind, outlet].filter(Boolean).join(metaSeparator(locale))}</span>
           {when}
         </p>
@@ -111,7 +111,7 @@ export function MediaCard({
   );
 }
 
-/** Press-log rows under the 2px rule. */
+/** Press-log rows under the rule. */
 export function MediaLog({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx(LIST_RULE, className)}>{children}</div>;
 }

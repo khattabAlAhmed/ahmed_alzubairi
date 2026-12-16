@@ -98,7 +98,7 @@ export default async function CoursePage({ params }: Props) {
             <h2 id="course-about" className="mb-2 text-ink-2 type-small">
               {t("course.about")}
             </h2>
-            <div className="border-t-2 border-rule pt-4">
+            <div className="border-t border-rule pt-4">
               <div className="max-w-measure">
                 <TextBlock text={course.description} />
               </div>

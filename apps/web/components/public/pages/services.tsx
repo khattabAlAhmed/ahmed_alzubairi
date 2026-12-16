@@ -100,7 +100,7 @@ export function ServiceDetailPage({
           )}
           {faqs.length > 0 && (
             <Part id="service-faqs" label={t("serviceFaqs")}>
-              <div className="border-t-2 border-rule">
+              <div className="border-t border-rule">
                 {faqs.map((faq, index) => (
                   <FaqItem key={faq.id} question={faq.question} answer={faq.answer} open={index === 0} />
                 ))}

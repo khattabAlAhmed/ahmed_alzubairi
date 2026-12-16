@@ -9,7 +9,7 @@ import type { Project } from "@/lib/content";
 import { metaSeparator } from "./home/format";
 
 /*
- * The record (DESIGN.md "The record: the signature pattern"): a 2px rule, a
+ * The record (DESIGN.md "The record: the signature pattern"): a rule, a
  * meta line, a title, then the label rows الحال / ما فعلتُ / ما تغيّر. "What
  * changed" is the one accent. A project reads as a short story, not a card.
  *
@@ -120,7 +120,7 @@ export function ProjectStoryFeatured({
           {story.caption && <figcaption className="pt-2 text-[13px] text-ink-2">{story.caption}</figcaption>}
         </figure>
       )}
-      <div className={cx("border-t-2 border-rule", story.cover ? "md:col-span-7" : "md:col-span-12")}>
+      <div className={cx("border-t border-rule", story.cover ? "md:col-span-7" : "md:col-span-12")}>
         <Meta items={story.meta} />
         <Heading className="py-4 type-h2">
           <Link href={story.href} className="no-underline transition-state hover:underline hover:underline-offset-7 hover:decoration-1 focus-ring">
@@ -155,12 +155,13 @@ export function ProjectStoryRow({ story, headingLevel = 2 }: { story: ProjectSto
       <Link
         href={story.href}
         className={cx(
-          "group grid gap-2 py-4 no-underline transition-state hover:bg-surface-hover focus-ring focus-visible:-outline-offset-2",
-          "md:grid-cols-[2fr_5fr_4fr_auto] md:items-baseline md:gap-8",
+          "group grid gap-2 rounded-card py-5 no-underline transition-state hover:bg-surface-hover focus-ring focus-visible:-outline-offset-2 md:-mx-3 md:px-3 md:py-6",
+          // Fixed tracks: every row lines up whatever its tag's width.
+          "md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)_minmax(0,4fr)_minmax(0,12rem)] md:items-baseline md:gap-8",
         )}
       >
         <span className="text-ink-2 tabular-nums type-caption">{meta.join(metaSeparator(locale))}</span>
-        <Heading className="type-h3 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-7">{story.title}</Heading>
+        <Heading className="display-face text-[clamp(26px,2.5vw,38px)] [&:lang(ar)]:text-[clamp(21px,1.9vw,28px)]">{story.title}</Heading>
         <span className="text-pretty text-[15px] leading-[1.8]">
           {story.whatChanged && (
             <>
@@ -174,10 +175,10 @@ export function ProjectStoryRow({ story, headingLevel = 2 }: { story: ProjectSto
   );
 }
 
-/** The list of story rows, opened by the 2px rule. */
+/** The list of story rows, opened by a rule. */
 export function ProjectStoryList({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <ul aria-label={label} className={cx("border-t-2 border-rule", className)}>
+    <ul aria-label={label} className={cx("border-t border-rule", className)}>
       {children}
     </ul>
   );

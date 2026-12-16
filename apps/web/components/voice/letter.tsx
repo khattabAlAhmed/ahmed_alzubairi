@@ -23,7 +23,7 @@ const BODY_LARGE = cx(
 
 /**
  * The Letter board: the site's most important moment of his voice. A record
- * opened by the heavy rule. The label column holds the heading, an optional
+ * opened by the rule. The label column holds the heading, an optional
  * ledger ("Written · March 2026") and, while `isPlaceholder`, the dashed
  * «نص وتوقيع مؤقتان» tag. The body sits at a narrow reading measure with a
  * slightly taller line (19 / 2.05 in Arabic), then the signature and his name.
@@ -63,7 +63,7 @@ export function Letter({
         aria-labelledby={headingId}
         className={cx(
           "grid gap-x-8 gap-y-6 @3xl:grid-cols-12",
-          large ? "py-16 @3xl:py-24" : "border-t-2 border-rule pt-7 pb-9",
+          large ? "py-16 @3xl:py-24" : "border-t border-rule pt-7 pb-9",
         )}
       >
         <div className="flex flex-col gap-3.5 @3xl:col-span-3">

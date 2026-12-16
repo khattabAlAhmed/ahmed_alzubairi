@@ -150,7 +150,7 @@ export function CourseCard({
   );
 }
 
-/** Schedule rows under the 2px rule. */
+/** Schedule rows under the rule. */
 export function CourseSchedule({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx(LIST_RULE, className)}>{children}</div>;
 }
