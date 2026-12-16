@@ -201,7 +201,9 @@ export function AudienceRows({
 /**
  * The services as an index (the ServiceList board): one row each, name, one
  * line of his, a quiet meta column and the arrow. The row named in `openId`
- * is the featured one: on the surface, a little larger. Each row is a link.
+ * is the featured one: its name a step larger and its line in body type, on
+ * the same edges as the others (no fill, which read as a stuck hover). Each
+ * row is a link.
  */
 export function ServiceRows({
   services,
@@ -225,9 +227,9 @@ export function ServiceRows({
             <Link
               href={`/services/${service.slug}`}
               className={cx(
-                "group grid items-baseline gap-x-gutter gap-y-1.5 text-ink no-underline transition-state hover:bg-surface-hover focus-ring",
+                "group grid items-baseline gap-x-gutter gap-y-1.5 rounded-card text-ink no-underline transition-state hover:bg-surface-hover focus-ring focus-visible:-outline-offset-2 md:-mx-3 md:px-3",
                 "grid-cols-[minmax(0,1fr)_24px] md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_minmax(0,2fr)_24px]",
-                open ? "bg-surface px-4 py-[22px]" : "py-4",
+                open ? "py-[22px]" : "py-4",
               )}
             >
               <Heading
