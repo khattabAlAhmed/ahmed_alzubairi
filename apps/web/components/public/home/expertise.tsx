@@ -42,7 +42,7 @@ export function ExpertiseSection({
               <Link
                 href={`/expertise/${area.slug}`}
                 className={cx(
-                  "group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-card px-3 py-6 text-ink no-underline md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_auto] md:gap-x-gutter md:px-5 md:py-8",
+                  "group -mx-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-card px-3 py-6 text-ink no-underline md:-mx-5 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)_auto] md:gap-x-gutter md:px-5 md:py-8",
                   "transition-state hover:bg-(--band-cobalt) hover:text-(--band-on-cobalt) focus-visible:bg-(--band-cobalt) focus-visible:text-(--band-on-cobalt)",
                   FOCUS_RING,
                 )}
