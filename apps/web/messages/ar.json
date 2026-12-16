@@ -25,6 +25,7 @@
   "Header": {
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
+    "closeShort": "إغلاق",
     "switchTheme": "تبديل الوضع الداكن والفاتح",
     "switchLanguage": "English",
     "switchLanguageShort": "EN",

@@ -10,14 +10,15 @@ import { FooterNewsletterSlot } from "@/components/footer-newsletter-slot";
 import { contactChannels } from "@/components/public/contact";
 import { formatNumber, metaSeparator } from "@/components/public/home/format";
 import { CONTAINER } from "@/components/public/parts";
-import { cx, FOCUS_RING, INLINE_LINK } from "@/components/ui/cx";
+import { ACCENT_BAND_INNER, cx, FOCUS_RING, INLINE_LINK, ON_ACCENT_SCOPE } from "@/components/ui/cx";
 import { Link } from "@/i18n/navigation";
 import { getSiteSettings } from "@/lib/content";
 import { getFilledSections } from "@/lib/content";
+import { LogoMark } from "./site-logo";
 import { FOOTER_GROUPS, OPTIONAL_SECTIONS, shownLinks, type OptionalSection } from "./nav-items";
 
 const INDEX_LINK = cx(
-  "block py-1 text-[15px] text-ink no-underline underline-offset-5 transition-state hover:underline",
+  "block py-1 text-[16px] font-medium text-ink no-underline underline-offset-5 transition-state hover:underline",
   FOCUS_RING,
 );
 
@@ -113,7 +114,7 @@ async function FilledFooter() {
 }
 
 /**
- * The public footer (the Footer board): his short line, the two indexes of the
+ * The public footer (Portrait: a cobalt band with his name across the bottom): his short line, the two indexes of the
  * site (links to empty sections left out), the newsletter (once there is
  * writing to send, and never on home) and the contact channels, then the
  * legal links.
@@ -131,70 +132,82 @@ function FooterBody({ filled }: { filled: readonly OptionalSection[] }) {
   const t = useTranslations("Footer");
   const locale = useLocale();
   const tNav = useTranslations("Nav");
+  const name = siteName(locale as Locale);
 
   return (
-    <footer className="mt-auto pt-section text-ink">
-      <div className={CONTAINER}>
-        <div className="grid gap-8 border-t-2 border-rule pt-7 pb-5 md:grid-cols-12 md:gap-gutter">
-          <div className="flex flex-col gap-2 md:col-span-12 lg:col-span-4">
-            <p className="type-h3">{siteName(locale as Locale)}</p>
-            <p className="type-small max-w-[28em] text-pretty text-ink-2">{t("line")}</p>
-          </div>
-          {FOOTER_GROUPS.map((group) => {
-            const items = shownLinks<(typeof group.items)[number]>(group.items, filled);
-            if (items.length === 0) return null;
-            return (
-              <nav key={group.label} aria-label={tNav(group.label)} className="md:col-span-6 lg:col-span-2">
-                <h2 className={COLUMN_HEADING}>{tNav(group.label)}</h2>
-                <ul>
-                  {items.map((item) => (
-                    <li key={item.href}>
-                      <Link href={item.href} className={INDEX_LINK}>
-                        {tNav(item.label)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            );
-          })}
-          <div className="flex min-w-0 flex-col gap-4 md:col-span-12 lg:col-span-4">
-            {/* The newsletter sends his writing: it waits for the first article, and is never on home. */}
-            {filled.includes("blog") && (
-              <FooterNewsletterSlot>
-                <NewsletterSignup source="footer" inFooter />
-              </FooterNewsletterSlot>
-            )}
-            <div>
-              <h2 className={COLUMN_HEADING}>
-                <Link href="/contact" className={cx(INLINE_LINK, "text-ink-2")}>
-                  {tNav("contact")}
-                </Link>
-              </h2>
-              <Suspense>
-                <FooterChannels />
-              </Suspense>
+    <footer className="mt-auto pt-section">
+      {/* Portrait: one cobalt band, the indexes and channels on top, his name across the bottom. */}
+      <div className={cx(ON_ACCENT_SCOPE, "overflow-hidden rounded-t-panel")}>
+        <div className={cx(CONTAINER, ACCENT_BAND_INNER)}>
+          <div className="grid gap-8 pt-12 pb-10 md:grid-cols-12 md:gap-gutter md:pt-16">
+            <div className="flex flex-col gap-3 md:col-span-12 lg:col-span-4">
+              <LogoMark className="h-[46px] w-[54px]" />
+              <p className="type-small max-w-[26em] text-pretty text-ink-2">{t("line")}</p>
+            </div>
+            {FOOTER_GROUPS.map((group) => {
+              const items = shownLinks<(typeof group.items)[number]>(group.items, filled);
+              if (items.length === 0) return null;
+              return (
+                <nav key={group.label} aria-label={tNav(group.label)} className="md:col-span-6 lg:col-span-2">
+                  <h2 className={COLUMN_HEADING}>{tNav(group.label)}</h2>
+                  <ul>
+                    {items.map((item) => (
+                      <li key={item.href}>
+                        <Link href={item.href} className={INDEX_LINK}>
+                          {tNav(item.label)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              );
+            })}
+            <div className="flex min-w-0 flex-col gap-4 md:col-span-12 lg:col-span-4">
+              {/* The newsletter sends his writing: it waits for the first article, and is never on home. */}
+              {filled.includes("blog") && (
+                <FooterNewsletterSlot>
+                  <NewsletterSignup source="footer" inFooter />
+                </FooterNewsletterSlot>
+              )}
+              <div>
+                <h2 className={COLUMN_HEADING}>
+                  <Link href="/contact" className={cx(INLINE_LINK, "text-ink-2")}>
+                    {tNav("contact")}
+                  </Link>
+                </h2>
+                <Suspense>
+                  <FooterChannels />
+                </Suspense>
+              </div>
             </div>
           </div>
+          {/* His name across the band: decorative, the copyright line below says it. */}
+          <p
+            aria-hidden="true"
+            // Sized from the viewport so the whole name fits the band at every width.
+            className="display-face text-[min(calc((100vw-4rem)/5.4),232px)] [&:lang(ar)]:text-[min(calc((100vw-4rem)/6.2),200px)] -mb-[0.06em] leading-[0.82] whitespace-nowrap select-none [&:lang(ar)]:leading-[1.1]"
+          >
+            {name}
+          </p>
+          <nav
+            aria-label={t("legalLabel")}
+            className="type-caption flex flex-wrap justify-between gap-4 border-t border-line pt-3.5 pb-8 text-ink-2"
+          >
+            <Copyright />
+            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              <li>
+                <Link href="/privacy" className={cx(INLINE_LINK, "text-ink-2")}>
+                  {t("privacy")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className={cx(INLINE_LINK, "text-ink-2")}>
+                  {t("terms")}
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
-        <nav
-          aria-label={t("legalLabel")}
-          className="type-caption flex flex-wrap justify-between gap-4 border-t border-line pt-3.5 pb-8 text-ink-2"
-        >
-          <Copyright />
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li>
-              <Link href="/privacy" className={cx(INLINE_LINK, "text-ink-2")}>
-                {t("privacy")}
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className={cx(INLINE_LINK, "text-ink-2")}>
-                {t("terms")}
-              </Link>
-            </li>
-          </ul>
-        </nav>
       </div>
     </footer>
   );

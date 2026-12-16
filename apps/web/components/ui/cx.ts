@@ -38,3 +38,35 @@ export function tabClasses(active: boolean) {
     active ? "text-ink shadow-[inset_0_-2px_0_var(--accent)]" : "text-ink-2 hover:text-ink",
   );
 }
+
+/**
+ * Re-colors the roles inside a cobalt band (the menu, the footer, the letter):
+ * ink becomes on-accent, lines and hovers become on-accent washes, and the
+ * focus ring stays visible. Put it on the element with `bg-accent`.
+ */
+export const ON_ACCENT_SCOPE = cx(
+  "bg-accent text-on-accent",
+  "[--ink:var(--on-accent)] [--rule:var(--on-accent)] [--focus:var(--on-accent)]",
+  "[--ink-2:color-mix(in_srgb,var(--on-accent)_80%,var(--accent))]",
+  "[--line:color-mix(in_srgb,var(--on-accent)_32%,var(--accent))]",
+  "[--surface-hover:color-mix(in_srgb,var(--on-accent)_14%,var(--accent))]",
+  "[--band-fg:var(--on-accent)] [--band-bg:var(--accent)]",
+);
+
+/**
+ * Inside a cobalt band, on an inner wrapper: accent things (links, the
+ * newsletter's button) turn on-accent, and their text turns cobalt.
+ */
+export const ACCENT_BAND_INNER = "[--accent:var(--band-fg)] [--on-accent:var(--band-bg)] [--accent-wash:var(--surface-hover)]";
+
+/**
+ * The same for a dark ink band (areas of work). The band itself takes
+ * `bg-ink text-bg`; this goes on its inner wrapper, because a role can't be
+ * both the band's background and re-colored on the same element.
+ */
+export const ON_INK_SCOPE = cx(
+  "[--ink:var(--bg)] [--rule:var(--bg)] [--focus:var(--bg)]",
+  "[--ink-2:color-mix(in_srgb,var(--bg)_70%,transparent)]",
+  "[--line:color-mix(in_srgb,var(--bg)_22%,transparent)]",
+  "[--surface-hover:color-mix(in_srgb,var(--bg)_10%,transparent)]",
+);

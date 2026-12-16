@@ -42,10 +42,13 @@ describe("buttonClasses", () => {
     expect(classes).toContain("text-on-accent");
   });
 
-  it("is square, with no shadow and no pill (DESIGN.md banned patterns)", () => {
-    for (const variant of ["primary", "secondary", "quiet", "danger"] as const) {
-      expect(buttonClasses({ variant })).not.toMatch(/\b(rounded|shadow)(-[\w[\]/.]+)?\b/);
+  it("has the control radius, no shadow and no pill (DESIGN.md \"Portrait\")", () => {
+    for (const variant of ["primary", "secondary", "danger"] as const) {
+      const classes = buttonClasses({ variant });
+      expect(classes).toContain("rounded-control");
+      expect(classes.replace("rounded-control", "")).not.toMatch(/\b(rounded|shadow)(-[\w[\]/.]+)?\b/);
     }
+    expect(buttonClasses({ variant: "quiet" })).not.toMatch(/\b(rounded|shadow)(-[\w[\]/.]+)?\b/);
   });
 
   it("has the one focus ring", () => {

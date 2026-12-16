@@ -5,7 +5,6 @@ import {
   FOOTER_GROUPS,
   FOOTER_NAV,
   isActivePath,
-  MAIN_NAV,
   MENU_NAV,
   OPTIONAL_SECTIONS,
   shownLinks,
@@ -30,8 +29,7 @@ describe("isActivePath", () => {
 describe("nav links", () => {
   const menuAndFooter = new Set<string>([...MENU_NAV, ...FOOTER_NAV].map((item) => item.href));
 
-  it("has three sections inline (contact is the header's own link), and the menu's index", () => {
-    expect(MAIN_NAV.map((item) => item.href)).toEqual(["/about", "/expertise", "/projects"]);
+  it("lists the menu's index, with contact last (the header has no inline links: Portrait, 2026-12-14)", () => {
     expect(CONTACT_NAV.href).toBe("/contact");
     expect(MENU_NAV.map((item) => item.href)).toEqual([
       "/",
@@ -40,6 +38,7 @@ describe("nav links", () => {
       "/projects",
       "/training",
       "/blog",
+      "/media",
       "/contact",
     ]);
   });
@@ -65,7 +64,7 @@ describe("nav links", () => {
   });
 
   it("lists each link once in each list, with contact last in the menu and the footer", () => {
-    for (const nav of [MAIN_NAV, MENU_NAV, FOOTER_NAV]) {
+    for (const nav of [MENU_NAV, FOOTER_NAV]) {
       const hrefs = nav.map((item) => item.href);
       expect(new Set(hrefs).size).toBe(hrefs.length);
     }
@@ -75,7 +74,7 @@ describe("nav links", () => {
 
   it("has a label in both languages for every link and group", async () => {
     const [ar, en] = await Promise.all([import("../messages/ar.json"), import("../messages/en.json")]);
-    const labels = [...MAIN_NAV, ...MENU_NAV, ...FOOTER_NAV].map((item) => item.label as string);
+    const labels = [...MENU_NAV, ...FOOTER_NAV].map((item) => item.label as string);
     for (const label of [...labels, ...FOOTER_GROUPS.map((group) => group.label)]) {
       expect(ar.Nav[label as keyof typeof ar.Nav], label).toBeTruthy();
       expect(en.Nav[label as keyof typeof en.Nav], label).toBeTruthy();
@@ -86,7 +85,7 @@ describe("nav links", () => {
   const routeDir = (href: string) =>
     new URL(`../app/[locale]/(public)${href === "/" ? "" : href}/page.tsx`, import.meta.url);
 
-  it.each([...new Set([...MAIN_NAV, ...MENU_NAV, ...FOOTER_NAV].map((item) => item.href)), "/privacy", "/terms"])(
+  it.each([...new Set([...MENU_NAV, ...FOOTER_NAV].map((item) => item.href)), "/privacy", "/terms"])(
     "%s has a page",
     (href) => {
       expect(existsSync(routeDir(href)), href).toBe(true);

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * "The record": docs/design/DESIGN.md is the source for every value here, and
+ * "Portrait" (2026-12-14): docs/design/DESIGN.md is the source for every value here, and
  * docs/design/system/tokens.json holds the same tokens. This file is the port;
  * nothing imports the docs/ CSS at runtime.
  *
@@ -21,24 +21,24 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #ffffff;
-  --surface: #f3f4f4;
-  --surface-hover: #eef0f0;
-  --accent-wash: #e6f0f0;
-  --ink: #1a1c1e;
-  --ink-2: #50555a;
-  --line: #d5d8da;
-  --line-strong: #7a8086;
+  --bg: #eeede8;
+  --surface: #f7f6f2;
+  --surface-hover: #e4e3dc;
+  --accent-wash: #dcdef2;
+  --ink: #14171a;
+  --ink-2: #53575a;
+  --line: #c9c7be;
+  --line-strong: #7c7b74;
   --rule: var(--ink);
-  --accent: #0e5c61;
+  --accent: #3346ff;
   --on-accent: #ffffff;
   --focus: var(--accent);
-  --success: #2f6b45;
-  --warning: #8a5a00;
+  --success: #2c6541;
+  --warning: #7a5000;
   --danger: #a3322a;
-  --info: #2c5a8a;
-  --scrim: rgba(16, 18, 19, 0.55);
-  --shadow-overlay: 0 16px 40px rgba(16, 18, 19, 0.16);
+  --info: #2a5585;
+  --scrim: rgba(14, 16, 19, 0.55);
+  --shadow-overlay: 0 16px 40px rgba(14, 16, 19, 0.16);
 }
 
 /* The same block twice: once for the chosen theme, once for the system
@@ -47,17 +47,17 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #101213;
-  --surface: #181b1c;
-  --surface-hover: #1f2324;
-  --accent-wash: #142a2b;
-  --ink: #e6e8e9;
-  --ink-2: #9da3a7;
-  --line: #2a2e30;
-  --line-strong: #6b7377;
+  --bg: #0e1013;
+  --surface: #16191e;
+  --surface-hover: #1d2127;
+  --accent-wash: #1b2048;
+  --ink: #eeede8;
+  --ink-2: #a4a7a2;
+  --line: #2a2e35;
+  --line-strong: #6e727a;
   --rule: var(--ink);
-  --accent: #74c7c7;
-  --on-accent: #101213;
+  --accent: #8f99ff;
+  --on-accent: #0e1013;
   --focus: var(--accent);
   --success: #7fc19a;
   --warning: #e0b45c;
@@ -71,17 +71,17 @@
   :root:not(.light):not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: #101213;
-    --surface: #181b1c;
-    --surface-hover: #1f2324;
-    --accent-wash: #142a2b;
-    --ink: #e6e8e9;
-    --ink-2: #9da3a7;
-    --line: #2a2e30;
-    --line-strong: #6b7377;
+    --bg: #0e1013;
+    --surface: #16191e;
+    --surface-hover: #1d2127;
+    --accent-wash: #1b2048;
+    --ink: #eeede8;
+    --ink-2: #a4a7a2;
+    --line: #2a2e35;
+    --line-strong: #6e727a;
     --rule: var(--ink);
-    --accent: #74c7c7;
-    --on-accent: #101213;
+    --accent: #8f99ff;
+    --on-accent: #0e1013;
     --focus: var(--accent);
     --success: #7fc19a;
     --warning: #e0b45c;
@@ -144,8 +144,9 @@
 }
 
 /*
- * Type. One family for both scripts (Alexandria, app/fonts.ts); IBM Plex Mono
- * only for Latin data. Each scale step is a pair of variables that the page
+ * Type (app/fonts.ts): Bricolage Grotesque for Latin, IBM Plex Sans Arabic
+ * for Arabic, the condensed display (`display-face`), the serif accent word
+ * (`accent-word`); IBM Plex Mono only for Latin data. Each scale step is a pair of variables that the page
  * language sets, so `type-h1` is ar-h1 on an Arabic page and en-h1 on an
  * English one, and an English phrase inside Arabic text follows its own `lang`.
  * Attribute selectors, not :lang(), so only elements that carry `lang` set
@@ -225,9 +226,13 @@
   --color-info: var(--info);
   --color-scrim: var(--scrim);
 
-  /* Square everywhere; `rounded-round` (and `rounded-full`) only for true circles. */
+  /* Portrait: soft corners. `control` for buttons and fields, `card` for
+     cards and photos, `panel` for large bands; `round` for true circles. */
   --radius-*: initial;
   --radius-0: 0;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 28px;
   --radius-round: 999px;
 
   /* Nothing on the page casts a shadow: only overlays (dialogs, menus). */
@@ -238,7 +243,11 @@
   --shadow-overlay: var(--shadow-overlay);
 
   --font-*: initial;
-  --font-sans: var(--font-alexandria), "Noto Sans Arabic", system-ui, sans-serif;
+  /* Latin glyphs come from Bricolage, Arabic from Plex Sans Arabic (Kufi in
+     the display): one stack per role, so mixed lines need no extra class. */
+  --font-sans: var(--font-bricolage), var(--font-plex-arabic), "Noto Sans Arabic", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-kufi), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), var(--font-plex-arabic), Georgia, serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Widths: `max-w-page`, `max-w-measure` (by language), `w-label-col`. */
@@ -325,6 +334,73 @@
 @utility en-small { font-size: 14px; line-height: 1.5; font-weight: 400; }
 @utility en-caption { font-size: 13px; line-height: 1.45; font-weight: 400; }
 
+/*
+ * The display face (Portrait): Bricolage condensed and uppercase in English,
+ * Noto Kufi heavy in Arabic. Size comes from the caller or a type step.
+ */
+@utility display-face {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-wrap: balance;
+  &:lang(ar) {
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+}
+
+/* The giant name (hero and footer): fluid, from phone to wide screens. */
+@utility type-mega {
+  font-size: clamp(76px, 15.5vw, 232px);
+  &:lang(ar) {
+    font-size: clamp(72px, 13vw, 200px);
+  }
+}
+
+/* Section titles in the display face. */
+@utility type-section {
+  font-size: clamp(42px, 6vw, 92px);
+  &:lang(ar) {
+    font-size: clamp(32px, 4.2vw, 58px);
+  }
+}
+
+/* The one accent word in a display line: the italic serif in English, the
+   accent color in Arabic (no italics in Arabic). */
+@utility accent-word {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: normal;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  &:lang(ar) {
+    font-family: inherit;
+    font-style: normal;
+    font-weight: inherit;
+    color: var(--accent);
+  }
+}
+
+/* Large reading lines (the letter, quotes): the serif in English, Plex in Arabic. */
+@utility type-statement {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.4vw, 48px);
+  line-height: 1.15;
+  font-weight: 400;
+  text-wrap: pretty;
+  &:lang(ar) {
+    font-family: var(--font-sans);
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.7;
+    font-weight: 400;
+  }
+}
+
 /* Latin data only: file types, sizes, codes, Latin dates, phone numbers. */
 @utility mono-meta {
   font-family: var(--font-mono);
@@ -368,6 +444,19 @@
 }
 @utility settle-3 {
   animation-delay: 240ms;
+}
+
+/* The menu drops in from the top edge. */
+@keyframes menu-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@utility menu-in {
+  animation: menu-in 480ms var(--ease-settle-curve) both;
 }
 
 /* Hover and state changes: 200ms, color only. */

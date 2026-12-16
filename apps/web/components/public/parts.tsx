@@ -18,7 +18,7 @@ export const CONTAINER = "mx-auto w-full max-w-[calc(var(--container)+2*var(--pa
  * shape. Square, a hairline edge, on the page ground: no shadow, no raised
  * fill (DESIGN.md "Colour": `surface` is not a card behind every item).
  */
-export const CARD = "relative border border-line bg-bg p-6";
+export const CARD = "relative rounded-card border border-line bg-surface p-6";
 
 /** One fact in a page header's ledger, its value already in the page's digits. */
 export type PageFact = { label: string; value: string };
@@ -140,13 +140,13 @@ export function SectionHead({
   more?: { href: string; label: string; count?: string };
 }) {
   return (
-    <div className="grid items-baseline gap-3 border-t-2 border-rule pt-5 md:grid-cols-12 md:gap-gutter">
-      <h2 id={id} className="type-h2 md:col-span-4">
+    <div className="grid items-end gap-x-gutter gap-y-4 md:grid-cols-12">
+      <h2 id={id} className="display-face type-section md:col-span-7">
         {title}
       </h2>
-      {intro && <p className="type-small text-pretty text-ink-2 md:col-span-5">{intro}</p>}
+      {intro && <p className="type-body max-w-[30em] text-pretty text-ink-2 md:col-span-3 md:pb-2">{intro}</p>}
       {more && (
-        <div className={cx("md:justify-self-end", intro ? "md:col-span-3" : "md:col-span-8")}>
+        <div className={cx("md:justify-self-end md:pb-2", intro ? "md:col-span-2" : "md:col-span-5")}>
           <MoreLink href={more.href} label={more.label} count={more.count} />
         </div>
       )}

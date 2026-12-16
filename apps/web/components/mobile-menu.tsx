@@ -1,20 +1,16 @@
 "use client";
 
-import { siteName, type Locale } from "@repo/shared";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
-import { cx, FOCUS_RING } from "./ui/cx";
-import { ConsultationButton } from "./consultation-button";
-import { CloseIcon, MenuIcon } from "./icons";
+import { cx, FOCUS_RING, ON_ACCENT_SCOPE } from "./ui/cx";
+import { CONTAINER } from "./public/parts";
+import { buttonClasses } from "./ui/button";
+import { ArrowForwardIcon } from "./icons";
+import { SiteLogo } from "./site-logo";
 import { LanguageSwitch } from "./language-switch";
 import { MENU_NAV, OPTIONAL_SECTIONS, shownLinks, type OptionalSection } from "./nav-items";
 import { NavLink } from "./nav-link";
 import { ThemeSwitch } from "./theme-switch";
-
-const ICON_BUTTON = cx(
-  "inline-flex size-11 cursor-pointer items-center justify-center text-ink transition-state hover:bg-surface-hover",
-  FOCUS_RING,
-);
 
 /** What Tab can reach inside the panel, in order. */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -44,18 +40,12 @@ export function trapTab(panel: HTMLElement, event: Pick<KeyboardEvent, "key" | "
 }
 
 /**
- * 1280 px, where the header shows its inline navigation. Below it, English
- * with "My account" doesn't fit the name, the sections and the controls on
- * one line, so the menu holds them.
- */
-const WIDE = "(min-width: 80rem)";
-
-/**
- * The phone menu (the MobileMenu board): it opens over the page, behind a
- * scrim, as a labelled dialog. His name and the close button on top, then the
- * index of sections with the current page marked, then the language and theme,
- * then «اطلب استشارة». Focus stays inside until it closes; Esc closes it and
- * gives focus back to the menu button. `extra` holds the sign-in link.
+ * The menu (Portrait, 2026-12-14): the Menu button in the header opens it at
+ * every width, as a full-screen cobalt panel and a labelled modal dialog. The
+ * logo and Close on top, then the sections in the display face with the
+ * current page marked, then the language, the theme and sign-in. Focus stays
+ * inside until it closes; Esc closes it and gives focus back to the button.
+ * `extra` holds the sign-in link.
  */
 export function MobileMenu({
   extra,
@@ -81,7 +71,7 @@ export function MobileMenu({
   useEffect(() => {
     if (!open) return;
     close.current?.focus();
-    // The page under the scrim doesn't scroll while the menu is open.
+    // The page under the menu doesn't scroll while it is open.
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
@@ -95,43 +85,33 @@ export function MobileMenu({
       if (panel.current) trapTab(panel.current, event);
     };
     document.addEventListener("keydown", onKey);
-    // At 1440 px the menu button hides and the inline navigation takes
-    // over: close the menu so the page scrolls and Tab is free again.
-    const wide = window.matchMedia(WIDE);
-    const onWide = () => {
-      if (wide.matches) setOpen(false);
-    };
-    wide.addEventListener("change", onWide);
     return () => {
       document.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onWide);
       document.body.style.overflow = overflow;
     };
   }, [open]);
 
   return (
-    <div className="min-[80rem]:hidden">
+    <div>
       <button
         ref={toggle}
         type="button"
-        className={ICON_BUTTON}
+        className={buttonClasses({ size: "sm", className: "min-h-11 px-5 sm:min-h-12 sm:px-6" })}
         aria-label={t("openMenu")}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(true)}
       >
-        <MenuIcon size={24} />
+        {t("menuLabel")}
       </button>
       <div hidden={!open} className="fixed inset-0 z-50">
-        {/* The scrim: a click outside the panel closes it. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-scrim" onClick={() => shut(true)} />
         <div
           ref={panel}
           id={panelId}
           role="dialog"
           aria-modal="true"
           aria-label={t("menuLabel")}
-          className="absolute inset-y-0 end-0 flex w-full max-w-[400px] flex-col overflow-y-auto overscroll-contain bg-bg text-ink shadow-overlay"
+          className={cx(ON_ACCENT_SCOPE, "absolute inset-0 flex flex-col overflow-y-auto overscroll-contain menu-in")}
         >
           <MenuPanel closeRef={close} onClose={shut} extra={extra} filled={filled} />
         </div>
@@ -141,8 +121,8 @@ export function MobileMenu({
 }
 
 /**
- * What the menu holds, from his name and the close button down to «اطلب
- * استشارة». The design-system page shows it in place, open.
+ * What the menu holds, from the logo and Close down to sign-in. The
+ * design-system page shows it in place, open.
  */
 export function MenuPanel({
   closeRef,
@@ -157,51 +137,61 @@ export function MenuPanel({
 }) {
   const t = useTranslations("Header");
   const tNav = useTranslations("Nav");
-  const locale = useLocale() as Locale;
   return (
-    <>
-      <div className="flex shrink-0 items-center justify-between border-t-2 border-b border-t-rule border-b-line ps-4 pe-2 py-1">
-        <span className="text-[17px] font-semibold">{siteName(locale)}</span>
+    <div className={cx(CONTAINER, "flex min-h-full flex-1 flex-col")}>
+      <div className="flex min-h-[76px] shrink-0 items-center justify-between gap-3 sm:min-h-[88px]">
+        {/* The logo goes home: close the menu like the links below. */}
+        <div onClickCapture={() => onClose(false)}>
+          <SiteLogo />
+        </div>
         <button
           ref={closeRef}
           type="button"
-          className={ICON_BUTTON}
+          className={cx(
+            "inline-flex min-h-11 cursor-pointer items-center rounded-control border border-current px-5 text-sm font-semibold text-ink transition-state hover:bg-surface-hover sm:min-h-12",
+            FOCUS_RING,
+          )}
           aria-label={t("closeMenu")}
           onClick={() => onClose(true)}
         >
-          <CloseIcon size={24} />
+          {t("closeShort")}
         </button>
       </div>
-      <nav aria-label={tNav("mainLabel")}>
-        <ol>
+      <nav aria-label={tNav("mainLabel")} className="mt-4 flex-1 sm:mt-8">
+        <ol className="border-t border-line">
           {shownLinks(MENU_NAV, filled).map((item) => (
-            <li key={item.href}>
+            <li key={item.href} className="border-b border-line">
               <NavLink
                 href={item.href}
                 onClick={() => onClose(false)}
                 className={cx(
-                  "block border-b border-line px-4 py-3.5 text-[19px] text-ink no-underline transition-state hover:bg-surface-hover",
-                  // The current page: a vertical accent line on the start edge (the board).
-                  "rtl:aria-[current=page]:shadow-[inset_-2px_0_0_var(--accent)] ltr:aria-[current=page]:shadow-[inset_2px_0_0_var(--accent)]",
+                  "group flex items-center justify-between gap-4 py-2.5 text-ink no-underline sm:py-3",
+                  "display-face text-[clamp(34px,6.4vw,72px)] [&:lang(ar)]:text-[clamp(28px,4.4vw,52px)]",
+                  "transition-state hover:text-ink-2",
+                  "aria-[current=page]:text-ink-2",
                   FOCUS_RING,
                   "focus-visible:-outline-offset-2",
                 )}
               >
-                {tNav(item.label)}
+                <span>{tNav(item.label)}</span>
+                <ArrowForwardIcon
+                  size={24}
+                  className="shrink-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
               </NavLink>
             </li>
           ))}
         </ol>
       </nav>
-      <div className="grid shrink-0 grid-cols-2 border-b border-line [&>*]:min-h-13 [&>*]:w-full [&>*+*]:border-s [&>*+*]:border-line">
+      <div className="mt-8 mb-6 flex shrink-0 flex-wrap items-center gap-2 sm:gap-4 [&>*]:min-h-12">
         <LanguageSwitch long />
         <ThemeSwitch withText />
+        {extra && (
+          <div className="ms-auto" onClickCapture={() => onClose(false)}>
+            {extra}
+          </div>
+        )}
       </div>
-      {extra && <div className="shrink-0 border-b border-line px-2 py-1">{extra}</div>}
-      <div className="shrink-0 p-4">
-        {/* Closes the menu like the links above: on a page that keeps the header (sign-up → sign-in) it would stay open. */}
-        <ConsultationButton block onClick={() => onClose(false)} />
-      </div>
-    </>
+    </div>
   );
 }

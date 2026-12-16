@@ -1,36 +1,36 @@
 /* Ahmed · The record — generated from tokens.json */
 :root, [data-theme="light"] {
-  --bg: #FFFFFF;
-  --surface: #F3F4F4;
-  --surface-hover: #EEF0F0;
-  --accent-wash: #E6F0F0;
-  --ink: #1A1C1E;
-  --ink-2: #50555A;
-  --line: #D5D8DA;
-  --line-strong: #7A8086;
+  --bg: #EEEDE8;
+  --surface: #F7F6F2;
+  --surface-hover: #E4E3DC;
+  --accent-wash: #DCDEF2;
+  --ink: #14171A;
+  --ink-2: #53575A;
+  --line: #C9C7BE;
+  --line-strong: #7C7B74;
   --rule: var(--ink);
-  --accent: #0E5C61;
+  --accent: #3346FF;
   --on-accent: #FFFFFF;
   --focus: var(--accent);
-  --success: #2F6B45;
-  --warning: #8A5A00;
+  --success: #2C6541;
+  --warning: #7A5000;
   --danger: #A3322A;
-  --info: #2C5A8A;
+  --info: #2A5585;
   --scrim: rgba(16, 18, 19, 0.55);
   --shadow-overlay: 0 16px 40px rgba(16, 18, 19, 0.16);
 }
 [data-theme="dark"] {
-  --bg: #101213;
-  --surface: #181B1C;
-  --surface-hover: #1F2324;
-  --accent-wash: #142A2B;
-  --ink: #E6E8E9;
-  --ink-2: #9DA3A7;
-  --line: #2A2E30;
-  --line-strong: #6B7377;
+  --bg: #0E1013;
+  --surface: #16191E;
+  --surface-hover: #1D2127;
+  --accent-wash: #1B2048;
+  --ink: #EEEDE8;
+  --ink-2: #A4A7A2;
+  --line: #2A2E35;
+  --line-strong: #6E727A;
   --rule: var(--ink);
-  --accent: #74C7C7;
-  --on-accent: #101213;
+  --accent: #8F99FF;
+  --on-accent: #0E1013;
   --focus: var(--accent);
   --success: #7FC19A;
   --warning: #E0B45C;
@@ -57,7 +57,7 @@
   --measure-en: 36em;
   --container: 1312px;
   --label-col: 120px;
-  --font-sans: "Alexandria", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque", "IBM Plex Sans Arabic", "Noto Sans Arabic", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 .ar-display { font-family: var(--font-sans); font-size: 56px; line-height: 1.45; font-weight: 500; }

@@ -25,6 +25,7 @@
   "Header": {
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
+    "closeShort": "Close",
     "switchTheme": "Switch between dark and light",
     "switchLanguage": "العربية",
     "switchLanguageShort": "عربي",
