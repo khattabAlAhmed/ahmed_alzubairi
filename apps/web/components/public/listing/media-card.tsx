@@ -93,11 +93,13 @@ export function MediaCard({
     <article
       className={cx(
         LIST_ROW,
-        "grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 py-3.5 sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:items-baseline",
+        "grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1.5 py-3.5 sm:items-baseline",
+        // The date column only when there is a date: an empty one indents the title.
+        when && "sm:grid-cols-[96px_minmax(0,1fr)_auto]",
         className,
       )}
     >
-      <p className="col-span-2 text-[13px] text-ink-2 tabular-nums sm:col-span-1">{when}</p>
+      {when && <p className="col-span-2 text-[13px] text-ink-2 tabular-nums sm:col-span-1">{when}</p>}
       <div className="flex min-w-0 flex-col gap-0.5">
         <Heading level={headingLevel} className="text-[18px] leading-[1.6] font-semibold">
           {title}
@@ -106,7 +108,7 @@ export function MediaCard({
         {action && <div className={cx(ABOVE_LINK, "flex flex-wrap gap-2 pt-2")}>{action}</div>}
       </div>
       <Tag className="self-start sm:self-baseline">{kind}</Tag>
-      {media && <div className="col-span-full pt-2 sm:col-start-2 sm:col-end-4">{media}</div>}
+      {media && <div className={cx("col-span-full pt-2", when && "sm:col-start-2 sm:col-end-4")}>{media}</div>}
     </article>
   );
 }

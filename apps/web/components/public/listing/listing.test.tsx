@@ -297,6 +297,14 @@ describe("ResourceCard", () => {
 });
 
 describe("MediaCard and VideoEmbed", () => {
+  it("keeps no empty date column when an item has no date, so the title starts at the edge", () => {
+    const { container } = render(<MediaCard category="events" title="Juror" outlet="Forum" date={null} image={null} />);
+    const row = container.querySelector("article")!;
+    expect(row.className).not.toContain("sm:grid-cols-[96px");
+    expect(row.querySelector("time")).toBeNull();
+    expect(row.firstElementChild?.tagName).toBe("DIV");
+  });
+
   it("shows the category, title, outlet, date and action as a press-log row, without the image", () => {
     render(
       <MediaCard

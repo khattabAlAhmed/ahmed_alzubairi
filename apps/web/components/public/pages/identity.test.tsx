@@ -197,8 +197,10 @@ describe("rows", () => {
     const links = screen.getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/services/governance", "/services/protection"]);
     const classes = (element: Element) => element.className.split(" ");
-    expect(classes(links[1])).toContain("bg-surface");
-    expect(classes(links[0])).not.toContain("bg-surface");
+    // The featured row is larger, not filled: a fill read as a stuck hover.
+    expect(classes(links[1])).toContain("py-[22px]");
+    expect(classes(links[0])).toContain("py-4");
+    expect(classes(links[1])).not.toContain("bg-surface");
   });
 
   it("gives each audience a heading and leaves out a missing description", () => {
