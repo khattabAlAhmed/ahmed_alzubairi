@@ -184,7 +184,8 @@ function FooterBody({ filled }: { filled: readonly OptionalSection[] }) {
           {/* His name across the band: decorative, the copyright line below says it. */}
           <p
             aria-hidden="true"
-            className="display-face type-mega -mb-[0.06em] leading-[0.82] whitespace-nowrap select-none [&:lang(ar)]:leading-[1.1]"
+            // Sized from the viewport so the whole name fits the band at every width.
+            className="display-face text-[min(calc((100vw-4rem)/5.4),232px)] [&:lang(ar)]:text-[min(calc((100vw-4rem)/6.2),200px)] -mb-[0.06em] leading-[0.82] whitespace-nowrap select-none [&:lang(ar)]:leading-[1.1]"
           >
             {name}
           </p>

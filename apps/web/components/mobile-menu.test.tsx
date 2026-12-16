@@ -110,6 +110,15 @@ describe("MobileMenu", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  it("closes when the logo is chosen: it goes home, and the header stays mounted", () => {
+    render(<MobileMenu />);
+    const button = open();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "logo" }));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+  });
+
   it("closes from its close button, giving focus back", () => {
     render(<MobileMenu />);
     open();

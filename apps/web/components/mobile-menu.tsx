@@ -140,7 +140,10 @@ export function MenuPanel({
   return (
     <div className={cx(CONTAINER, "flex min-h-full flex-1 flex-col")}>
       <div className="flex min-h-[76px] shrink-0 items-center justify-between gap-3 sm:min-h-[88px]">
-        <SiteLogo className="pointer-events-auto" />
+        {/* The logo goes home: close the menu like the links below. */}
+        <div onClickCapture={() => onClose(false)}>
+          <SiteLogo />
+        </div>
         <button
           ref={closeRef}
           type="button"
