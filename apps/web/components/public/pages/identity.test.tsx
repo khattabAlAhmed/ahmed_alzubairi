@@ -167,6 +167,20 @@ describe("OrganizationRegister", () => {
     expect(screen.getByText("Org B").getAttribute("aria-hidden")).toBeNull();
     expect(screen.getByRole("link", { name: "All organizations" }).getAttribute("href")).toBe("/clients");
   });
+
+  it("lists names in rows, with no empty logo cells, when no organization has a logo", () => {
+    render(
+      <OrganizationRegister
+        partners={[
+          { id: "1", name: "Org A", logoUrl: null },
+          { id: "2", name: "Org B", logoUrl: null },
+        ]}
+      />,
+    );
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Org A", "Org B"]);
+    expect(screen.getByRole("list").querySelector('[aria-hidden="true"]')).toBeNull();
+  });
 });
 
 describe("rows", () => {

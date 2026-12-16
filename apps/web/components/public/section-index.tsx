@@ -18,7 +18,7 @@ const ROW =
   "flex justify-between gap-3 border-b border-line py-2.5 text-[15px] text-ink-2 no-underline transition-state hover:text-ink focus-ring focus-visible:-outline-offset-2 aria-[current]:font-medium aria-[current]:text-ink";
 
 /**
- * The side index (Legal and FAQ boards): a heavy rule, then one row per
+ * The side index (Legal and FAQ boards): a rule, then one row per
  * section with hairlines between, an optional count at the end. The current
  * row is set in ink and marked with `aria-current`. The caller places it on
  * the grid through `className`.
@@ -35,7 +35,7 @@ export function SectionIndex({
 }) {
   const locale = useLocale() as Locale;
   return (
-    <nav aria-label={label} className={cx("border-t-2 border-rule", className)}>
+    <nav aria-label={label} className={cx("border-t border-rule", className)}>
       <ul>
         {items.map((item, index) => {
           const content = (

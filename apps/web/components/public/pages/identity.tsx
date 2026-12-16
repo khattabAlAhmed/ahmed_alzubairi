@@ -32,13 +32,13 @@ function MoreArrow({ className }: { className?: string }) {
 /* ---------------------------------------------------------- quiet stat -- */
 
 /**
- * The quick stats as a band (the QuietStat board, 1): the 2px rule, then each
+ * The quick stats as a band (the QuietStat board, 1): the rule, then each
  * number over the sentence that says what it means, with hairlines between.
  * Static: nothing counts up. Values come from `home_stats`, never from code.
  */
 export function StatBand({ stats, className }: { stats: readonly HomeStat[]; className?: string }) {
   return (
-    <dl className={cx("grid border-t-2 border-rule sm:grid-cols-2 lg:grid-cols-4", className)}>
+    <dl className={cx("grid border-t border-rule sm:grid-cols-2 lg:grid-cols-4", className)}>
       {stats.map((stat) => (
         <div
           key={stat.id}
@@ -80,12 +80,12 @@ export function StatLedger({ stats, className }: { stats: readonly HomeStat[]; c
 
 /**
  * Milestones (Ahmed's review, 2026-12-06): the year or figure on the start
- * side, what happened beside it, under the 2px rule with hairlines between.
+ * side, what happened beside it, under the rule with hairlines between.
  * On phones the year sits above its line.
  */
 export function MilestoneRows({ stats, className }: { stats: readonly HomeStat[]; className?: string }) {
   return (
-    <dl className={cx("border-t-2 border-rule", className)}>
+    <dl className={cx("border-t border-rule", className)}>
       {stats.map((stat) => (
         <div
           key={stat.id}
@@ -114,7 +114,7 @@ export function InlineStat({ value }: { value: string }) {
 
 /**
  * The areas of expertise as chapters (the ExpertiseArea board): each one the
- * 2px rule, its name, one sentence, what it covers, and a quiet foot line. The
+ * rule, its name, one sentence, what it covers, and a quiet foot line. The
  * whole chapter is one link. No icons, no cards.
  */
 export function ExpertiseChapters({
@@ -138,7 +138,7 @@ export function ExpertiseChapters({
           <li key={area.id} className="flex min-w-0">
             <Link
               href={`/expertise/${area.slug}`}
-              className="group flex w-full flex-col gap-3.5 border-t-2 border-rule pt-[18px] pb-[22px] text-ink no-underline focus-ring"
+              className="group flex w-full flex-col gap-3.5 border-t border-rule pt-[18px] pb-[22px] text-ink no-underline focus-ring"
             >
               <Heading level={headingLevel} className="type-h2 text-balance decoration-1 underline-offset-8 group-hover:underline">
                 {area.title}
@@ -169,7 +169,7 @@ export function ExpertiseChapters({
 
 /**
  * Who he works with (the Audience board, §6.2 "لمن أعمل"): rows read across,
- * the 2px rule over them and hairlines between, not three cards. On phones
+ * the rule over them and hairlines between, not three cards. On phones
  * each row is one block.
  */
 export function AudienceRows({
@@ -180,7 +180,7 @@ export function AudienceRows({
   headingLevel?: HeadingLevel;
 }) {
   return (
-    <ul className="border-t-2 border-rule">
+    <ul className="border-t border-rule">
       {items.map((item, index) => (
         <li
           key={index}
@@ -217,7 +217,7 @@ export function ServiceRows({
   meta?: Readonly<Record<string, string>>;
 }) {
   return (
-    <ul className="border-t-2 border-rule">
+    <ul className="border-t border-rule">
       {services.map((service) => {
         const open = service.id === openId;
         return (
@@ -261,7 +261,7 @@ export function splitLines(text: string): string[] {
 
 /**
  * Who a service suits and what the client gets (the Service mockup): two
- * columns, each opened by the 2px rule at the same height. Who it suits is a
+ * columns, each opened by the rule at the same height. Who it suits is a
  * record row with its label; what you get is a list with a check before each
  * item when the editor wrote one per line.
  */
@@ -273,7 +273,7 @@ export function ServiceFacts({ audience, deliverables }: { audience: string | nu
       {audience && (
         <section
           aria-labelledby="service-audience"
-          className="grid grid-cols-[var(--label-col)_minmax(0,1fr)] content-start gap-4 border-t-2 border-b border-t-rule border-b-line py-3.5"
+          className="grid grid-cols-[var(--label-col)_minmax(0,1fr)] content-start gap-4 border-t border-b border-t-rule border-b-line py-3.5"
         >
           <h2 id="service-audience" className="type-small text-ink-2">
             {t("audience")}
@@ -282,7 +282,7 @@ export function ServiceFacts({ audience, deliverables }: { audience: string | nu
         </section>
       )}
       {deliverables && (
-        <section aria-labelledby="service-deliverables" className="flex flex-col border-t-2 border-rule">
+        <section aria-labelledby="service-deliverables" className="flex flex-col border-t border-rule">
           <h2 id="service-deliverables" className="type-small py-2.5 text-ink-2">
             {t("deliverables")}
           </h2>
@@ -305,7 +305,7 @@ export function ServiceFacts({ audience, deliverables }: { audience: string | nu
 }
 
 /**
- * Work stages (the ServicePage board): numbered columns under the 2px rule,
+ * Work stages (the ServicePage board): numbered columns under the rule,
  * hairlines between, when the editor wrote one stage per line; otherwise the
  * text as written. Each line may be "name: what happens".
  *
@@ -320,7 +320,7 @@ export function StageStrip({ text, formatIndex }: { text: string; formatIndex: (
   return (
     <ol
       className={cx(
-        "grid border-t-2 border-rule",
+        "grid border-t border-rule",
         pairs && "grid-cols-2",
         lines.length >= 5 ? "lg:grid-cols-5" : lines.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
       )}
@@ -350,7 +350,7 @@ export function StageStrip({ text, formatIndex }: { text: string; formatIndex: (
 
 /**
  * The request beside a service (the ServicePage board): on the surface, under
- * the 2px rule, sticky while the page scrolls on wide screens.
+ * the rule, sticky while the page scrolls on wide screens.
  */
 export function RequestPanel({
   title,
@@ -366,7 +366,7 @@ export function RequestPanel({
   after?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-t-2 border-rule bg-surface p-5 lg:sticky lg:top-20">
+    <div className="flex flex-col gap-3 border-t border-rule bg-surface p-5 lg:sticky lg:top-20">
       <p className="type-h3 text-balance">{title}</p>
       {children}
       {action}
@@ -436,7 +436,7 @@ export function CareerTimeline({ items, label }: { items: readonly TimelineItem[
 /* --------------------------------------------- qualifications and values -- */
 
 /**
- * Qualifications (the Qualifications board): a table under the 2px rule, the
+ * Qualifications (the Qualifications board): a table under the rule, the
  * qualification, who gave it, and the year in tabular figures.
  */
 export function QualificationList({ items, label }: { items: readonly TimelineItem[]; label?: string }) {
@@ -444,7 +444,7 @@ export function QualificationList({ items, label }: { items: readonly TimelineIt
   return (
     <table aria-label={label} className="w-full border-collapse text-sm">
       <thead>
-        <tr className="border-t-2 border-b border-t-rule border-b-line text-[13px] text-ink-2">
+        <tr className="border-t border-b border-t-rule border-b-line text-[13px] text-ink-2">
           <th scope="col" className="px-3 py-2.5 text-start font-medium whitespace-nowrap max-sm:ps-0">
             {t("qualification")}
           </th>
@@ -469,14 +469,14 @@ export function QualificationList({ items, label }: { items: readonly TimelineIt
   );
 }
 
-/** The CV as one row under the 2px rule (the Qualifications board): an icon, its name, and «تنزيل». */
+/** The CV as one row under the rule (the Qualifications board): an icon, its name, and «تنزيل». */
 export function CvLink({ href, label, detail }: { href: string; label: string; detail?: string }) {
   const t = useTranslations("ContentIdentity.cv");
   return (
     <a
       href={href}
       download
-      className="group grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3.5 border-t-2 border-b border-t-rule border-b-line py-3.5 text-ink no-underline focus-ring"
+      className="group grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-b border-t-rule border-b-line py-3.5 text-ink no-underline focus-ring"
     >
       <DownloadIcon aria-hidden="true" className="size-6 text-ink-2" />
       <span className="flex flex-col">
@@ -523,7 +523,9 @@ export function ValueList({ items, label }: { items: readonly ValueItem[]; label
  * of hairline cells, each logo in grey at one size with the name under it.
  * Calm, low on the page, never a wall. `lib/content` gives only partners with
  * consent confirmed, admin approval and published (§6.11); a hidden name
- * never reaches here.
+ * never reaches here. When none of them has a logo (an area page lists the
+ * organizations it worked with by name), it is a plain list of names in
+ * hairline rows, not a grid of empty cells.
  */
 export function OrganizationRegister({
   partners,
@@ -534,6 +536,23 @@ export function OrganizationRegister({
   more?: { href: string; label: string; note?: string };
 }) {
   const t = useTranslations("Catalog");
+  if (!partners.some((partner) => partner.logoUrl)) {
+    return (
+      <ul className="grid gap-x-gutter border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+        {partners.map((partner) => (
+          <li key={partner.id} className="type-body min-w-0 border-b border-line py-4 text-pretty">
+            {partner.name}
+          </li>
+        ))}
+        {more && (
+          <li className="flex flex-col items-start gap-1 border-b border-line py-4">
+            <MoreRegisterLink href={more.href} label={more.label} />
+            {more.note && <span className="type-caption text-ink-2">{more.note}</span>}
+          </li>
+        )}
+      </ul>
+    );
+  }
   return (
     <ul className="grid grid-cols-2 border-s border-t border-line sm:grid-cols-3 lg:grid-cols-6">
       {partners.map((partner) => (
@@ -562,17 +581,24 @@ export function OrganizationRegister({
       ))}
       {more && (
         <li className="flex min-h-[132px] flex-col justify-between gap-3 border-e border-b border-line p-4">
-          <Link
-            href={more.href}
-            className="inline-flex items-center gap-2 self-start border-b border-current py-1 text-[15px] text-accent transition-state hover:text-ink focus-ring"
-          >
-            {more.label}
-            <ArrowForwardIcon aria-hidden="true" className="size-4" />
-          </Link>
+          <MoreRegisterLink href={more.href} label={more.label} />
           {more.note && <span className="type-caption text-ink-2">{more.note}</span>}
         </li>
       )}
     </ul>
+  );
+}
+
+/** The register's last cell: the way to every organization. */
+function MoreRegisterLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-2 self-start border-b border-current py-1 text-[15px] text-accent transition-state hover:text-ink focus-ring"
+    >
+      {label}
+      <ArrowForwardIcon aria-hidden="true" className="size-4" />
+    </Link>
   );
 }
 
@@ -594,7 +620,7 @@ export function TestimonialSet({ testimonials, source }: { testimonials: readonl
     <div className={cx("grid gap-x-gutter gap-y-10", rest.length > 0 && "lg:grid-cols-12")}>
       <figure
         className={cx(
-          "grid gap-4 border-t-2 border-rule pt-5 sm:grid-cols-[var(--label-col)_minmax(0,1fr)] sm:gap-6",
+          "grid gap-4 border-t border-rule pt-5 sm:grid-cols-[var(--label-col)_minmax(0,1fr)] sm:gap-6",
           rest.length > 0 && "lg:col-span-7",
         )}
       >
@@ -611,7 +637,7 @@ export function TestimonialSet({ testimonials, source }: { testimonials: readonl
         </div>
       </figure>
       {rest.length > 0 && (
-        <div className="border-t-2 border-rule lg:col-span-5">
+        <div className="border-t border-rule lg:col-span-5">
           {rest.map((testimonial) => (
             <figure key={testimonial.id} className="flex flex-col gap-2 border-b border-line py-4">
               <blockquote className="type-body text-pretty whitespace-pre-line">{testimonial.quote}</blockquote>

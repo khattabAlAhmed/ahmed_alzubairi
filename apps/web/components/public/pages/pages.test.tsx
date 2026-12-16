@@ -297,7 +297,25 @@ describe("PageHero", () => {
     const steps = screen.getByRole("list", { name: "Steps" });
     const column = steps.parentElement!;
     expect(column.firstElementChild?.tagName).toBe("DL");
-    expect(column.className).toContain("lg:col-span-3");
+    expect(column.className).toContain("lg:col-span-4");
+  });
+
+  it("on an index page, sets the section's name huge as a picture and the sentence as the h1", () => {
+    render(<PageHero {...props} title="Every project began with a question." />);
+    const word = screen.getByText("Projects", { selector: "p" });
+    expect(word.getAttribute("aria-hidden")).toBe("true");
+    expect(word.className).toContain("display-face");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.textContent).toBe("Every project began with a question.");
+    expect(h1.className).toContain("type-statement");
+  });
+
+  it("on a detail page, leads with the way back and sets the name as a display h1", () => {
+    render(<PageHero back={{ href: "/projects", label: "All projects" }} eyebrow="Workshop" title="Leave Her as She Was Created" />);
+    expect(screen.getByRole("link", { name: "All projects" }).getAttribute("href")).toBe("/projects");
+    // The label stays readable: on a detail page it is a fact, not a picture.
+    expect(screen.getByText("Workshop").getAttribute("aria-hidden")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("display-face");
   });
 });
 

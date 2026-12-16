@@ -78,7 +78,7 @@ export function FaqList({
             <h2 id={`faq-${category}-title`} className={GROUP_LABEL}>
               {t(`faqCategory.${category}`)}
             </h2>
-            <div className="border-t-2 border-rule">
+            <div className="border-t border-rule">
               {items.map((faq) => (
                 // The first question starts open, so the page shows what an answer looks like.
                 <FaqItem key={faq.id} question={faq.question} answer={faq.answer} open={faq === groups[0].items[0]} />

@@ -28,7 +28,7 @@ export function ArticleLedger({ rows, className }: { rows: { label: string; valu
 }
 
 /**
- * `/blog/[slug]` (§6.8, ArticleBody board): under the 2px rule, the way back
+ * `/blog/[slug]` (§6.8, ArticleBody board): under the rule, the way back
  * and the ledger (date, reading time, area), the title and body at reading
  * measure with the newsletter after it, and the share column; then related
  * articles and the consultation call to action. The body is stored Tiptap JSON and goes
@@ -53,7 +53,7 @@ export function ArticlePage({
   return (
     <>
       <article className={cx(CONTAINER, "mt-8 md:mt-12")}>
-        <div className="grid gap-8 border-t-2 border-rule pt-6 lg:grid-cols-12 lg:gap-gutter">
+        <div className="grid gap-8 border-t border-rule pt-6 lg:grid-cols-12 lg:gap-gutter">
           <aside className="flex flex-col items-start gap-4 lg:col-span-3 lg:self-start">
             <MoreLink href={BLOG_PATH} label={t("allArticles")} back />
             <ArticleLedger

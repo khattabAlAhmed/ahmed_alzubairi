@@ -12,7 +12,7 @@ export function WhyITookIt({ text, className }: { text: string; className?: stri
   return (
     <aside
       aria-label={t("whyLabel")}
-      className={cx("flex flex-col gap-2.5 border-t-2 border-rule bg-surface px-5 py-4.5", className)}
+      className={cx("flex flex-col gap-2.5 border-t border-rule bg-surface px-5 py-4.5", className)}
     >
       <p className="text-ink-2 type-caption">{t("whyLabel")}</p>
       <p className="text-base leading-[1.85] whitespace-pre-line text-pretty [&:lang(en)]:leading-[1.6]">{text}</p>

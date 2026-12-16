@@ -6,7 +6,7 @@ import { metaSeparator } from "../home/format";
 
 /*
  * Shared parts of the work and reading lists (the MediaFrame board and the
- * record's rows). Lists are rows on hairlines under a 2px rule, never a grid
+ * record's rows). Lists are rows on hairlines under a rule, never a grid
  * of identical cards (DESIGN.md "Banned patterns").
  */
 
@@ -17,8 +17,8 @@ export const TITLE_LINK =
 /** Actions inside a row sit above the title link's overlay. */
 export const ABOVE_LINK = "relative z-10";
 
-/** The 2px rule that opens a list of rows. */
-export const LIST_RULE = "border-t-2 border-rule";
+/** The rule that opens a list of rows. */
+export const LIST_RULE = "border-t border-rule";
 
 /** One row of a list: a hairline under it. */
 export const LIST_ROW = "relative border-b border-line";

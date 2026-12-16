@@ -213,7 +213,7 @@ function Lightbox({
         onClose();
       }}
       onKeyDown={onKeyDown}
-      className="m-auto w-[min(64rem,calc(100%-2rem))] border-t-2 border-rule bg-bg p-0 text-ink shadow-overlay backdrop:bg-scrim"
+      className="m-auto w-[min(64rem,calc(100%-2rem))] border-t border-rule bg-bg p-0 text-ink shadow-overlay backdrop:bg-scrim"
     >
       <figure>
         <div className="relative aspect-[3/2] bg-surface">

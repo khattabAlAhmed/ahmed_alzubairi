@@ -105,7 +105,7 @@ export function ArticleCard({
   );
 }
 
-/** Article rows under the 2px rule. */
+/** Article rows under the rule. */
 export function ArticleList({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cx(LIST_RULE, className)}>{children}</div>;
 }

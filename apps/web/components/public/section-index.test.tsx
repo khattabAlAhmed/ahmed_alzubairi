@@ -88,10 +88,10 @@ describe("SectionIndex", () => {
     expect(without?.textContent).toBe("Without");
   });
 
-  it("opens with the heavy rule and takes the caller's placement", () => {
+  it("opens with the rule and takes the caller's placement", () => {
     render(<SectionIndex label="Index" items={[]} className="lg:col-span-3" />);
     const nav = screen.getByRole("navigation");
-    expect(nav.className).toContain("border-t-2");
+    expect(nav.className).toContain("border-t");
     expect(nav.className).toContain("lg:col-span-3");
   });
 });

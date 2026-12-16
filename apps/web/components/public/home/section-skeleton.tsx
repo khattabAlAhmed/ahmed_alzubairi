@@ -44,7 +44,7 @@ function body(kind: Exclude<SectionSkeletonKind, "projects">) {
   switch (kind) {
     case "rows":
       return (
-        <div className="border-t-2 border-rule">
+        <div className="border-t border-rule">
           {[0, 1, 2].map((index) => (
             <SkeletonListItem key={index} className="md:grid-cols-[var(--label-col)_1fr]" />
           ))}
@@ -54,7 +54,7 @@ function body(kind: Exclude<SectionSkeletonKind, "projects">) {
       return (
         <div className="grid gap-gutter md:grid-cols-3">
           {[0, 1, 2].map((index) => (
-            <div key={index} className="flex flex-col gap-3 border-t-2 border-rule pt-4">
+            <div key={index} className="flex flex-col gap-3 border-t border-rule pt-4">
               <Skeleton className="h-5 w-3/5" />
               <SkeletonText lines={3} />
             </div>
@@ -88,7 +88,7 @@ function body(kind: Exclude<SectionSkeletonKind, "projects">) {
       return (
         <div className="grid gap-x-gutter gap-y-10 lg:grid-cols-2">
           <SkeletonImage aspect="aspect-video" />
-          <div className="border-t-2 border-rule">
+          <div className="border-t border-rule">
             {[0, 1, 2].map((index) => (
               <SkeletonListItem key={index} />
             ))}

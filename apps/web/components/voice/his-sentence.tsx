@@ -45,7 +45,7 @@ export function HisSentence({
         <p>{sentence}</p>
       </blockquote>
       <figcaption className="flex items-center gap-3 text-sm text-ink-2 md:col-span-8 md:col-start-3">
-        <span aria-hidden="true" className="w-8 border-t-2 border-accent" />
+        <span aria-hidden="true" className="w-8 border-t border-accent" />
         {t("author")}
       </figcaption>
     </figure>

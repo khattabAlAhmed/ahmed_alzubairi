@@ -10,7 +10,7 @@ export const SHARE_ROW =
 
 /**
  * The share column (ArticleBody board): copy link first, then WhatsApp, X,
- * LinkedIn, Facebook and email, one row each under the 2px rule. Every
+ * LinkedIn, Facebook and email, one row each under the rule. Every
  * network is a plain link to its share page: no network script loads here.
  * `url` is the page's full canonical URL.
  */
@@ -18,7 +18,7 @@ export function ShareButtons({ url, title, className }: { url: string; title: st
   const t = useTranslations("PublicListing");
 
   return (
-    <aside aria-label={t("shareLabel")} className={cx("flex flex-col border-t-2 border-rule", className)}>
+    <aside aria-label={t("shareLabel")} className={cx("flex flex-col border-t border-rule", className)}>
       <CopyLinkButton
         url={url}
         labels={{ copy: t("copyLink"), copied: t("linkCopied"), failed: t("copyFailed") }}

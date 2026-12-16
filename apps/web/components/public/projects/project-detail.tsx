@@ -21,7 +21,7 @@ export type ProjectFact = { label: string; value: ReactNode };
 const STORY_LABEL = "mb-2 text-ink-2 type-small";
 
 /**
- * Goal, organization, role, duration: one row of four columns under the 2px
+ * Goal, organization, role, duration: one row of four columns under a
  * rule, two by two below 1024px (the ProjectPage board). Two or three facts
  * keep their quarter width rather than stretching across the page, and the
  * hairline under the row runs the full width.
@@ -29,7 +29,7 @@ const STORY_LABEL = "mb-2 text-ink-2 type-small";
 export function ProjectFacts({ facts, className }: { facts: ProjectFact[]; className?: string }) {
   if (facts.length === 0) return null;
   return (
-    <dl className={cx("grid grid-cols-2 border-t-2 border-rule lg:grid-cols-4 lg:border-b lg:border-line", className)}>
+    <dl className={cx("grid grid-cols-2 border-t border-rule lg:grid-cols-4 lg:border-b lg:border-line", className)}>
       {facts.map((fact, index) => (
         <div
           key={index}
@@ -83,8 +83,8 @@ export function ResultFigures({
   return (
     <ul className={cx("grid gap-x-8 gap-y-6 sm:grid-cols-2", columns === 3 && "lg:grid-cols-3", className)}>
       {figures.map((figure, index) => (
-        <li key={index} className="flex flex-col gap-1.5 border-t border-line pt-3.5">
-          <b className="text-[44px] leading-[1.1] font-medium tabular-nums">{figure.value}</b>
+        <li key={index} className="flex flex-col gap-2 border-t border-line pt-4">
+          <b className="display-face text-[clamp(44px,4.6vw,72px)] leading-none tabular-nums normal-case">{figure.value}</b>
           <span className="text-pretty type-small">{figure.text}</span>
           {figure.from && <span className="text-[13px] text-ink-2">{figure.from}</span>}
         </li>
@@ -175,7 +175,7 @@ export function ProjectDetailPage({
             <h2 id="project-story" className={STORY_LABEL}>
               {tp("story")}
             </h2>
-            <dl className="border-t-2 border-rule">
+            <dl className="border-t border-rule">
               <RecordRow label={tr("situation")}>{project.goal}</RecordRow>
               {project.role && <RecordRow label={tr("whatIDid")}>{project.role}</RecordRow>}
               {project.keyResult && (
@@ -193,7 +193,7 @@ export function ProjectDetailPage({
               </span>
               <div className="flex flex-col gap-4">
                 {links.length > 0 && (
-                  <ul className="border-t-2 border-rule">
+                  <ul className="border-t border-rule">
                     {links.map((link) => (
                       <li key={link.href} className="border-b border-line py-3">
                         <MoreLink href={link.href} label={link.label} />

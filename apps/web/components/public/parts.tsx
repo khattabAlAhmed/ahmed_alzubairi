@@ -34,13 +34,20 @@ export type LedgerFact = { label: string; value: ReactNode };
 export const PAGE_TITLE = "type-h1 max-md:text-[28px] max-md:[:lang(en)_&]:text-[26px] settle";
 
 /**
- * The top of every main page (the PageHeader board): the 2px rule, then three
- * columns. The start one says where you are (the section, a breadcrumb, or
- * the way back); the middle one holds the title and one sentence of his; the end one lists
- * the page's facts as a ledger. Never a centred hero. On phones the columns
- * stack. An optional 4:5 photo of him takes the end column (the About page),
- * with the facts under it when both are given. A page with no facts can put
- * its own short block there instead (`aside`, e.g. the Documents steps).
+ * The top of every main page (Portrait, 2026-12-16). Never a centred hero.
+ *
+ * - An index page (no `back`, no `breadcrumb`) sets its section's name
+ *   (`eyebrow`) huge in the display face across the page, as a picture:
+ *   it is hidden from assistive tech, which reads the page's own sentence,
+ *   the `title`, as the h1 under it in the statement face.
+ * - A detail page (an area, a service, a project, a course) leads with the
+ *   way back or the breadcrumb, `eyebrow` as a small label beside it, and
+ *   its `title` (a name) as the h1 in the display face.
+ *
+ * Under the title: one sentence of his (`intro`) and the actions; at the end
+ * side, the page's facts as a ledger, an optional 4:5 photo of him (the About
+ * page) with the facts under it, or a short block of the page's own (`aside`).
+ * On phones everything stacks.
  */
 export function PageHero({
   eyebrow,
@@ -53,7 +60,7 @@ export function PageHero({
   photo,
   aside,
 }: {
-  /** Where the page sits, e.g. the section's name. */
+  /** The section's name on an index page; a short label (a course's type) on a detail page. */
   eyebrow?: string;
   back?: { href: string; label: string };
   /** The path to this page, ending with the page itself (the Service and Expertise mockups). */
@@ -68,40 +75,68 @@ export function PageHero({
   /** A short block in the end column, after the facts when both are given. Not with `photo`. */
   aside?: ReactNode;
 }) {
+  const detail = Boolean(back || breadcrumb);
+  const shownFacts = facts && facts.length > 0 ? facts : undefined;
+  const end = photo ? (
+    <>
+      <figure className="relative aspect-[4/5] w-full max-w-[420px] overflow-hidden rounded-card bg-surface settle settle-2">
+        <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1024px) 24rem, 420px" className="object-cover" />
+      </figure>
+      {shownFacts && <Ledger facts={shownFacts} />}
+    </>
+  ) : (
+    <>
+      {shownFacts && <Ledger facts={shownFacts} />}
+      {aside}
+    </>
+  );
+  const hasEnd = Boolean(photo || shownFacts || aside);
+
   return (
-    <header className={cx(CONTAINER, "mt-8 md:mt-12")}>
-      <div className="grid gap-5 border-t-2 border-rule pt-6 pb-10 md:grid-cols-12 md:gap-gutter">
-        <div className="type-small flex flex-col items-start gap-2 text-ink-2 md:col-span-3">
+    <header className={cx(CONTAINER, "pt-8 md:pt-14")}>
+      {detail ? (
+        <div className="type-small flex flex-wrap items-center gap-x-5 gap-y-2 text-ink-2">
           {breadcrumb && <Breadcrumb items={breadcrumb} />}
           {back && <MoreLink href={back.href} label={back.label} back />}
-          {eyebrow && <p>{eyebrow}</p>}
+          {eyebrow && <p className="rounded-control border border-line px-2.5 py-0.5 text-[13px]">{eyebrow}</p>}
         </div>
-        <div className="flex min-w-0 flex-col gap-4 md:col-span-9 lg:col-span-6">
-          <h1 className={PAGE_TITLE}>{title}</h1>
-          {intro && <div className="type-body max-w-measure text-pretty text-ink-2 settle settle-2">{intro}</div>}
-          {actions && <div className="mt-2 flex flex-wrap items-center gap-4">{actions}</div>}
+      ) : (
+        eyebrow && (
+          // The section's name as a picture: the h1 below carries the page's meaning.
+          <p
+            aria-hidden="true"
+            className="display-face text-[clamp(64px,13vw,200px)] leading-[0.84] select-none settle [&:lang(ar)]:text-[clamp(52px,9.5vw,148px)] [&:lang(ar)]:leading-[1.2]"
+          >
+            {eyebrow}
+          </p>
+        )
+      )}
+      <div
+        className={cx(
+          "grid gap-x-gutter gap-y-8 pb-12 md:grid-cols-12 md:pb-16",
+          detail ? "mt-6 md:mt-8" : eyebrow ? "mt-8 md:mt-12" : undefined,
+        )}
+      >
+        <div className={cx("flex min-w-0 flex-col gap-5", hasEnd ? "md:col-span-7 lg:col-span-8" : "md:col-span-10")}>
+          <h1
+            className={cx(
+              "text-balance settle settle-2",
+              detail
+                ? "display-face max-w-[16ch] text-[clamp(42px,6.6vw,104px)] [&:lang(ar)]:max-w-none [&:lang(ar)]:text-[clamp(32px,4.6vw,68px)]"
+                : "type-statement max-w-[22em]",
+            )}
+          >
+            {title}
+          </h1>
+          {intro && (
+            <div className="type-body max-w-measure text-pretty text-ink-2 settle settle-3 md:text-[19px] [&:lang(ar)]:md:text-[18px]">
+              {intro}
+            </div>
+          )}
+          {actions && <div className="mt-1 flex flex-wrap items-center gap-4">{actions}</div>}
         </div>
-        {photo ? (
-          <div className="flex flex-col gap-6 self-start md:col-span-12 lg:col-span-3">
-            <figure className="relative aspect-[4/5] w-full max-w-[420px] bg-surface">
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 20rem, 420px"
-                className="object-cover"
-              />
-            </figure>
-            {facts && facts.length > 0 && <Ledger facts={facts} />}
-          </div>
-        ) : aside ? (
-          <div className="flex min-w-0 flex-col gap-6 self-start md:col-span-12 lg:col-span-3">
-            {facts && facts.length > 0 && <Ledger facts={facts} />}
-            {aside}
-          </div>
-        ) : (
-          facts && facts.length > 0 && <Ledger facts={facts} className="self-start md:col-span-12 lg:col-span-3" />
+        {hasEnd && (
+          <div className="flex min-w-0 flex-col gap-6 self-end md:col-span-5 lg:col-span-4">{end}</div>
         )}
       </div>
     </header>
@@ -123,7 +158,7 @@ export function Ledger({ facts, className }: { facts: readonly LedgerFact[]; cla
 }
 
 /**
- * A section's head (the SectionShell board): the 2px rule, the title on the
+ * A section's head (the SectionShell board): the rule, the title on the
  * start side, a line of his in the middle, and "see all" with the count on the
  * end side. It stands alone: a section can be hidden or moved without
  * breaking what's around it. On phones the three stack.
@@ -226,9 +261,9 @@ export function ConsultationCta() {
 
   return (
     <aside aria-labelledby={titleId} className={cx(CONTAINER, "mt-section")}>
-      <div className="flex flex-col gap-4 border-t-2 border-rule pt-7 md:flex-row md:items-end md:justify-between md:gap-gutter">
-        <div className="flex min-w-0 flex-col gap-2">
-          <h2 id={titleId} className="type-h2 text-balance">
+      <div className="flex flex-col gap-5 border-t border-rule pt-8 md:flex-row md:items-end md:justify-between md:gap-gutter md:pt-10">
+        <div className="flex min-w-0 flex-col gap-3">
+          <h2 id={titleId} className="type-statement max-w-[20em] text-balance">
             {t("ctaTitle")}
           </h2>
           <p className="type-body max-w-[34em] text-pretty text-ink-2">{t("ctaText")}</p>
