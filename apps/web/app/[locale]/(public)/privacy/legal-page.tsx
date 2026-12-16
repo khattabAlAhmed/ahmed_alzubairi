@@ -57,15 +57,15 @@ export function legalPage(key: LegalKey) {
       getTranslations({ locale, namespace: "Footer" }),
     ]);
 
-    // The Legal board: the page's name over the rule, then one record. The
-    // start column names both legal pages; the text reads at the article measure.
+    // The Legal board: the page's name, then the start column (both legal
+    // pages under the index's own rule) beside the text at the article measure.
     return (
       <main id={MAIN_CONTENT_ID} className="flex-1">
         {/* A page with no translation sends the switch home instead (§6.1). */}
         {!page.availableIn.includes(otherLocale(locale)) && <LanguageFallback href="/" />}
         <article className={cx(CONTAINER, "pt-8 pb-section md:pt-14")}>
           <h1 className={cx(DETAIL_TITLE, "mb-10 text-balance settle md:mb-14")}>{page.title}</h1>
-          <div className="grid gap-8 border-t border-rule pt-6 lg:grid-cols-12 lg:gap-gutter">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-gutter">
             <aside className="flex flex-col gap-4 self-start lg:col-span-3">
               <SectionIndex
                 label={t("indexLabel")}
