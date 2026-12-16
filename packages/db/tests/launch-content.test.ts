@@ -52,6 +52,13 @@ describe("launch content seed", () => {
     expect(await published("partners")).toEqual([]);
   });
 
+  it("publishes no FAQ about documents: the feature is removed (owner's decision, 2026-12-14)", async () => {
+    const { rows } = await db.owner.query<{ id: string }>(
+      "select id from public.faqs where category = 'documents' and status = 'published'",
+    );
+    expect(rows).toEqual([]);
+  });
+
   it("gives every home section content the app's schema accepts", async () => {
     const { rows } = await db.owner.query<{ key: HomeSectionKey; content_ar: unknown; content_en: unknown; status: string }>(
       "select key, content_ar, content_en, status from public.home_sections order by position",
