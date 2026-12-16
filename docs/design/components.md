@@ -101,7 +101,6 @@ These carry the soul. Design them with care; they are what visitors remember.
 | Contact form | Empty, errors, sending, sent (no response-time promise, §6.14). | `public/contact/contact-form.tsx` |
 | Newsletter signup | Inline (home, blog) and footer. Sent: "check your email" (double opt-in). | `newsletter/newsletter-form.tsx`, `newsletter/newsletter-signup.tsx` |
 | Consultation request | Service selected or not, attachments, errors, sent. | `consultations/new-consultation-form.tsx` |
-| Document request dialog | One or several documents, purpose, sent. | `documents/request-dialog.tsx` |
 | Custom training request | §6.7 fields. | `training/custom-request-form.tsx` |
 | Sign in and sign up | Clerk's components themed with the tokens, `arSA` in Arabic. | `auth-forms.tsx`, `clerk/*` |
 | Onboarding | Phone, optional fields, consent. | `onboarding-form.tsx` |
@@ -114,7 +113,7 @@ These carry the soul. Design them with care; they are what visitors remember.
 | Loading | Skeletons per list type. | `ui/skeleton.tsx` |
 | Error | Inline (a field), section (a list failed to load), page. With a way to retry. | — |
 | Notice | Success, info, warning, error. | `account/notice.tsx` |
-| Dialog | Default, with a form, destructive confirm. Double confirmation for deletes (§6.17). | `documents/request-dialog.tsx`, `workspace/confirm-twice.tsx` |
+| Dialog | Default, with a form, destructive confirm. Double confirmation for deletes (§6.17). | `feedback/dialog.tsx`, `workspace/confirm-twice.tsx` |
 | 404 | In his voice, with a way back. | `not-found-content.tsx` |
 
 ## 8. Account and dashboard
@@ -128,7 +127,6 @@ These pages get the new tokens and these components, not a page redesign (`plan.
 | Composer | Empty, typing, attaching, sending, failed. | `workspace/composer.tsx` |
 | File chip | Uploading, done, refused, failed. | `workspace/file-chip.tsx` |
 | Meeting card | Platform, link, date, time with the time zone named, duration. | `workspace/meeting-card.tsx` |
-| Document card and viewer | View only, view and download, expired. Viewer chrome around the watermarked file. | `workspace/document-card.tsx`, `documents/viewer.tsx` |
 | Table | Sorting, filters, empty, loading, row actions, mobile layout. | dashboard pages |
 | Stat tile and monthly chart | Dashboard home and statistics. | `ui/stat-tile.tsx`, `ui/monthly-chart.tsx` |
 | Content editor | Arabic and English fields, draft and published, preview. | `dashboard/content/*` |

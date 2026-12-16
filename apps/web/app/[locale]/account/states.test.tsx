@@ -22,7 +22,7 @@ const { default: AccountError } = await import("./error");
 afterEach(cleanup);
 
 const COPY = { ar: ar.Account.states, en: en.Account.states };
-const LISTS = ["consultations", "documents", "courses"] as const;
+const LISTS = ["consultations", "courses"] as const;
 
 function renderIn(locale: "ar" | "en", node: React.ReactNode) {
   const missing: string[] = [];
@@ -37,10 +37,10 @@ function renderIn(locale: "ar" | "en", node: React.ReactNode) {
 describe("accountList", () => {
   it("names the list page, and nothing else", () => {
     expect(accountList("/ar/account/consultations")).toBe("consultations");
-    expect(accountList("/en/account/documents/")).toBe("documents");
+    expect(accountList("/en/account/courses/")).toBe("courses");
     expect(accountList("/en/account/courses")).toBe("courses");
     expect(accountList("/en/account/consultations/new")).toBeNull();
-    expect(accountList("/en/account/documents/0c8a")).toBeNull();
+    expect(accountList("/en/account/documents")).toBeNull();
     expect(accountList("/en/account")).toBeNull();
     expect(accountList("/en/account/profile")).toBeNull();
   });

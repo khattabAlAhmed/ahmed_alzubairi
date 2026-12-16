@@ -26,19 +26,8 @@
   "testimonials": "Testimonials",
   "partnerLogo": "{name} logo",
   "noClients": "No organizations or testimonials are published yet.",
-  "documentsIntro": "A list of documents and certificates. You can request to view any of them after signing in.",
   "requestAccess": "Request to view",
   "requestAccessLabel": "Request to view: {title}",
-  "noDocuments": "No documents are published yet.",
-  "documentCategory": {
-    "course_certificate": "Course certificates",
-    "qualification_certificate": "Qualification certificates",
-    "thank_you_letter": "Thank-you letters",
-    "recommendation_letter": "Recommendation letters",
-    "experience_certificate": "Experience certificates",
-    "project_photo": "Project photos",
-    "event_photo": "Event photos"
-  },
   "faqCategory": {
     "consultations": "Consultations",
     "training": "Training",
@@ -96,26 +85,6 @@
     "loading": "Loading the organizations and testimonials",
     "error": {
       "title": "The organizations and testimonials didn't load",
-      "text": "The connection may be weak. The rest of the page works.",
-      "retry": "Try again"
-    }
-  },
-  "documentsPage": {
-    "eyebrow": "Documents and certificates · {count, number}",
-    "title": "Everything said here has a document behind it. It opens for those who ask.",
-    "intro": "Thank-you and recommendation letters, experience certificates and qualifications, and project photos. Only the titles show. Choose what you need, say why, and Ahmed decides himself.",
-    "stepsLabel": "How it works",
-    "steps": "You choose one document or more.\nYou say why, after signing in.\nAhmed opens it in your account, or contacts you first.",
-    "tabsLabel": "Category",
-    "all": "All",
-    "listLabel": "Documents",
-    "loading": "Loading the documents",
-    "empty": {
-      "title": "No documents published yet",
-      "text": "Titles are added here once the documents are ready to request."
-    },
-    "error": {
-      "title": "The documents didn't load",
       "text": "The connection may be weak. The rest of the page works.",
       "retry": "Try again"
     }

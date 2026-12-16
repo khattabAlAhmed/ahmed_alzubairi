@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { InlineNotice } from "@/components/account/notice";
-import { CalendarIcon, CheckIcon, CloseIcon, LockIcon, MailIcon } from "@/components/icons";
+import { CalendarIcon, CheckIcon, MailIcon } from "@/components/icons";
 import { Button, Checkbox, FieldError, FieldHint, FileInput, Radio, Select, TextArea, TextField } from "@/components/ui";
 import { cx, INLINE_LINK } from "@/components/ui/cx";
 import { allowedTypeNames, formatBytes } from "@/components/workspace/format";
@@ -36,7 +36,6 @@ export async function FormsSection({ locale }: Props) {
       <NextIntlClientProvider locale={locale} messages={{ Workspace }}>
         <ConsultationBlock t={t} locale={locale} />
       </NextIntlClientProvider>
-      <DialogBlock t={t} locale={locale} />
       <TrainingBlock t={t} locale={locale} />
       <SignInBlock t={t} locale={locale} />
       <OnboardingBlock t={t} locale={locale} />
@@ -261,64 +260,6 @@ async function ConsultationBlock({ t, locale }: { t: T; locale: Locale }) {
   );
 }
 
-/* --------------------------------------------------------------- dialog -- */
-
-async function DialogBlock({ t, locale }: { t: T; locale: Locale }) {
-  const r = await getTranslations({ locale, namespace: "DocumentRequestDialog" });
-  const documents = t.raw("sample.documents") as string[];
-  const frame = (count: number, sent: boolean) => (
-    // The dialog as it looks open, on its scrim; a picture, not a modal.
-    <div className="bg-scrim p-4 sm:p-8">
-      <div className="mx-auto w-full max-w-[32.5rem] border-t-2 border-rule bg-bg text-ink shadow-overlay">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <p className="type-h3">{sent ? r("done") : r("title")}</p>
-          {!sent && (
-            <span aria-hidden="true" className="inline-flex size-11 items-center justify-center text-ink-2">
-              <CloseIcon className="size-5" />
-            </span>
-          )}
-        </div>
-        <div className="flex flex-col gap-4.5 p-5">
-          {sent ? (
-            <p className="flex items-start gap-2 text-pretty type-small">
-              <CheckIcon aria-hidden="true" className="mt-1.5 size-3.5 shrink-0 text-success" />
-              {r("doneText")}
-            </p>
-          ) : (
-            <>
-              <p className="text-pretty text-ink-2 type-small">{r("intro", { count })}</p>
-              <ul className="border-t border-line">
-                {documents.slice(0, count).map((title) => (
-                  <li key={title} className="flex items-center gap-2.5 border-b border-line py-2 text-[15px]">
-                    <LockIcon aria-hidden="true" className="size-4.5 shrink-0 text-ink-2" />
-                    {title}
-                  </li>
-                ))}
-              </ul>
-              <TextArea label={r("purpose")} hint={r("purposeHint")} rows={3} defaultValue={count > 1 ? t("sample.purpose") : undefined} />
-            </>
-          )}
-        </div>
-        <div className="flex flex-wrap-reverse justify-end gap-2.5 border-t border-line px-5 py-3.5">
-          <Button type="button" variant="quiet">
-            {sent ? r("close") : r("cancel")}
-          </Button>
-          <Button type="button">{sent ? r("myDocuments") : r("submit")}</Button>
-        </div>
-      </div>
-    </div>
-  );
-  return (
-    <DsBlock title={t("dialog.title")} intro={t("dialog.intro")}>
-      <div className="grid gap-8 xl:grid-cols-3">
-        <State label={t("states.one")}>{frame(1, false)}</State>
-        <State label={t("states.several")}>{frame(2, false)}</State>
-        <State label={t("states.sent")}>{frame(2, true)}</State>
-      </div>
-    </DsBlock>
-  );
-}
-
 /* ------------------------------------------------------------- training -- */
 
 async function TrainingBlock({ t, locale }: { t: T; locale: Locale }) {
@@ -352,7 +293,6 @@ async function TrainingBlock({ t, locale }: { t: T; locale: Locale }) {
 // The same words and icons as the live page (components/auth-forms.tsx).
 const SIGN_IN_REASONS = [
   { key: "consultations", Icon: MailIcon },
-  { key: "documents", Icon: LockIcon },
   { key: "courses", Icon: CalendarIcon },
 ] as const;
 

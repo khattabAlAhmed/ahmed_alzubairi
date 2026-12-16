@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ClerkSignIn, ClerkSignUp } from "@/components/clerk/clerk-forms";
-import { CalendarIcon, LockIcon, MailIcon } from "@/components/icons";
+import { CalendarIcon, MailIcon } from "@/components/icons";
 import { cx } from "@/components/ui/cx";
 
 /*
@@ -23,7 +23,6 @@ function Frame({ form, aside }: { form: ReactNode; aside: ReactNode }) {
 // The board's icons; there is no speech bubble in the set, so the conversation takes the mail.
 const REASONS = [
   { key: "consultations", Icon: MailIcon },
-  { key: "documents", Icon: LockIcon },
   { key: "courses", Icon: CalendarIcon },
 ] as const;
 

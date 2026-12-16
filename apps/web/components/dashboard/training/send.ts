@@ -1,5 +1,5 @@
 import type { CreateCourse, UpdateCourse } from "@repo/shared";
-import { sendJson } from "@/components/dashboard/documents/send";
+import { sendJson } from "@/components/dashboard/send";
 
 /** `POST /api/admin/courses` (`training.manage`). */
 export function createCourse(body: CreateCourse, fetchImpl?: typeof fetch) {

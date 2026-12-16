@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import {
   CONSULTATION_STATUSES,
-  DOCUMENT_ACCESS_MODES,
-  DOCUMENT_CATEGORIES,
   DOCUMENT_REQUEST_STATUSES,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_MESSAGE,
 } from "@repo/shared";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +17,6 @@ import {
   ChatMessage,
   Composer,
   ConfirmTwice,
-  DocumentCard,
   FileChip,
   fileKind,
   formatBytes,
@@ -270,7 +267,7 @@ describe("Composer", () => {
   });
 });
 
-describe("MeetingCard and DocumentCard", () => {
+describe("MeetingCard", () => {
   it("shows the meeting date, time range, duration and the named zone", () => {
     wrap(
       <MeetingCard platform="Zoom" url="https://zoom.us/j/1" startsAt="2026-11-20T11:00:00Z" durationMinutes={45} timeZone="Asia/Riyadh" />,
@@ -285,46 +282,17 @@ describe("MeetingCard and DocumentCard", () => {
     expect(join.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
-  it("labels every category and access mode in both languages", () => {
-    for (const messages of [ar, en]) {
-      for (const category of DOCUMENT_CATEGORIES) expect(messages.document.categories[category]).toBeTruthy();
-      for (const mode of DOCUMENT_ACCESS_MODES) expect(messages.document.accessModes[mode]).toBeTruthy();
-    }
-    expect(ar.document.accessModes).toEqual({ view: "عرض فقط", view_download: "عرض وتحميل" });
-  });
-
-  it("shows the document's category, access mode, status and actions", () => {
-    wrap(
-      <DocumentCard
-        title="Certificate"
-        category="course_certificate"
-        accessMode="view"
-        status="granted"
-        actions={<button type="button">View</button>}
-      />,
-      "ar",
-    );
-    const card = screen.getByRole("article");
-    expect(within(card).getByText("شهادة دورة")).toBeTruthy();
-    expect(within(card).getByText("عرض فقط")).toBeTruthy();
-    expect(within(card).getByText("متاحة")).toBeTruthy();
-    expect(within(card).getByRole("button", { name: "View" })).toBeTruthy();
-  });
-
   it.each([
     ["ar", "—", " — "],
     ["en", "·", " · "],
-  ] as const)("separates the meeting and the document lines with %s's mark", (locale, mark, spaced) => {
+  ] as const)("separates the meeting line with %s's mark", (locale, mark, spaced) => {
     const { container } = wrap(
-      <>
-        <MeetingCard platform="Zoom" url="https://zoom.us/j/1" startsAt="2026-11-20T11:00:00Z" durationMinutes={45} timeZone="Asia/Riyadh" />
-        <DocumentCard title="Certificate" category="course_certificate" accessMode="view" note="A note" />
-      </>,
+      <MeetingCard platform="Zoom" url="https://zoom.us/j/1" startsAt="2026-11-20T11:00:00Z" durationMinutes={45} timeZone="Asia/Riyadh" />,
       locale,
     );
     const marks = [...container.querySelectorAll('[aria-hidden="true"]')].filter((node) => node.children.length === 0 && /^[·—]$/.test(node.textContent ?? ""));
-    // Two between the meeting's time, zone and duration; one before the document's note.
-    expect(marks.map((node) => node.textContent)).toEqual([mark, mark, mark]);
+    // Two between the meeting's time, zone and duration.
+    expect(marks.map((node) => node.textContent)).toEqual([mark, mark]);
     expect(screen.getByText("Zoom").parentElement?.textContent).toContain(spaced);
     if (locale === "ar") expect(container.textContent).not.toContain("·");
   });

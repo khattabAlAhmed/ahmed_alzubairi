@@ -25,7 +25,6 @@ import { Button, ButtonLink } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { RegistrationFrame, RegistrationPanel } from "@/components/training/registration-panel";
 import type { Faq } from "@/lib/content";
-import { DocumentsList, type ListedDocument } from "../../(public)/documents/documents-list";
 import { FaqList } from "../../(public)/faq/faq-list";
 import { SectionIndex } from "@/components/public/section-index";
 import { DsBlock, DsNote, DsSection } from "../parts";
@@ -55,7 +54,7 @@ export async function ContentWorkSection({ locale }: Props) {
   const ds = await getTranslations({ locale, namespace: "DesignSystem" });
   const t = await getTranslations({ locale, namespace: "DesignSystemContentWork" });
   // Client parts read these on the browser: the email form and the register button.
-  const { Resources, Training, DocumentRequestDialog } = await getMessages({ locale });
+  const { Resources, Training } = await getMessages({ locale });
 
   return (
     <DsSection id="content-work" title={ds("contentWork.title")} intro={t("intro")}>
@@ -64,13 +63,12 @@ export async function ContentWorkSection({ locale }: Props) {
       <ProjectPageBlock t={t} locale={locale} />
       <ArticleItemBlock t={t} />
       <ArticleBodyBlock t={t} locale={locale} />
-      <NextIntlClientProvider locale={locale} messages={{ Resources, Training, DocumentRequestDialog }}>
+      <NextIntlClientProvider locale={locale} messages={{ Resources, Training }}>
         <ResourceBlock t={t} locale={locale} />
         <MediaBlock t={t} locale={locale} />
         <FrameBlock t={t} locale={locale} />
         <CourseBlock t={t} locale={locale} />
         <RegistrationBlock t={t} locale={locale} />
-        <DocumentBlock t={t} />
       </NextIntlClientProvider>
       <FaqBlock t={t} />
       <SectionIndexBlock t={t} />
@@ -521,22 +519,6 @@ async function RegistrationBlock({ t, locale }: { t: T; locale: Locale }) {
           </State>
         ))}
       </div>
-    </DsBlock>
-  );
-}
-
-/* ------------------------------------------------------------- document -- */
-
-function DocumentBlock({ t }: { t: T }) {
-  const documents = rows(t, "document.samples").map((row, index) => ({
-    id: `00000000-0000-4000-8000-00000000001${index}`,
-    title: row.title,
-    category: row.category,
-  })) as ListedDocument[];
-  return (
-    <DsBlock title={t("document.title")} intro={t("document.intro")}>
-      <DocumentsList documents={documents} bare />
-      <DsNote className="mt-4">{t("document.hint")}</DsNote>
     </DsBlock>
   );
 }

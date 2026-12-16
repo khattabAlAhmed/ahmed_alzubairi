@@ -11,12 +11,11 @@ import { cx } from "@/components/ui/cx";
  * - `articles`: journal rows (date column, title line).
  * - `resources`: a file-type block and two lines.
  * - `courses`: a date block and two lines.
- * - `documents`: a glyph, a title and a status column.
  *
  * The rows are `aria-busy`; `label` ("Loading") is a status next to them,
  * outside the busy subtree, so it's announced at once.
  */
-export type ListSkeletonKind = "projects" | "articles" | "resources" | "courses" | "documents";
+export type ListSkeletonKind = "projects" | "articles" | "resources" | "courses";
 
 export function ListSkeleton({
   kind,
@@ -64,14 +63,6 @@ export function ListSkeleton({
               <Skeleton className="h-3 w-[70%]" />
               <Skeleton className="h-3 w-2/5" />
             </span>
-          </div>
-        ))}
-      {kind === "documents" &&
-        items.map((index) => (
-          <div key={index} aria-hidden="true" className="grid grid-cols-[24px_1fr_80px] gap-4 border-b border-line py-4">
-            <Skeleton className="h-5" />
-            <Skeleton className={cx("h-3", index % 2 ? "w-3/5" : "w-4/5")} />
-            <Skeleton className="h-3" />
           </div>
         ))}
       </div>

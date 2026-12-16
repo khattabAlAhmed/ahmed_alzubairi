@@ -30,15 +30,14 @@ describe("isActivePath", () => {
 describe("nav links", () => {
   const menuAndFooter = new Set<string>([...MENU_NAV, ...FOOTER_NAV].map((item) => item.href));
 
-  it("has four sections inline (contact is the header's own link), and the menu's index", () => {
-    expect(MAIN_NAV.map((item) => item.href)).toEqual(["/about", "/expertise", "/projects", "/documents"]);
+  it("has three sections inline (contact is the header's own link), and the menu's index", () => {
+    expect(MAIN_NAV.map((item) => item.href)).toEqual(["/about", "/expertise", "/projects"]);
     expect(CONTACT_NAV.href).toBe("/contact");
     expect(MENU_NAV.map((item) => item.href)).toEqual([
       "/",
       "/about",
       "/expertise",
       "/projects",
-      "/documents",
       "/training",
       "/blog",
       "/contact",
@@ -47,7 +46,7 @@ describe("nav links", () => {
 
   it("shows a link to an optional section only once it is filled", () => {
     expect(shownLinks(MENU_NAV, []).map((item) => item.href)).toEqual(["/", "/about", "/expertise", "/projects", "/contact"]);
-    expect(shownLinks(MENU_NAV, ["documents"]).map((item) => item.href)).toContain("/documents");
+    expect(shownLinks(MENU_NAV, ["blog"]).map((item) => item.href)).toContain("/blog");
     expect(shownLinks(MENU_NAV, [...OPTIONAL_SECTIONS])).toEqual([...MENU_NAV]);
   });
 

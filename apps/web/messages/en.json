@@ -15,14 +15,12 @@
     "resources": "Tools and references",
     "media": "Where he has spoken",
     "clients": "Organizations he has worked with",
-    "documents": "Documents",
     "faq": "FAQ",
     "contact": "Contact",
     "requestConsultation": "Request a consultation",
     "footerSite": "Site",
     "footerKnowledge": "Knowledge",
-    "footerContact": "Contact",
-    "documentsShort": "Documents"
+    "footerContact": "Contact"
   },
   "Header": {
     "openMenu": "Open menu",
@@ -74,7 +72,6 @@
     "navLabel": "Account menu",
     "title": "My account",
     "consultations": "My consultations",
-    "documents": "My available documents",
     "courses": "My courses",
     "profile": "Profile",
     "empty": "Nothing here yet.",
@@ -82,13 +79,11 @@
     "states": {
       "loading": {
         "consultations": "Loading your consultations",
-        "documents": "Loading your documents",
         "courses": "Loading your courses",
         "page": "Loading the page"
       },
       "error": {
         "consultations": "Your consultations didn't load",
-        "documents": "Your documents didn't load",
         "courses": "Your courses didn't load",
         "page": "This page didn't load",
         "text": "The connection may be weak. The rest of your account works.",

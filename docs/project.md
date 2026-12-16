@@ -41,9 +41,6 @@ The whole product in one flow. When this works end to end, the product is done.
 5. The admin assigns it to an assistant consultant, who sees only that consultation and replies. The client gets an email.
 6. The consultant adds a Zoom meeting. The client sees it in their own time zone and gets an email with an `.ics` file.
 7. The consultation is closed and stays in both histories.
-8. The client presses "طلب الاطلاع" on a document. A team member adds a recommendation. The admin picks "التواصل أولاً", they talk, then the admin picks "إتاحة".
-9. The client opens the document inside the site, with a watermark of their name and the date. The view is logged.
-10. The admin withdraws access. The document disappears from "وثائقي المتاحة".
 
 ---
 
@@ -64,8 +61,6 @@ The whole product in one flow. When this works end to end, the product is done.
 | Security | Arcjet | On every public form and download gate: a fixed-window rate limit per route + IP, bot detection and Shield. Fails open: an Arcjet error or timeout lets the request through and is logged. |
 | Analytics | PostHog | Product analytics, error tracking, funnels. Session replay on the public site only. |
 | Rich text | Tiptap | Article and long-page editor. Stored as JSON (§9 XSS). |
-| Watermarks | `pdf-lib`, `sharp`, `@napi-rs/canvas` | See §6.18 |
-| Document viewer | `pdfjs-dist` | Renders PDFs inside the site |
 | Calendar file | `ics` | The meeting invitation attachment |
 | Scheduled jobs | GitHub Actions schedule (`.github/workflows/cron.yml`) | Hourly call to `POST /api/cron/hourly` (§8), with `CRON_SECRET` from the repository's Actions secrets. Vercel's free plan only runs daily cron jobs. |
 | Backups | GitHub Actions + Cloudflare R2 | See §6.26 |
@@ -135,7 +130,7 @@ Priority marks from the PRD: 🔴 required for launch, 🟡 important, 🟢 extr
 | Item | Detail |
 | --- | --- |
 | Always present | A quiet «تواصل» link to the contact page, language switch, dark/light switch. No floating contact button and no request button in the header (Ahmed's review, 2026-12-06). On phones the header keeps his name, the language switch, «تواصل» and the menu button; «اطلب استشارة» sits at the bottom of the menu. |
-| Navigation | Five links: عن أحمد, المجالات, المشاريع, الوثائق, تواصل. A link to an optional section (documents, blog, training, resources, media, clients, FAQ) shows only once that section has published content, in the header, the menu and the footer. |
+| Navigation | Four links: عن أحمد, المجالات, المشاريع, تواصل. A link to an optional section (blog, training, resources, media, clients, FAQ) shows only once that section has published content, in the header, the menu and the footer. |
 | Voice | The site speaks of Ahmed in the third person. Only the signed letter and the hero phrase are in his voice. |
 | Numbers | Western digits (0–9) in both languages, prose included (Ahmed's review, 2026-12-06). |
 | Cookie banner | One line: what is measured, a details link, «موافق» and «لا». |
@@ -247,9 +242,9 @@ Testimonials come from **real thank-you letters**, rewritten in the site's voice
 | Source letter | Each testimonial links to its original letter: an internal file, never shown to visitors |
 | Done when | No testimonial or logo appears unless consent is confirmed, the admin has approved it, and it is published |
 
-### 6.12 Documents and certificates, public list (الوثائق والشهادات) 🔴
+### 6.12 Documents and certificates, public list (الوثائق والشهادات)
 
-Titles, categories, and who issued each document and the year (when set), never the content. Each has a "طلب الاطلاع" button that needs sign-in. See §6.18.
+**Removed** (the product owner, 2026-12-14). The site has no documents pages, no «طلب الاطلاع» requests, no «وثائقي المتاحة» and no dashboard Documents or Document requests sections. The `documents` tables, Storage buckets, permissions and routes still sit in the shared contract (§5, §7, §8) and the database; a later contract change removes them, once no deployed code uses them.
 
 ### 6.13 FAQ (الأسئلة الشائعة) 🟡
 
@@ -295,7 +290,7 @@ Categories: consultations, training, documents, account. Managed from the dashbo
 | Sign up | Clerk collects name, email, password and email verification. Then `/[locale]/onboarding` collects phone, the optional fields and consent, and creates the `profiles` row. The browser's time zone is saved there too. |
 | Why phone is ours | Clerk's phone identifier needs paid SMS. Phone is a plain profile field and isn't verified. |
 | Return path | The original destination is carried through sign-up and onboarding, so "اطلب استشارة" returns to the form |
-| Gate | Consultations and document requests need a verified email and a complete profile |
+| Gate | Consultations need a verified email and a complete profile |
 | Password reset | Clerk. The link reaches the email and expires. |
 | Protection | Clerk middleware on `/[locale]/account/*`, `/[locale]/dashboard/*`, and user and team API routes |
 | Deleting an account | The account is **disabled, never deleted**: the client can't sign in (Clerk ban) and the data stays in the dashboard. An admin can reactivate it (Clerk unban). |
@@ -308,7 +303,6 @@ Account pages:
 | Page | Content |
 | --- | --- |
 | استشاراتي | Consultations, statuses, chats, meetings |
-| وثائقي المتاحة | Documents opened to the client |
 | دوراتي 🟡 | Course registrations |
 | الملف الشخصي | Edit details, password, language, notification preferences |
 
@@ -352,40 +346,9 @@ Requires sign-in. No payment on the site.
 | No client reply | The status stays. The admin may close it by hand. |
 | Retention | Chats and attachments are **kept forever** until an admin deletes them. Deleting needs a double confirmation and is written to `audit_log`. |
 
-### 6.18 Protected documents (نظام الوثائق المحمية) 🔴
+### 6.18 Protected documents (نظام الوثائق المحمية)
 
-Covers course and qualification certificates, thank-you and recommendation letters, experience certificates, and project and event photos. Files are PDF, JPG or PNG.
-
-**Flow.** There is no rejection.
-
-1. A signed-in client presses "طلب الاطلاع" on one or more documents and gives the purpose.
-2. The request appears in the dashboard as `pending_review`, one row per document.
-3. A team member may see the request and add a recommendation: موافقة (approve) or تحتاج توضيح (needs clarification). **The final decision is Ahmed's alone.**
-4. Ahmed picks one:
-   - **إتاحة (grant):** the document appears in "وثائقي المتاحة", with an optional expiry.
-   - **التواصل أولاً (contact first):** the request opens a chat with the client (a `document_request` consultation, reusing §6.17) to understand the purpose. Ahmed decides later.
-5. Ahmed can withdraw access at any time.
-
-**Statuses**
-
-| Key | Label |
-| --- | --- |
-| `pending_review` | بانتظار المراجعة |
-| `in_contact` | قيد التواصل |
-| `granted` | متاحة |
-| `expired` | منتهية |
-| `revoked` | مسحوبة |
-
-| Item | Detail |
-| --- | --- |
-| No reject button | The only alternative to "إتاحة" is "التواصل أولاً" |
-| Access mode | Per document: عرض فقط (view only) or عرض وتحميل (view and download) |
-| Opening a document | 1. The route checks the signed-in client has a live grant. 2. It writes `document_access_log`. 3. It creates the watermarked copy in `document-views`. 4. It returns a signed URL valid for 60 seconds. The copy goes through a signed URL because Vercel caps responses at 4.5 MB. The hourly job deletes copies older than an hour. |
-| Watermark | The client's name and the view date on every page or image, repeated diagonally. Render the text to a transparent PNG with `@napi-rs/canvas` and a bundled Arabic font, then stamp it with `pdf-lib` (PDF) or `sharp` (images). `pdf-lib` can't shape Arabic text, so never draw the text with it directly. |
-| View only | The viewer shows no download button. This limits casual saving; it can't stop a determined user. The watermark is the real control. |
-| Duplicate request | Merged into the open request for the same client and document, never a new one |
-| Expired | The document leaves the client's account. They may request it again. |
-| Logged | Every view and download: who, when, which document |
+**Removed** (the product owner, 2026-12-14). The site has no documents pages, no «طلب الاطلاع» requests, no «وثائقي المتاحة» and no dashboard Documents or Document requests sections. The `documents` tables, Storage buckets, permissions and routes still sit in the shared contract (§5, §7, §8) and the database; a later contract change removes them, once no deployed code uses them.
 
 ### 6.19 Team and permissions 🔴
 
@@ -403,10 +366,8 @@ Covers course and qualification certificates, thank-you and recommendation lette
 
 | Section | Functions |
 | --- | --- |
-| Home | Summary: new requests, active consultations, document requests, messages, registrations, new subscribers |
+| Home | Summary: new requests, active consultations, messages, registrations, new subscribers |
 | Consultations | View, filter, search, reply with attachments, change status, assign, add a meeting, close |
-| Document requests | Recommendations, grant, contact first, expiry, withdraw, access log |
-| Documents | Upload, categorize, edit |
 | Content | Home, about, expertise, services, projects, articles, resources, media and events, FAQ, the photo library (§6.27) |
 | Clients and testimonials | Logos and testimonials, with letter link and consent |
 | Training | Courses, registrations, custom training requests |
@@ -485,7 +446,6 @@ Statistics page, read from our own database and PostHog:
 | --- | --- |
 | Monthly consultation requests | Main conversion |
 | Share of visitors who create an account | Site appeal |
-| Document requests | Client seriousness |
 | Course registrations | Training performance |
 | Newsletter subscribers and resource downloads | Audience growth |
 | Average time to first reply | Team performance. Internal, never shown to clients. |
@@ -678,7 +638,7 @@ Rules that must hold under concurrency run in Postgres functions only `service_r
 | --- | --- |
 | `POST /api/clerk/webhook` | Signature verified. Keeps `profiles.email` and `full_name` in sync. |
 | `POST /api/resend/webhook` | Signature verified. Records unsubscribes. |
-| `POST /api/cron/hourly` | `CRON_SECRET` required. Sends reminders, expires document grants, deletes old watermarked copies and unfinished uploads, retries `email_outbox`. Safe to run twice. |
+| `POST /api/cron/hourly` | `CRON_SECRET` required. Sends reminders, deletes unfinished uploads, retries `email_outbox`. Safe to run twice. |
 | `GET /api/posthog-config` | PostHog's public project key and host, read at request time |
 
 Request and response types for every route live in `packages/shared`.

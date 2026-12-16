@@ -23,7 +23,7 @@ export const FIRST_REPLY_PAGE = 1000;
 const DAY = 24 * 60 * 60 * 1000;
 
 export type KpiData =
-  | { key: "consultations" | "documentRequests" | "registrations" | "downloads"; months: number[] }
+  | { key: "consultations" | "registrations" | "downloads"; months: number[] }
   /** Average hours to the first reply, per month (null: no reply that month) and over the last 90 days. */
   | { key: "firstReply"; months: (number | null)[]; recent: number | null; capped: boolean }
   /** Confirmed subscribers now, and how many of them signed up each month. */
@@ -125,16 +125,6 @@ function loaders(client: Client, windows: MonthWindow[], now: Date, posthog: Non
         capped: data.length >= FIRST_REPLY_ROW_CAP,
       };
     },
-    documentRequests: async (): Promise<KpiData> => ({
-      key: "documentRequests",
-      months: await perMonth(windows, "document requests", (w) =>
-        client
-          .from("document_requests")
-          .select("id", { count: "exact", head: true })
-          .gte("created_at", iso(w.start))
-          .lt("created_at", iso(w.end)),
-      ),
-    }),
     registrations: async (): Promise<KpiData> => ({
       key: "registrations",
       months: await perMonth(windows, "registrations", (w) =>

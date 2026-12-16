@@ -1,7 +1,6 @@
 export { ChatMessage, type ChatMessageProps } from "./chat-message";
 export { Composer, type ComposerProps } from "./composer";
 export { ConfirmTwice, wordMatches, type ConfirmTwiceProps } from "./confirm-twice";
-export { DocumentCard, type DocumentCardProps } from "./document-card";
 export { FileChip, type FileChipData } from "./file-chip";
 export {
   allowedTypeNames,

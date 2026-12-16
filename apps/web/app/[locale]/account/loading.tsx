@@ -10,15 +10,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** The account's lists and the skeleton of each (the ListStates board). */
 const LISTS = {
   consultations: "articles",
-  documents: "documents",
   courses: "courses",
 } as const satisfies Record<string, ListSkeletonKind>;
 
 type List = keyof typeof LISTS;
 
-/** `/ar/account/documents` → "documents"; any other account page → null. */
+/** `/ar/account/courses` → "courses"; any other account page → null. */
 export function accountList(pathname: string): List | null {
-  const match = /\/account\/(consultations|documents|courses)\/?$/.exec(pathname);
+  const match = /\/account\/(consultations|courses)\/?$/.exec(pathname);
   return match ? (match[1] as List) : null;
 }
 

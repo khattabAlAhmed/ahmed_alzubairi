@@ -210,7 +210,7 @@ describe("AboutPage", () => {
     );
     const qualifications = screen.getByRole("heading", { name: "qualificationsAndMethod" }).closest("section")!;
     expect(qualifications.textContent).toContain("Master's degree");
-    expect(qualifications.querySelector('a[href="/documents"]')).not.toBeNull();
+    expect(qualifications.querySelector('a[href="/documents"]')).toBeNull();
   });
 
   it("lists his values as definitions beside the qualifications, even without any", () => {

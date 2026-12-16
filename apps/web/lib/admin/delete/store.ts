@@ -1,7 +1,6 @@
 import "server-only";
 import { libraryThumbKey, UPLOAD_TARGET_RULES, type AdminDeleteType } from "@repo/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DOCUMENTS_BUCKET } from "@/lib/admin/documents/keys";
 import { ATTACHMENTS_BUCKET } from "@/lib/attachments/store";
 import type { DeleteStore, StoredFile } from "./handlers";
 
@@ -19,7 +18,7 @@ const FILE_COLUMNS: Partial<Record<AdminDeleteType, { column: string; bucket: st
   posts: { column: "cover_path", bucket: MEDIA },
   media_items: { column: "image_path", bucket: MEDIA },
   resources: { column: "storage_key", bucket: UPLOAD_TARGET_RULES.resource.bucket },
-  documents: { column: "storage_key", bucket: DOCUMENTS_BUCKET },
+  documents: { column: "storage_key", bucket: UPLOAD_TARGET_RULES.document.bucket },
 };
 
 /** Postgres `foreign_key_violation`: another row still references this one. */

@@ -69,7 +69,6 @@ describe("/dashboard/statistics", () => {
     expect([...keys].sort()).toEqual(
       [
         PERMISSIONS.CONSULTATIONS_VIEW_ALL,
-        PERMISSIONS.DOCUMENT_REQUESTS_RECOMMEND,
         PERMISSIONS.TRAINING_MANAGE,
         PERMISSIONS.CONTENT_MANAGE,
         PERMISSIONS.TEAM_MANAGE,
